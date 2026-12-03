@@ -1,0 +1,52 @@
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: trailing-whitespace
+
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: v1.10.1
+    hooks:
+      - id: betterleaks
+
+  - repo: local
+    hooks:
+      - id: prettier
+        name: Format staged web files
+        entry: npm exec -- prettier --write
+        language: system
+        files: '\.(?:[cm]?[jt]s|svelte|css|json|ya?ml|md)$'
+      - id: eslint
+        name: Lint staged Svelte and TypeScript files
+        entry: npm exec -- eslint --max-warnings=0
+        language: system
+        files: '\.(?:[cm]?[jt]s|svelte)$'
+      - id: svelte-check
+        name: Check Svelte and TypeScript
+        entry: npm run check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: test
+        name: Run unit tests
+        entry: npm test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: build
+        name: Build SvelteKit application
+        entry: npm run build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
