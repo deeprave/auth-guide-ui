@@ -1,0 +1,30 @@
+{
+	"name": "@uniquode/secrets-cli",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"scripts": {
+		"start": "tsx src/bin.ts",
+		"build": "tsc --noEmit false --outDir dist",
+		"check": "tsc --noEmit",
+		"test": "node --import tsx --test tests/**/*.spec.ts"
+	},
+	"bin": {
+		"secrets-cli": "./dist/src/bin.js"
+	},
+	"dependencies": {
+		"@journeyapps/sqlcipher": "^6.0.0"
+	},
+	"devDependencies": {
+		"@types/node": "^26.0.0",
+		"tsx": "^4.21.0",
+		"typescript": "^6.0.0"
+	},
+	"allowScripts": {
+		"@journeyapps/sqlcipher@6.0.0": true,
+		"esbuild@0.28.2": true
+	}
+}

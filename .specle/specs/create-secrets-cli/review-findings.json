@@ -1,0 +1,99 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "local-independent-review-1796385544",
+			"revision": "working-tree",
+			"findings": [
+				{
+					"id": "P2-keychain-cleanup",
+					"severity": "P2",
+					"description": "A failed initialise can delete a pre-existing Keychain key; cleanup must remove only the entry created by this invocation or restore the previous entry.",
+					"evidence": "tools/secrets-cli/src/main.ts:45-64",
+					"state": "new",
+					"decision": "accept",
+					"route": "revise",
+					"rationale": "Accepted on continuation; cleanup must not affect pre-existing Keychain state."
+				},
+				{
+					"id": "P2-published-envelope-cleanup",
+					"severity": "P2",
+					"description": "A manifest-publication failure can leave the final recovery envelope behind; cleanup must remove invocation-created published recovery material.",
+					"evidence": "tools/secrets-cli/src/main.ts:55-63",
+					"state": "new",
+					"decision": "accept",
+					"route": "revise",
+					"rationale": "Accepted on continuation; failed initialisation must not leave incomplete recovery material."
+				}
+			]
+		}
+		,
+		{
+			"id": "local-main-review-1796386429",
+			"system": "local",
+			"kind": "code-review",
+			"revision": "f052b516ba9bceee8c7b195d552ecd1ed6b03d62e9708843b45542aded05b502..working-tree",
+			"findings": [
+				{
+					"id": "P2-restore-keychain-replacement",
+					"severity": "P2",
+					"description": "Restore can replace an existing different Keychain key instead of failing safely.",
+					"evidence": "tools/secrets-cli/src/cli.ts:41-43",
+					"state": "new",
+					"decision": "decline",
+					"route": "",
+					"rationale": "Restore is the deliberate authoritative replacement operation; preserving stale or manually managed local state adds no practical value.",
+					"analysis": "The documented design requires restore never to replace an existing different key automatically.",
+					"recommendation": "Load and compare the existing key; save only when it is absent or equal."
+				},
+				{
+					"id": "P2-init-recovery-material-ownership",
+					"severity": "P2",
+					"description": "Initialisation can overwrite or delete pre-existing recovery material after a later failure.",
+					"evidence": "tools/secrets-cli/src/main.ts:74-79",
+					"state": "new",
+					"decision": "decline",
+					"route": "",
+					"rationale": "The recovery files are controlled private state; this speculative interrupted-copy scenario does not justify complicating normal initialisation.",
+					"analysis": "Only the database is checked before setup, so recovery files from a partial or synchronising store are not protected.",
+					"recommendation": "Refuse initialisation if any private-store material exists, or remove only material created by the invocation."
+				}
+			]
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "Accepted cleanup corrections implemented and independently approved.",
+			"resolved_at": 1796385620,
+			"source_ids": ["local-independent-review-1796385544"],
+			"item_ids": ["P2-keychain-cleanup", "P2-published-envelope-cleanup"],
+			"counts": {
+				"total": 2,
+				"accepted": 2,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 0,
+				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+		,
+		{
+			"outcome": "Two follow-up findings declined as no-action by the user.",
+			"resolved_at": 1796386561,
+			"source_ids": ["local-main-review-1796386429"],
+			"item_ids": ["P2-restore-keychain-replacement", "P2-init-recovery-material-ownership"],
+			"counts": {
+				"total": 2,
+				"accepted": 0,
+				"varied": 0,
+				"no_action": 2,
+				"dispatched": 0,
+				"completed": 0,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

@@ -37,3 +37,6 @@ test-results/
 
 # Local Guide workflow state
 .guide.yaml
+
+# Encrypted local development state
+/private/
