@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+	<title id="title">Connected access</title>
+	<g fill="none" stroke="#38bdf8" stroke-linecap="round" stroke-width="3">
+		<path d="M17 22 32 14l15 8M17 22v18l15 10 15-10V22" opacity=".85" />
+		<path d="M17 22 32 32l15-10M32 32v18" opacity=".6" />
+	</g>
+	<g fill="#a78bfa">
+		<circle cx="17" cy="22" r="4" />
+		<circle cx="32" cy="14" r="4" />
+		<circle cx="47" cy="22" r="4" />
+		<circle cx="17" cy="40" r="4" />
+		<circle cx="32" cy="50" r="4" />
+		<circle cx="47" cy="40" r="4" />
+	</g>
+	<path d="M25 31v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#000" stroke-linecap="round" stroke-width="4" />
+	<rect x="21" y="31" width="22" height="18" rx="4" fill="#000" />
+	<circle cx="32" cy="39" r="2.5" fill="#f8fafc" />
+	<path d="M32 41.5v3" stroke="#f8fafc" stroke-linecap="round" stroke-width="2.5" />
+</svg>
