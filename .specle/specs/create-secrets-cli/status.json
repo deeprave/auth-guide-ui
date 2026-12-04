@@ -1,9 +1,9 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1796374779,
-	"updated_at": 1796386561,
+	"updated_at": 1796386700,
 	"activated_at": 1796379101,
 	"progress": {
 		"completed": 8,
@@ -16,7 +16,13 @@
 		"status": "resolved",
 		"findings": 0
 	},
-	"delivery": null,
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/1-create-secrets-cli",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "195900783149cbcc950468bcc72d63a101fec7aeaf37871a545e3794ee3d77f4"
+	},
 	"relationships": [],
 	"dependencies": []
 }
