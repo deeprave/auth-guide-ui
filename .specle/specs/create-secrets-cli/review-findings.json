@@ -26,8 +26,7 @@
 					"rationale": "Accepted on continuation; failed initialisation must not leave incomplete recovery material."
 				}
 			]
-		}
-		,
+		},
 		{
 			"id": "local-main-review-1796386429",
 			"system": "local",
@@ -77,8 +76,7 @@
 				"pending": 0,
 				"failed": 0
 			}
-		}
-		,
+		},
 		{
 			"outcome": "Two follow-up findings declined as no-action by the user.",
 			"resolved_at": 1796386561,
