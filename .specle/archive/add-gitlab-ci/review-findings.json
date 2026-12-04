@@ -1,0 +1,51 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "local-independent-review-1796388400",
+			"system": "local",
+			"kind": "code-review",
+			"revision": "working-tree",
+			"findings": [
+				{
+					"id": "P2-security-scanners-in-mr-pipelines",
+					"severity": "P2",
+					"description": "GitLab security templates do not run their scanners in merge-request pipelines unless AST_ENABLE_MR_PIPELINES is enabled.",
+					"evidence": ".gitlab-ci.yml:1",
+					"state": "new",
+					"decision": "accept",
+					"route": "revise",
+					"rationale": "Security scans must execute on merge-request pipelines as specified."
+				},
+				{
+					"id": "P2-security-scanner-allow-failure",
+					"severity": "P2",
+					"description": "GitLab template scanner jobs allow failure, contrary to the chosen requirement that security job failures fail the pipeline.",
+					"evidence": ".gitlab-ci.yml:1",
+					"state": "new",
+					"decision": "accept",
+					"route": "revise",
+					"rationale": "Security scanner execution failures must fail the pipeline as designed."
+				}
+			]
+		},
+		{
+			"id": "local-rereview-1796470400",
+			"system": "local",
+			"kind": "code-review",
+			"revision": "working-tree",
+			"findings": [
+				{
+					"id": "P2-advanced-sast-allow-failure",
+					"severity": "P2",
+					"description": "GitLab Advanced SAST can run for this TypeScript project while retaining allow_failure: true.",
+					"evidence": ".gitlab-ci.yml:46",
+					"state": "new",
+					"decision": "accept",
+					"route": "revise",
+					"rationale": "Advanced SAST is an enabled scanner when available and must fail the pipeline on execution failure."
+				}
+			]
+		}
+	]
+}
