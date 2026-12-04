@@ -40,3 +40,6 @@ test-results/
 
 # Encrypted local development state
 /private/
+
+# Local GitLab CI simulator state
+/.gitlab-ci-local/

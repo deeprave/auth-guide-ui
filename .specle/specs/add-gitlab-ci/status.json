@@ -1,16 +1,20 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "defined",
+	"status": "approved",
 	"created_at": 1796387018,
-	"updated_at": 1796387018,
-	"activated_at": null,
-	"progress": {},
+	"updated_at": 1796470800,
+	"activated_at": 1796387987,
+	"progress": {
+		"completed": 0,
+		"total": 0,
+		"note": "Task plan omitted by explicit user direction."
+	},
 	"verification": {
-		"status": "not-run"
+		"status": "pass"
 	},
 	"review": {
-		"status": "not-run"
+		"status": "pass"
 	},
 	"delivery": null,
 	"relationships": [],

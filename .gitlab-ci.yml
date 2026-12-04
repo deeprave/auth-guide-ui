@@ -1,0 +1,56 @@
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  AST_ENABLE_MR_PIPELINES: 'true'
+
+stages:
+  - verify
+  - build
+  - test
+
+default:
+  image: node:26-bookworm
+
+root-quality:
+  stage: verify
+  script:
+    - npm ci
+    - npm run lint
+    - npm run check
+    - npm test
+
+secrets-cli-quality:
+  stage: verify
+  before_script:
+    - apt-get update
+    - apt-get install --yes python3 make g++
+  script:
+    - npm ci --prefix tools/secrets-cli
+    - npm run check --prefix tools/secrets-cli
+    - npm test --prefix tools/secrets-cli
+
+production-build:
+  stage: build
+  script:
+    - npm ci
+    - npm run build
+
+semgrep-sast:
+  allow_failure: false
+
+gitlab-advanced-sast:
+  allow_failure: false
+
+secret_detection:
+  allow_failure: false
+
+gemnasium-dependency_scanning:
+  allow_failure: false
