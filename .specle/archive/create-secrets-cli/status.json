@@ -1,0 +1,39 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "change",
+	"status": "complete",
+	"created_at": 1796374779,
+	"updated_at": 1796386800,
+	"activated_at": 1796379101,
+	"progress": {
+		"completed": 8,
+		"total": 8
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "resolved",
+		"findings": 0
+	},
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/1-create-secrets-cli",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "195900783149cbcc950468bcc72d63a101fec7aeaf37871a545e3794ee3d77f4",
+		"merge_request": {
+			"id": 1,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/1"
+		}
+		,
+		"completion": {
+			"reference": "!1",
+			"head_branch": "feature/1-create-secrets-cli",
+			"target_branch": "main"
+		}
+	},
+	"archived_at": 1796387100,
+	"relationships": [],
+	"dependencies": []
+}
