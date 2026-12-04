@@ -21,7 +21,11 @@
 		"branch": "feature/add-gitlab-ci",
 		"target_branch": "main",
 		"remote": "origin",
-		"commit": "34be27fb2e4fe78502d5725a652b5f2738b13aff2ce035fa538a8149099902e4"
+		"commit": "34be27fb2e4fe78502d5725a652b5f2738b13aff2ce035fa538a8149099902e4",
+		"merge_request": {
+			"id": 3,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/3"
+		}
 	},
 	"relationships": [],
 	"dependencies": []
