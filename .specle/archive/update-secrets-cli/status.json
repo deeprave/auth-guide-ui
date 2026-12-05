@@ -1,20 +1,21 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
-	"kind": "change",
-	"status": "committed",
-	"created_at": 1796371994,
+	"kind": "bugfix",
+	"status": "complete",
+	"created_at": 1796444838,
 	"updated_at": 1796470631,
-	"activated_at": 1796436002,
+	"archived_at": 1796471184,
+	"activated_at": null,
 	"progress": {
-		"completed": 14,
-		"total": 14
+		"completed": 5,
+		"total": 5
 	},
 	"verification": {
 		"status": "pass"
 	},
 	"review": {
-		"status": "pass",
-		"count": 0
+		"status": "resolved",
+		"findings": 0
 	},
 	"delivery": {
 		"model": "upstream-branch",
@@ -34,10 +35,10 @@
 	},
 	"relationships": [
 		{
-			"name": "update-secrets-cli",
-			"type": "bugfix",
+			"name": "add-local-provider",
+			"type": "origin",
 			"delivery": "with-related-change"
 		}
 	],
-	"dependencies": ["update-secrets-cli"]
+	"dependencies": []
 }
