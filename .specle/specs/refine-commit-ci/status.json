@@ -1,27 +1,27 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "refactor",
-	"status": "building",
+	"status": "committed",
 	"created_at": 1796471558,
-	"updated_at": 1796503633,
+	"updated_at": 1796504569,
 	"activated_at": null,
 	"progress": {
-		"completed": 3,
+		"completed": 4,
 		"total": 4
 	},
 	"verification": {
-		"status": "stale"
+		"status": "pass"
 	},
 	"review": {
-		"status": "stale"
+		"status": "pass"
 	},
-	"note": "Correcting child-pipeline creation for merge-request parents.",
+	"note": "Child-pipeline correction delivered and validated through merge request !5.",
 	"delivery": {
 		"model": "upstream-branch",
 		"branch": "refactor/refine-commit-ci",
 		"target_branch": "main",
 		"remote": "origin",
-		"commit": "362b1b2c5d2de1cda4b02cea6c3b5adf1e93770b4cacf895a620af2ea4b77eb5",
+		"commit": "4e9b480acf3d5c99176444d772079b7966cfdcce92c670de920f9a9651fedc4c",
 		"merge_request": {
 			"id": 5,
 			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/5"

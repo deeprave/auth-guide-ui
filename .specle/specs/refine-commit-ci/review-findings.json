@@ -16,6 +16,14 @@
 			"revision": "0ed55421bbe919847b89a88bfd2a47857abbd5480d810f7e35ff383c6e0203b1+working-tree",
 			"reviewed_at": 1796502602,
 			"review_phase": "local-rereview"
+		},
+		{
+			"id": "independent-final-review-2026-12-06",
+			"system": "local",
+			"kind": "independent-code-review",
+			"revision": "4e9b480acf3d5c99176444d772079b7966cfdcce92c670de920f9a9651fedc4c+working-tree",
+			"reviewed_at": 1796504092,
+			"review_phase": "local-final-review"
 		}
 	],
 	"findings": [
