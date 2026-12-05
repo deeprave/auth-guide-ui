@@ -1,0 +1,23 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "refactor",
+	"status": "approved",
+	"created_at": 1796471558,
+	"updated_at": 1796502778,
+	"activated_at": null,
+	"progress": {
+		"completed": 3,
+		"total": 3
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "resolved",
+		"findings": 0
+	},
+	"note": "Revised after accepted CI scheduling review feedback.",
+	"delivery": null,
+	"relationships": [],
+	"dependencies": []
+}
