@@ -1,0 +1,85 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-review-2026-12-06",
+			"system": "local",
+			"kind": "independent-code-review",
+			"revision": "0ed55421bbe919847b89a88bfd2a47857abbd5480d810f7e35ff383c6e0203b1+working-tree",
+			"reviewed_at": 1796501162,
+			"review_phase": "local"
+		},
+		{
+			"id": "independent-rereview-2026-12-06",
+			"system": "local",
+			"kind": "independent-code-review",
+			"revision": "0ed55421bbe919847b89a88bfd2a47857abbd5480d810f7e35ff383c6e0203b1+working-tree",
+			"reviewed_at": 1796502602,
+			"review_phase": "local-rereview"
+		},
+		{
+			"id": "independent-final-review-2026-12-06",
+			"system": "local",
+			"kind": "independent-code-review",
+			"revision": "4e9b480acf3d5c99176444d772079b7966cfdcce92c670de920f9a9651fedc4c+working-tree",
+			"reviewed_at": 1796504092,
+			"review_phase": "local-final-review"
+		}
+	],
+	"findings": [
+		{
+			"id": "root-lint-configuration-bypasses-ci",
+			"source_ids": ["independent-review-2026-12-06"],
+			"severity": "P2",
+			"description": "Root lint configuration changes can bypass CI.",
+			"evidence": ".gitlab-ci.yml:25-41 omits prettier.config.js and .gitignore from root-quality rules, although npm run lint reads both.",
+			"analysis": "A commit changing only either configuration file skips root-quality and production-build, contrary to the refactor invariant that lint configuration changes run those checks.",
+			"recommendation": "Add both paths to .root-quality-rules and cover them in the scheduling contract.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepted replacement of the path allowlist with dynamic child-pipeline routing that skips Node work only when every changed path is under .specle/.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "planning",
+				"resulting_spec": "refine-commit-ci",
+				"outcome": "Dynamic child-pipeline routing now skips Node work only for all-Specle changes; independent re-review approved the implementation."
+			}
+		},
+		{
+			"id": "scheduling-contract-does-not-evaluate-rules",
+			"source_ids": ["independent-review-2026-12-06"],
+			"severity": "P3",
+			"description": "The scheduling contract does not evaluate effective rule behaviour.",
+			"evidence": "src/lib/local-provider/ci.spec.ts:14-31 checks substrings but not rule order or path matching.",
+			"analysis": "An unconditional preceding rule could run Node jobs for a .specle-only change while every current assertion still passes.",
+			"recommendation": "Add deterministic evaluation for representative changed-file sets and the effective rules.",
+			"state": "decided",
+			"decision": "decline",
+			"rationale": "User declined formal automated CI tests. CI routing will be locally linted and trial-run during verification instead.",
+			"route": null
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "The accepted routing correction is complete; the automated CI-test recommendation remains declined.",
+			"resolved_at": 1796502778,
+			"source_ids": ["independent-review-2026-12-06", "independent-rereview-2026-12-06"],
+			"item_ids": [
+				"root-lint-configuration-bypasses-ci",
+				"scheduling-contract-does-not-evaluate-rules"
+			],
+			"counts": {
+				"total": 2,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 1,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

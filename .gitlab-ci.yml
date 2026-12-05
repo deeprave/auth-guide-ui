@@ -12,39 +12,26 @@ variables:
   AST_ENABLE_MR_PIPELINES: 'true'
 
 stages:
-  - verify
-  - build
+  - route
+  - trigger
   - test
 
-.node-environment:
+generate-node-pipeline:
   image: node:26.14.0-trixie
-  before_script:
-    - apt-get update
-    - apt-get install --yes libsecret-1-dev pkg-config python3 make g++
-
-root-quality:
-  extends: .node-environment
-  stage: verify
+  stage: route
   script:
-    - npm ci
-    - npm run lint
-    - npm run check
-    - npm test
+    - node scripts/generate-node-pipeline.mjs --output generated-node-pipeline.yml
+  artifacts:
+    paths:
+      - generated-node-pipeline.yml
 
-secrets-cli-quality:
-  extends: .node-environment
-  stage: verify
-  script:
-    - npm ci --prefix tools/secrets-cli
-    - npm run check --prefix tools/secrets-cli
-    - npm test --prefix tools/secrets-cli
-
-production-build:
-  extends: .node-environment
-  stage: build
-  script:
-    - npm ci
-    - npm run build
+trigger-node-pipeline:
+  stage: trigger
+  trigger:
+    include:
+      - artifact: generated-node-pipeline.yml
+        job: generate-node-pipeline
+    strategy: mirror
 
 semgrep-sast:
   allow_failure: false

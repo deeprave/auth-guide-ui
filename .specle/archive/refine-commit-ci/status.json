@@ -1,0 +1,38 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "refactor",
+	"status": "complete",
+	"created_at": 1796471558,
+	"updated_at": 1796504569,
+	"activated_at": null,
+	"progress": {
+		"completed": 4,
+		"total": 4
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "pass"
+	},
+	"note": "Child-pipeline correction delivered and validated through merge request !5.",
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "refactor/refine-commit-ci",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "4e9b480acf3d5c99176444d772079b7966cfdcce92c670de920f9a9651fedc4c",
+		"merge_request": {
+			"id": 5,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/5"
+		},
+		"completion": {
+			"reference": "!5",
+			"head_branch": "refactor/refine-commit-ci",
+			"target_branch": "main"
+		}
+	},
+	"relationships": [],
+	"dependencies": [],
+	"archived_at": 1796504611
+}
