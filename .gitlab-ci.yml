@@ -16,10 +16,14 @@ stages:
   - build
   - test
 
-default:
-  image: node:26-bookworm
+.node-environment:
+  image: node:26.14.0-trixie
+  before_script:
+    - apt-get update
+    - apt-get install --yes libsecret-1-dev pkg-config python3 make g++
 
 root-quality:
+  extends: .node-environment
   stage: verify
   script:
     - npm ci
@@ -28,16 +32,15 @@ root-quality:
     - npm test
 
 secrets-cli-quality:
+  extends: .node-environment
   stage: verify
-  before_script:
-    - apt-get update
-    - apt-get install --yes python3 make g++
   script:
     - npm ci --prefix tools/secrets-cli
     - npm run check --prefix tools/secrets-cli
     - npm test --prefix tools/secrets-cli
 
 production-build:
+  extends: .node-environment
   stage: build
   script:
     - npm ci

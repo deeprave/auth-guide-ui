@@ -1,0 +1,44 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "bugfix",
+	"status": "complete",
+	"created_at": 1796444838,
+	"updated_at": 1796470631,
+	"archived_at": 1796471184,
+	"activated_at": null,
+	"progress": {
+		"completed": 5,
+		"total": 5
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "resolved",
+		"findings": 0
+	},
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/2-add-local-provider",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "67ecd497ffc22928f9b4ca391624e845dc0a9a8b48d9abc0543e199b44f72461",
+		"merge_request": {
+			"id": 4,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/4"
+		},
+		"completion": {
+			"reference": "!4",
+			"head_branch": "feature/2-add-local-provider",
+			"target_branch": "main"
+		}
+	},
+	"relationships": [
+		{
+			"name": "add-local-provider",
+			"type": "origin",
+			"delivery": "with-related-change"
+		}
+	],
+	"dependencies": []
+}

@@ -1,0 +1,286 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "local-provider-review-2026-12-05",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "c2c4aa1b6bd1ef719d4e0c8a6329e6bbbe2d6184ab4167076a4d19f5ff5b29bf"
+		},
+		{
+			"id": "local-provider-rereview-2026-12-05",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "203ae8614b3d6f43f72acd8ee8d54220768e4061d2a9a2539c3bcbbcce4baaa3"
+		},
+		{
+			"id": "local-provider-delivery-review-2026-12-05",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "855bc24bae41abdb29293a923eac4732eb207dc8638342104dbe686a6968f19d"
+		},
+		{
+			"id": "local-provider-final-review-2026-12-05",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "e2fe054f1ff3d020e74416b98fecf938a216a4194222d7c9db151a2a7c38a0f4"
+		},
+		{
+			"id": "user-security-review-2026-12-05",
+			"system": "user",
+			"kind": "security-review",
+			"revision": "plaintext-sql-dataset-export"
+		},
+		{
+			"id": "local-provider-encrypted-dataset-review-2026-12-05",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "119b56870cc2069dbf49b8af7536cd086c2ca37fd4508bbf627d7b6f0ff48a99"
+		}
+	],
+	"findings": [
+		{
+			"id": "plaintext-sql-dataset-export",
+			"source_ids": ["user-security-review-2026-12-05"],
+			"severity": "P1",
+			"description": "Development dataset export leaves decrypted SQL data on disk.",
+			"evidence": "scripts/local-provider.mjs:807-839; scripts/local-provider-dataset.py:38-65",
+			"analysis": "The logical dataset dump deliberately contains decrypted account data but is written as plaintext below the ignored private directory. Git exclusion does not protect local disk access or replicated copies.",
+			"recommendation": "Encrypt dataset exports at rest, retaining plaintext only transiently during the controlled export/import transfer.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User classifies plaintext decrypted SQL datasets as P1 and requires GPG encryption at rest.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "sql-dataset-helper-lacks-automated-behaviour-coverage",
+			"source_ids": ["local-provider-final-review-2026-12-05"],
+			"severity": "P3",
+			"description": "The SQL dataset helper lacks automated end-to-end behaviour coverage.",
+			"evidence": "src/lib/local-provider/datasets.spec.ts:12; scripts/local-provider-dataset.py:38",
+			"analysis": "The unit test asserts only a mocked transfer request. It does not execute the logical SQL exporter/importer to prove that a dump restores schema and rows without producing copied SQLite database files.",
+			"recommendation": "Add an isolated public-command test that creates a temporary encrypted dataset, exports it, imports it, and asserts its restored schema and rows plus the absence of copied SQLite database files.",
+			"state": "decided",
+			"decision": "decline",
+			"rationale": "User declines additional automated coverage. The helper has a manual encrypted SQL round-trip check and the real provider contract already passes; further tests are disproportionate to the requirement.",
+			"route": "none"
+		},
+		{
+			"id": "dataset-export-misses-live-sqlite-state",
+			"source_ids": ["local-provider-delivery-review-2026-12-05"],
+			"severity": "P2",
+			"description": "Dataset export can create an incomplete SQLite snapshot.",
+			"evidence": "scripts/local-provider.mjs:777-786",
+			"analysis": "Export copies only the primary SQLite database while ui-dev may be running. Recent committed state can remain in its WAL or shared-memory sidecars and is omitted from the named dataset.",
+			"recommendation": "Stop the selected provider or use a consistent SQLite backup/checkpoint before export, with observable regression coverage.",
+			"state": "decided",
+			"decision": "vary",
+			"rationale": "User rejects raw SQLite file copying. Dataset export and import must use a readable SQL schema-and-data dump, not a database file or SQLite sidecars.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "test-reset-leaves-sqlite-sidecars",
+			"source_ids": ["local-provider-delivery-review-2026-12-05"],
+			"severity": "P2",
+			"description": "ui-test reset leaves SQLite WAL and shared-memory state behind.",
+			"evidence": "scripts/local-provider.mjs:698-704",
+			"analysis": "Reset removes the primary SQLite file but not the selected WAL and shared-memory sidecars, so a reset does not completely retire generated test-provider state.",
+			"recommendation": "Remove the selected provider's SQLite sidecars during reset and assert complete selected-state cleanup.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepts complete removal of selected ui-test SQLite state, including WAL and shared-memory sidecars, during reset.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "ci-missing-keytar-linux-dependencies",
+			"source_ids": ["local-provider-delivery-review-2026-12-05"],
+			"severity": "P2",
+			"description": "GitLab jobs do not provision Keytar's Linux dependency.",
+			"evidence": ".gitlab-ci.yml:19-44",
+			"analysis": "Fresh Linux Keytar installation or runtime can require libsecret, but root jobs install no native prerequisites and the nested CLI job omits libsecret development headers and pkg-config.",
+			"recommendation": "Use a CI image with the dependency or install libsecret-1-dev and pkg-config before relevant npm ci commands.",
+			"state": "decided",
+			"decision": "vary",
+			"rationale": "User requires a patch-pinned Node 26 Trixie image and explicit libsecret-1-dev, pkg-config, python3, make, and g++ provisioning before relevant npm ci commands.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "inherited-ag-config-bypasses-test-isolation",
+			"source_ids": ["local-provider-rereview-2026-12-05"],
+			"severity": "P2",
+			"description": "Inherited AG_CONFIG can bypass the controlled ui-test configuration and listener boundary.",
+			"evidence": "scripts/local-provider.mjs:161-166; scripts/local-provider.mjs:175-187",
+			"analysis": "The controller removes only AG_LISTEN. If auth-guide honours AG_CONFIG alongside command-line configuration, an inherited external TOML can alter ui-test listener behaviour despite the fixed identity arguments.",
+			"recommendation": "Remove AG_CONFIG and any other identity-affecting inherited overrides from controlled child environments, and add behaviour coverage for an inherited external configuration.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User requires ui-test to block every inherited AG_* variable, preserving reproducible test isolation. ui-dev retains development overrides.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "dataset-secrets-not-namespaced-by-dataset",
+			"source_ids": ["local-provider-rereview-2026-12-05"],
+			"severity": "P2",
+			"description": "Named ui-dev datasets do not retain paired secret material independently.",
+			"evidence": "scripts/local-provider.mjs:724-744",
+			"analysis": "Dataset database and certificate files use a dataset directory, but backup and restore use the provider-wide ui-dev secret records. A later export can overwrite material required by an earlier dataset.",
+			"recommendation": "Store and restore selected dataset material under a dataset-specific portable-store identity or key namespace, and cover exporting two datasets before importing the first.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepts independent portable secret material for every named ui-dev dataset, including regression coverage for sequential exports followed by restoring the earlier dataset.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "sqlite-sidecars-not-ignored",
+			"source_ids": ["local-provider-rereview-2026-12-05"],
+			"severity": "P2",
+			"description": "SQLite WAL and shared-memory provider state is not ignored by Git.",
+			"evidence": ".gitignore:48",
+			"analysis": "The generated-state rule ignores only the primary SQLite database, leaving SQLite WAL and shared-memory sidecars visible to Git even though they are live provider state.",
+			"recommendation": "Ignore SQLite sidecars, for example with a *.sqlite3-* rule, and cover the generated-state boundary.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepts ignoring SQLite WAL and shared-memory generated state, with behavioural coverage for the generated-state boundary.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "inherited-ag-listen-bypasses-loopback-boundary",
+			"source_ids": ["local-provider-review-2026-12-05"],
+			"severity": "P2",
+			"description": "Inherited AG_LISTEN can override the fixed loopback listener for a local provider.",
+			"evidence": "scripts/local-provider.mjs:389-403",
+			"analysis": "Child processes inherit the caller environment, while auth-guide gives AG_LISTEN precedence over the checked-in loopback TOML configuration. The controller validates only its static identity object, so an inherited AG_LISTEN can bind a provider outside the required loopback boundary.",
+			"recommendation": "Sanitise conflicting AG_* overrides before launching auth-guide, or explicitly force and validate the selected loopback listener. Add behavioural coverage.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepts the issue with a deliberate identity-specific variation: AG_LISTEN remains useful for cross-system ui-dev development, but ui-test must remove inherited AG_LISTEN so test runs stay reproducible and loopback-bound.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "reset-leaves-stale-tls-private-key-material",
+			"source_ids": ["local-provider-review-2026-12-05"],
+			"severity": "P3",
+			"description": "Reset discards certificate metadata before deleting its referenced TLS private-key entries.",
+			"evidence": "scripts/local-provider.mjs:543-555",
+			"analysis": "auth-guide uses serial-derived TLS credential references. Reset removes the metadata document, then deletes only the database key and two token values. Repeated resets leave previous TLS private-key entries in both Keychain and the encrypted portable store.",
+			"recommendation": "Read the selected certificate references before removing metadata, then remove those credential-store and secrets-cli entries during reset. Cover repeated reset behaviour.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User confirms this cleanup is required: reset must remove the prior selected TLS private-key material from both Keychain and the portable secrets store, rather than abandoning serial-derived entries.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "identity-document-not-persisted-or-validated",
+			"source_ids": ["local-provider-review-2026-12-05"],
+			"severity": "P3",
+			"description": "The controller does not persist and re-read the non-secret provider identity document required by the specification.",
+			"evidence": "scripts/local-provider.mjs:91-119; scripts/local-provider.mjs:633-637",
+			"analysis": "Command execution validates a freshly constructed constant identity. No .local-provider.json or equivalent is written or loaded, so a changed provider identity/configuration cannot be detected before invoking auth-guide.",
+			"recommendation": "Persist each provider's non-secret identity document, load and validate its resolved root, namespace, and address for every lifecycle operation, and add filesystem-level guard coverage.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepts a Git-ignored, non-secret local identity document as a runtime identity seal. It contains only namespace, project-relative configuration directory, and loopback address; it must be revalidated before operations.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		},
+		{
+			"id": "provider-task-record-fails-prettier",
+			"source_ids": ["local-provider-review-2026-12-05"],
+			"severity": "P3",
+			"description": "The task record uses tabs in its final two nested entries, causing the documented root lint gate to fail.",
+			"evidence": ".specle/specs/add-local-provider/tasks.md:40-41",
+			"analysis": "npm run lint currently reports this file as not Prettier-formatted, contradicting the completed quality-gate task and verified status.",
+			"recommendation": "Format the task record and rerun the complete required verification suite before returning to verified status.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepted the formatting correction and requires Markdown formatting to remain consistent.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "execute",
+				"resulting_spec": "add-local-provider"
+			}
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "Declined additional automated SQL-helper coverage and revised the active change to encrypt retained dataset dumps with GPG.",
+			"resolved_at": 1796470232,
+			"source_ids": ["local-provider-final-review-2026-12-05", "user-security-review-2026-12-05"],
+			"item_ids": [
+				"sql-dataset-helper-lacks-automated-behaviour-coverage",
+				"plaintext-sql-dataset-export"
+			],
+			"counts": {
+				"total": 2,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 1,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

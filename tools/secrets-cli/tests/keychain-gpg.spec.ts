@@ -1,22 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { saveKey } from '../src/keychain.js';
+import { loadKey, saveKey } from '../src/keychain.js';
 import { decryptKey, encryptKey } from '../src/gpg.js';
 import type { ProcessRunner } from '../src/process.js';
+import { MemoryCredentialStore } from './credential-store.js';
 
-test('writes the Keychain secret through standard input rather than arguments', async () => {
-	let received: { args: string[]; input?: string } | undefined;
-	const runner: ProcessRunner = async (_command, args, input) => {
-		received = { args, input };
-		return { code: 0, stdout: '', stderr: '' };
-	};
+test('retains a saved local store key through the credential-store interface', async () => {
+	const credentialStore = new MemoryCredentialStore();
 
-	await saveKey(runner, 'service', 'account', 'secret-value');
-	assert.deepEqual(received, {
-		args: ['add-generic-password', '-a', 'account', '-s', 'service', '-U', '-w'],
-		input: 'secret-value\n'
-	});
+	await saveKey(credentialStore, 'service', 'account', 'a'.repeat(64));
+	assert.equal(await loadKey(credentialStore, 'service', 'account'), 'a'.repeat(64));
 });
 
 test('GPG transfers key data through process input and redacts failures', async () => {

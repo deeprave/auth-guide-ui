@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { initialise } from '../src/main.js';
+import { MemoryCredentialStore, storeAccount, storeService } from './credential-store.js';
 
 test('initialise creates private state only when the repository ignores /private/', async () => {
 	const repository = await mkdtemp(join(tmpdir(), 'secrets-cli-'));
@@ -43,8 +44,12 @@ test('initialise removes invocation-owned state if recovery-envelope creation fa
 		if (args.includes('--encrypt')) return { code: 1, stdout: '', stderr: 'failure' };
 		return { code: 0, stdout: '', stderr: '' };
 	};
+	const credentialStore = new MemoryCredentialStore();
 
-	await assert.rejects(() => initialise(repository, runner, 'ABC'), /could not encrypt/);
+	await assert.rejects(
+		() => initialise(repository, runner, 'ABC', undefined, credentialStore),
+		/could not encrypt/
+	);
 	await assert.rejects(() => access(join(repository, 'private', 'secrets.sqlite3')));
 });
 
@@ -52,15 +57,17 @@ test('initialise creates an encrypted store and non-secret recovery material', a
 	const repository = await mkdtemp(join(tmpdir(), 'secrets-cli-'));
 	await mkdir(join(repository, '.git'));
 	await writeFile(join(repository, '.gitignore'), '/private/\n', 'utf8');
-	let key = '';
-	const runner = async (_command: string, args: string[], input?: string) => {
+	const runner = async (_command: string, args: string[]) => {
 		if (args.includes('--encrypt')) return { code: 0, stdout: 'encrypted-envelope', stderr: '' };
-		if (args[0] === 'add-generic-password') key = input?.trim() ?? '';
 		return { code: 0, stdout: '', stderr: '' };
 	};
+	const credentialStore = new MemoryCredentialStore();
 
-	await initialise(repository, runner, 'ABC');
-	assert.match(key, /^[a-f0-9]{64}$/);
+	await initialise(repository, runner, 'ABC', undefined, credentialStore);
+	assert.match(
+		(await credentialStore.getPassword(storeService, storeAccount)) ?? '',
+		/^[a-f0-9]{64}$/
+	);
 	assert.equal(
 		await readFile(join(repository, 'private', 'secrets-key.gpg'), 'utf8'),
 		'encrypted-envelope'
@@ -80,16 +87,17 @@ test('initialise restores a pre-existing Keychain entry when later setup fails',
 	await mkdir(join(repository, '.git'));
 	await writeFile(join(repository, '.gitignore'), '/private/\n', 'utf8');
 	const originalKey = 'a'.repeat(64);
-	let keychainKey = originalKey;
-	const runner = async (_command: string, args: string[], input?: string) => {
-		if (args[0] === 'find-generic-password') return { code: 0, stdout: keychainKey, stderr: '' };
-		if (args[0] === 'add-generic-password') keychainKey = input?.trim() ?? '';
+	const credentialStore = new MemoryCredentialStore(originalKey);
+	const runner = async (_command: string, args: string[]) => {
 		if (args.includes('--encrypt')) return { code: 1, stdout: '', stderr: 'failure' };
 		return { code: 0, stdout: '', stderr: '' };
 	};
 
-	await assert.rejects(() => initialise(repository, runner, 'ABC'), /could not encrypt/);
-	assert.equal(keychainKey, originalKey);
+	await assert.rejects(
+		() => initialise(repository, runner, 'ABC', undefined, credentialStore),
+		/could not encrypt/
+	);
+	assert.equal(await credentialStore.getPassword(storeService, storeAccount), originalKey);
 });
 
 test('initialise removes recovery material published before a later failure', async () => {
@@ -101,14 +109,15 @@ test('initialise removes recovery material published before a later failure', as
 		throw new Error('manifest publication failed');
 	};
 	const runner = async (_command: string, args: string[]) => {
-		if (args[0] === 'add-generic-password' || args.includes('--encrypt')) {
+		if (args.includes('--encrypt')) {
 			return { code: 0, stdout: 'envelope', stderr: '' };
 		}
 		return { code: 1, stdout: '', stderr: '' };
 	};
+	const credentialStore = new MemoryCredentialStore();
 
 	await assert.rejects(
-		() => initialise(repository, runner, 'ABC', publish),
+		() => initialise(repository, runner, 'ABC', publish, credentialStore),
 		/manifest publication failed/
 	);
 	await assert.rejects(() => access(join(repository, 'private', 'secrets-key.gpg')));

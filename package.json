@@ -8,6 +8,8 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
+		"provider": "node scripts/local-provider.mjs",
+		"test:integration": "LOCAL_PROVIDER_INTEGRATION=1 vitest --run src/lib/local-provider/contract.integration.spec.ts",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
@@ -37,5 +39,13 @@
 		"typescript-eslint": "^8.60.1",
 		"vite": "^8.3.0",
 		"vitest": "^4.1.8"
+	},
+	"dependencies": {
+		"@homebridge/node-pty-prebuilt-multiarch": "^0.15.0",
+		"keytar": "^7.9.0"
+	},
+	"allowScripts": {
+		"@homebridge/node-pty-prebuilt-multiarch@0.15.0": true,
+		"keytar@7.9.0": true
 	}
 }
