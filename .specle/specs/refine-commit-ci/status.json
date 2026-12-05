@@ -1,9 +1,9 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "refactor",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1796471558,
-	"updated_at": 1796502778,
+	"updated_at": 1796502835,
 	"activated_at": null,
 	"progress": {
 		"completed": 3,
@@ -17,7 +17,13 @@
 		"findings": 0
 	},
 	"note": "Revised after accepted CI scheduling review feedback.",
-	"delivery": null,
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "refactor/refine-commit-ci",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "362b1b2c5d2de1cda4b02cea6c3b5adf1e93770b4cacf895a620af2ea4b77eb5"
+	},
 	"relationships": [],
 	"dependencies": []
 }
