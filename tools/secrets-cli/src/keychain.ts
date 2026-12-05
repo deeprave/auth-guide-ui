@@ -1,65 +1,53 @@
-import type { ProcessRunner } from './process.js';
+import keytar from 'keytar';
+
+export interface CredentialStore {
+	getPassword(service: string, account: string): Promise<string | null>;
+	setPassword(service: string, account: string, password: string): Promise<void>;
+	deletePassword(service: string, account: string): Promise<boolean>;
+}
+
+export const systemCredentialStore: CredentialStore = keytar;
 
 export async function saveKey(
-	runner: ProcessRunner,
+	credentialStore: CredentialStore,
 	service: string,
 	account: string,
 	key: string
 ): Promise<void> {
-	const result = await runner(
-		'security',
-		['add-generic-password', '-a', account, '-s', service, '-U', '-w'],
-		`${key}\n`
-	);
-	if (result.code !== 0) {
-		throw new Error('Unable to save the local Keychain entry.');
-	}
+	await credentialStore.setPassword(service, account, key);
 }
 
 export async function loadKey(
-	runner: ProcessRunner,
+	credentialStore: CredentialStore,
 	service: string,
 	account: string
 ): Promise<string> {
-	const result = await runner('security', [
-		'find-generic-password',
-		'-a',
-		account,
-		'-s',
-		service,
-		'-w'
-	]);
-	if (result.code !== 0 || !/^[a-f0-9]{64}$/i.test(result.stdout.trim())) {
-		throw new Error('The local Keychain entry is unavailable. Run restore.');
+	const value = await credentialStore.getPassword(service, account);
+	if (!value || !/^[a-f0-9]{64}$/i.test(value)) {
+		throw new Error('The local credential-store entry is unavailable. Run restore.');
 	}
-	return result.stdout.trim();
+	return value;
 }
 
 export async function findExistingKey(
-	runner: ProcessRunner,
+	credentialStore: CredentialStore,
 	service: string,
 	account: string
 ): Promise<string | undefined> {
-	const result = await runner('security', [
-		'find-generic-password',
-		'-a',
-		account,
-		'-s',
-		service,
-		'-w'
-	]);
-	if (result.code !== 0 || !result.stdout.trim()) return undefined;
-	const key = result.stdout.trim();
+	const key = await credentialStore.getPassword(service, account);
+	if (!key) return undefined;
 	if (!/^[a-f0-9]{64}$/i.test(key)) {
-		throw new Error('The existing local Keychain entry is invalid and cannot be safely replaced.');
+		throw new Error(
+			'The existing local credential-store entry is invalid and cannot be safely replaced.'
+		);
 	}
 	return key;
 }
 
 export async function deleteKey(
-	runner: ProcessRunner,
+	credentialStore: CredentialStore,
 	service: string,
 	account: string
 ): Promise<void> {
-	await runner('security', ['delete-generic-password', '-a', account, '-s', service]);
+	await credentialStore.deletePassword(service, account);
 }

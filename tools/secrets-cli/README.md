@@ -2,7 +2,7 @@
 
 `secrets-cli` is the project-local encrypted secret store for auth-guide UI development. It stores environment-scoped values in a SQLCipher database beneath the ignored repository-root `private/` directory.
 
-The live 32-byte SQLCipher key is stored in macOS Keychain. `private/secrets-key.gpg` is an ASCII-armoured GPG recovery envelope for the same key, allowing an authorised machine to restore its local Keychain entry after the ignored private directory is synchronised.
+The live 32-byte SQLCipher key is stored in the operating system credential store through Keytar: macOS Keychain, the Linux secret service, or Windows Credential Manager. `private/secrets-key.gpg` is an ASCII-armoured GPG recovery envelope for the same key, allowing an authorised machine to restore its local credential-store entry after the ignored private directory is synchronised.
 
 ## Install
 
@@ -14,7 +14,7 @@ npm run check
 npm test
 ```
 
-The SQLCipher binding builds natively from source. macOS needs current Xcode Command Line Tools. The project’s `allowScripts` policy deliberately approves only the reviewed SQLCipher and TypeScript-runner install scripts.
+The SQLCipher and Keytar bindings are native dependencies. macOS needs current Xcode Command Line Tools. The project’s `allowScripts` policy deliberately approves only reviewed native dependency and TypeScript-runner install scripts.
 
 ## Commands
 
@@ -49,6 +49,6 @@ npm run start -- restore
 
 ## Moving machines
 
-Synchronise the ignored `private/` directory through the authorised file-replication arrangement. Use one machine at a time and wait for replication to settle. On the destination machine, ensure the GPG identity can decrypt the envelope, then run `restore`. The command validates the recovered key against the encrypted store before saving it to Keychain.
+Synchronise the ignored `private/` directory through the authorised file-replication arrangement. Use one machine at a time and wait for replication to settle. On the destination machine, ensure the GPG identity can decrypt the envelope, then run `restore`. The command validates the recovered key against the encrypted store before saving it to the local credential store.
 
 Never commit `private/`, its envelope, the database, or the decryption key. If restore fails, do not initialise a replacement store: resolve the GPG or synchronisation issue first.

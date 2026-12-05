@@ -1,18 +1,28 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "defined",
+	"status": "approved",
 	"created_at": 1796371994,
-	"updated_at": 1796373986,
-	"activated_at": null,
-	"progress": {},
+	"updated_at": 1796470507,
+	"activated_at": 1796436002,
+	"progress": {
+		"completed": 14,
+		"total": 14
+	},
 	"verification": {
-		"status": "not-run"
+		"status": "pass"
 	},
 	"review": {
-		"status": "not-run"
+		"status": "pass",
+		"count": 0
 	},
 	"delivery": null,
-	"relationships": [],
-	"dependencies": []
+	"relationships": [
+		{
+			"name": "update-secrets-cli",
+			"type": "bugfix",
+			"delivery": "with-related-change"
+		}
+	],
+	"dependencies": ["update-secrets-cli"]
 }

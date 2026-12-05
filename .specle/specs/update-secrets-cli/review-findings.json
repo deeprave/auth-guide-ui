@@ -1,0 +1,80 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "keytar-review-2026-12-05",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "8f530b313a38d56a2918a664a40e3c8a158fda6a97f6e9a2a4fcf2d23d64c632"
+		},
+		{
+			"id": "keytar-rereview-2026-12-05",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "15b3cbb89058574828a631210f4e62d64df68cdd6606d28cbcfa9b9e3de6b62c"
+		}
+	],
+	"findings": [
+		{
+			"id": "restore-does-not-prove-follow-up-operation",
+			"source_ids": ["keytar-review-2026-12-05"],
+			"severity": "P3",
+			"description": "The restore regression only checks that the test credential store holds a key, rather than proving a subsequent CLI operation can open the restored store.",
+			"evidence": "tools/secrets-cli/tests/cli-restore.spec.ts:23-27; tools/secrets-cli/tests/credential-store.ts:11-14",
+			"analysis": "The stated regression contract requires a restore followed by a CLI value operation. The current test double also does not distinguish service/account pairs.",
+			"recommendation": "After restore, run a value operation through runCli using a service/account-aware credential-store double and assert it succeeds.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepted the missing end-to-end restore regression coverage.",
+			"route": "bugfix",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "bugfix",
+				"execution": "execute",
+				"resulting_spec": "update-secrets-cli"
+			},
+			"outcome": "The restore regression now verifies credential identity and a subsequent CLI set/get operation."
+		},
+		{
+			"id": "platform-specific-existing-key-error",
+			"source_ids": ["keytar-review-2026-12-05"],
+			"severity": "P5",
+			"description": "The existing-key validation error still calls the local credential store Keychain.",
+			"evidence": "tools/secrets-cli/src/keychain.ts:40",
+			"analysis": "The CLI now supports credential stores on macOS, Linux, and Windows, so this error is inaccurate outside macOS.",
+			"recommendation": "Use platform-neutral credential-store wording.",
+			"state": "decided",
+			"decision": "accept",
+			"rationale": "User accepted the platform-neutral wording correction.",
+			"route": "bugfix",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "bugfix",
+				"execution": "execute",
+				"resulting_spec": "update-secrets-cli"
+			},
+			"outcome": "All user-facing local-store errors use platform-neutral credential-store wording."
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "Accepted Keytar review findings were implemented, re-verified, and independently re-reviewed without further findings.",
+			"resolved_at": 1796447088,
+			"source_ids": ["keytar-review-2026-12-05", "keytar-rereview-2026-12-05"],
+			"item_ids": [
+				"restore-does-not-prove-follow-up-operation",
+				"platform-specific-existing-key-error"
+			],
+			"counts": {
+				"total": 2,
+				"accepted": 2,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 2,
+				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

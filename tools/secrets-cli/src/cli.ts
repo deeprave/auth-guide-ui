@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { decryptKey } from './gpg.js';
 import { validateIdentifier } from './identifiers.js';
-import { loadKey, saveKey } from './keychain.js';
+import { loadKey, saveKey, systemCredentialStore, type CredentialStore } from './keychain.js';
 import { initialise } from './main.js';
 import { findRepositoryRoot, privateDirectory } from './paths.js';
 import type { ProcessRunner } from './process.js';
@@ -16,7 +16,8 @@ export async function runCli(
 	args: string[],
 	cwd: string,
 	runner: ProcessRunner,
-	value = ''
+	value = '',
+	credentialStore: CredentialStore = systemCredentialStore
 ): Promise<string> {
 	const root = await findRepositoryRoot(cwd);
 	const privatePath = privateDirectory(root);
@@ -32,7 +33,7 @@ export async function runCli(
 		const recipient = args[2];
 		if (args[1] !== '--recipient' || !recipient)
 			throw new Error('Usage: init --recipient <fingerprint>.');
-		await initialise(root, runner, recipient);
+		await initialise(root, runner, recipient, undefined, credentialStore);
 		return 'Secrets storage initialised.\n';
 	}
 	if (command === 'restore') {
@@ -40,12 +41,12 @@ export async function runCli(
 		const key = (await decryptKey(runner, envelope)).trim();
 		const store = await openStore(databasePath, key);
 		await store.close();
-		await saveKey(runner, service, account, key);
-		return 'Keychain entry restored.\n';
+		await saveKey(credentialStore, service, account, key);
+		return 'Credential-store entry restored.\n';
 	}
 	const environment = validateIdentifier(args[1] ?? '', 'environment');
 	const keyName = validateIdentifier(args[2] ?? '', 'key');
-	const key = await loadKey(runner, service, account);
+	const key = await loadKey(credentialStore, service, account);
 	const store = await openStore(databasePath, key);
 	try {
 		if (command === 'set') {

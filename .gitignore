@@ -12,6 +12,7 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+__pycache__/
 
 # Env
 .env
@@ -43,3 +44,12 @@ test-results/
 
 # Local GitLab CI simulator state
 /.gitlab-ci-local/
+
+# Generated auth-guide local-provider state
+/backend/providers/*/*.sqlite3
+/backend/providers/*/*.sqlite3-*
+/backend/providers/*/*.pid
+/backend/providers/*/*.meta.json
+/backend/providers/*/*.lifecycle.lock
+/backend/providers/*/*-certificates.json
+/backend/providers/*/.local-provider.json

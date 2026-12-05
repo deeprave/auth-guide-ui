@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 
 import { encryptKey } from './gpg.js';
-import { deleteKey, findExistingKey, saveKey } from './keychain.js';
+import {
+	deleteKey,
+	findExistingKey,
+	saveKey,
+	systemCredentialStore,
+	type CredentialStore
+} from './keychain.js';
 import { runProcess, type ProcessRunner } from './process.js';
 import { createStore } from './store.js';
 
@@ -35,7 +41,8 @@ export async function initialise(
 	repositoryRoot: string,
 	runner: ProcessRunner = runProcess,
 	recipient?: string,
-	publish: RecoveryPublisher = publishRecoveryMaterial
+	publish: RecoveryPublisher = publishRecoveryMaterial,
+	credentialStore: CredentialStore = systemCredentialStore
 ): Promise<void> {
 	const ignoreFile = join(repositoryRoot, '.gitignore');
 	const ignoreRules = await readFile(ignoreFile, 'utf8');
@@ -61,10 +68,14 @@ export async function initialise(
 	const key = randomBytes(32).toString('hex');
 	const envelopePath = join(privateDirectory, 'secrets-key.gpg');
 	const manifestPath = join(privateDirectory, 'secrets-manifest.json');
-	const previousKey = await findExistingKey(runner, 'auth-guide-ui.secrets-cli', 'store-key');
+	const previousKey = await findExistingKey(
+		credentialStore,
+		'auth-guide-ui.secrets-cli',
+		'store-key'
+	);
 	let keyWritten = false;
 	try {
-		await saveKey(runner, 'auth-guide-ui.secrets-cli', 'store-key', key);
+		await saveKey(credentialStore, 'auth-guide-ui.secrets-cli', 'store-key', key);
 		keyWritten = true;
 		const store = await createStore(databasePath, key);
 		await store.close();
@@ -79,8 +90,8 @@ export async function initialise(
 			rm(`${manifestPath}.tmp`, { force: true }),
 			...(keyWritten
 				? previousKey
-					? [saveKey(runner, 'auth-guide-ui.secrets-cli', 'store-key', previousKey)]
-					: [deleteKey(runner, 'auth-guide-ui.secrets-cli', 'store-key')]
+					? [saveKey(credentialStore, 'auth-guide-ui.secrets-cli', 'store-key', previousKey)]
+					: [deleteKey(credentialStore, 'auth-guide-ui.secrets-cli', 'store-key')]
 				: [])
 		]);
 		throw error;

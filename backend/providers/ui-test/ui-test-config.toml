@@ -1,0 +1,4 @@
+# Project-controlled local auth-guide integration-test provider.
+listen = "https://localhost:9444"
+address = "https://localhost:9444"
+log_cli = true

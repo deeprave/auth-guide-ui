@@ -1,0 +1,4 @@
+# Project-controlled local auth-guide development provider.
+listen = "https://localhost:9443"
+address = "https://localhost:9443"
+log_cli = true

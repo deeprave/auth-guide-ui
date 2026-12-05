@@ -1,0 +1,28 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "bugfix",
+	"status": "approved",
+	"created_at": 1796444838,
+	"updated_at": 1796447088,
+	"activated_at": null,
+	"progress": {
+		"completed": 5,
+		"total": 5
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "resolved",
+		"findings": 0
+	},
+	"delivery": null,
+	"relationships": [
+		{
+			"name": "add-local-provider",
+			"type": "origin",
+			"delivery": "with-related-change"
+		}
+	],
+	"dependencies": []
+}
