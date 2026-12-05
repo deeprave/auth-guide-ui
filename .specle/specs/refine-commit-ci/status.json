@@ -3,7 +3,7 @@
 	"kind": "refactor",
 	"status": "committed",
 	"created_at": 1796471558,
-	"updated_at": 1796502835,
+	"updated_at": 1796502879,
 	"activated_at": null,
 	"progress": {
 		"completed": 3,
@@ -22,7 +22,11 @@
 		"branch": "refactor/refine-commit-ci",
 		"target_branch": "main",
 		"remote": "origin",
-		"commit": "362b1b2c5d2de1cda4b02cea6c3b5adf1e93770b4cacf895a620af2ea4b77eb5"
+		"commit": "362b1b2c5d2de1cda4b02cea6c3b5adf1e93770b4cacf895a620af2ea4b77eb5",
+		"merge_request": {
+			"id": 5,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/5"
+		}
 	},
 	"relationships": [],
 	"dependencies": []
