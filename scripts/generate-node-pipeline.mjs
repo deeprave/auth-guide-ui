@@ -76,7 +76,7 @@ async function generatePipeline({ output, paths }) {
 	if (isSpecleOnly(paths)) {
 		await writeFile(
 			output,
-			"stages:\n  - verify\n\nspecle-finalisation:\n  image: alpine:3.22\n  stage: verify\n  script:\n    - echo 'Specle-only update; Node quality jobs are not required.'\n"
+			"workflow:\n  rules:\n    - when: always\n\nstages:\n  - verify\n\nspecle-finalisation:\n  image: alpine:3.22\n  stage: verify\n  script:\n    - echo 'Specle-only update; Node quality jobs are not required.'\n"
 		);
 		return 'specle';
 	}

@@ -17,3 +17,8 @@
   - [x] 3.1 Locally lint and trial-run all-Specle, mixed, and non-Specle
         changed-file sets without adding formal CI tests.
   - [x] 3.2 Run the documented local quality gates.
+
+- [ ] 4. Allow generated child pipelines to run from merge-request parents.
+  - [x] 4.1 Add child-level workflow rules to both generated configurations.
+  - [ ] 4.2 Validate the correction locally and through the delivery merge
+        request pipeline.

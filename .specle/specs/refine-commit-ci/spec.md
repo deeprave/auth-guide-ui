@@ -26,6 +26,8 @@ Keep the parent pipeline broad enough to create merge-request and default-branch
 
 The parent retains GitLab's security scanner jobs. Its child-pipeline trigger mirrors the child result so merge eligibility remains governed by the relevant Node jobs. Do not use a global skip directive such as `[skip ci]` or a `workflow` rule that suppresses the parent pipeline.
 
+Each generated child configuration declares permissive child-level workflow rules so GitLab can create it from a merge-request parent pipeline.
+
 ## Acceptance evidence
 
 - GitLab CI configuration validation accepts the parent and generated child-pipeline configuration.
