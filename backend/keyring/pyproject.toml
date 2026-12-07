@@ -1,0 +1,29 @@
+[project]
+name = "auth-guide-ui-keyring"
+version = "0.0.0"
+description = "Encrypted local keyring backend for auth-guide-ui providers"
+requires-python = ">=3.12"
+dependencies = [
+	"keyring>=25.7.0",
+	"sqlcipher3>=0.6.3",
+]
+
+[dependency-groups]
+dev = [
+	"pytest>=9.1.1",
+	"ruff>=0.13.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.15,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["I", "F401"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

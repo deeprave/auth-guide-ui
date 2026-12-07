@@ -8,6 +8,8 @@ The project owns two isolated local providers: `ui-dev` for development and `ui-
 
 `tools/secrets-cli` exists specifically to hold the encrypted portable credentials, database keys, and TLS private material for these providers. Initialise and restore its ignored `private/` store before moving between authorised machines. Use one machine per provider at a time and allow replication to settle before changing machines.
 
+`backend/keyring` provides the Python SQLCipher keyring backend for the ignored `backend/private/` store. Select it explicitly in the child-process environment. See the [keyring setup](backend/keyring/README.md) for recovery and selection details.
+
 Provider commands are exposed through `npm run provider -- <operation> <provider>`. Supported operations are bootstrap, start, status, stop, reset, backup, restore, export, import, and contract. Bootstrap the required identity once, then use `start` and `stop` during development. Reset and contract work target only `ui-test`; dataset export/import require a dataset name and target only `ui-dev`. No operation may use the default auth-guide namespace or production files.
 
 For example, initialise and run the development provider:
