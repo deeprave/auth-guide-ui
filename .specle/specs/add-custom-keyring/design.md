@@ -51,7 +51,11 @@ The Python SQLCipher driver must be compatible with SQLCipher 4 and open the exi
 | `password`        | `value`                         |
 | write time        | `updated_at`                    |
 
-`set_password` performs one atomic upsert. `delete_password` removes only the exact service/username pair. `get_password` returns `None` when no matching record exists. Operational connections use read/write mode with creation disabled, SQLCipher 4 compatibility and a bounded SQLite busy timeout.
+`set_password` performs one atomic upsert and initialises the database when it is missing. Initialisation is Python-owned and serialises first writers in the private directory. After acquiring the lock, recheck the store and envelope. Reuse a recoverable envelope if present. Otherwise generate a fresh key using `secrets`, encrypt it for the fingerprint supplied in `AUTH_GUIDE_UI_GPG_RECIPIENT`, and publish the envelope before creating the database. Publish the database only after its schema and first value are durable, so an interrupted attempt can retry using the existing envelope. Existing-store connections use read/write mode with creation disabled, SQLCipher 4 compatibility and a bounded SQLite busy timeout.
+
+`delete_password` removes only the exact service/username pair and reports the standard missing-password error when the database or record is absent. `get_password` returns `None` when the database or record is absent. Auth-guide can initialise the store through ordinary keyring operations.
+
+For a newly generated key, decrypt the staged envelope and compare the recovered key before publishing either final file. If GPG cannot decrypt it or returns a different key, use the safe recovery error and discard the staged files. Test encryption followed by unavailable decryption and a successful retry through public keyring calls with a GPG test double.
 
 ### Process selection
 
@@ -61,14 +65,15 @@ The backend is selected through the standard `PYTHON_KEYRING_BACKEND` process en
 
 | Condition                                       | Behaviour                                                                                                                 |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Missing database or envelope                    | Raise a keyring-compatible, non-secret failure with local recovery guidance; never initialise or replace data.            |
+| Missing database                                | Return the standard missing result on lookup or delete. Create the store on write.                                        |
+| Missing envelope for an existing database       | Raise a safe recovery error and preserve the database.                                                                    |
 | GPG cannot decrypt the envelope                 | Raise a non-secret backend failure; do not write a database or fallback to a platform keyring.                            |
 | Invalid recovered key or incompatible database  | Fail before a record operation; do not expose the key or database contents.                                               |
 | Missing service/username record                 | Return `None`, as required by the public keyring contract.                                                                |
 | Write contention or SQLite failure              | Raise a generic keyring backend error after the bounded retry window; do not disclose values or SQL statements.           |
 | Backend package unavailable to provider command | Fail the selected provider command with actionable package-setup guidance, without changing auth-guide's default backend. |
 
-GPG decrypts the file-based recovery envelope with a 300-second subprocess timeout. A timeout follows the existing recovery failure path. The command receives no secret through arguments, and its output is consumed in memory and never forwarded to logs or diagnostics.
+GPG encrypts and decrypts the file-based recovery envelope with a 300-second subprocess timeout. A timeout follows the existing recovery failure path. Key material passes through process input or output in memory and stays out of command arguments, logs and diagnostics.
 
 For local storage failures, the public error prompts callers to check or restore the database and envelope and confirm that the envelope can be decrypted.
 
@@ -80,6 +85,7 @@ For local storage failures, the public error prompts callers to check or restore
 ## Test strategy
 
 - Start with public `keyring` interface tests for set/get/delete, missing records, and service/account isolation against isolated encrypted stores.
+- Verify empty-store lookup, first-write creation, reuse of an existing envelope, and recovery after failed or concurrent initialisation through public keyring calls using a GPG test double.
 - Read and update a known record through public keyring operations using an isolated database produced by the existing Node store.
 - Exercise successful recovery, missing or invalid envelopes, decryption failure, and timeout through public keyring operations. Check the supplied envelope at the GPG test double and verify failures preserve existing records and report the safe error. Simulate the timeout at the subprocess boundary.
 - Exercise an isolated consumer process using the standard selector and a real `uv run --with-editable` layer. Derive constraints from the checked-in `uv.lock`, resolve a known value, and clear the selector in the control invocation.

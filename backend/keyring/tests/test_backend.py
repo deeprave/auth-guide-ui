@@ -35,18 +35,18 @@ def test_public_keyring_operations_isolate_service_and_username(tmp_path: Path) 
             keyring.set_keyring(original)
 
 
-def test_public_keyring_access_translates_private_store_failures(tmp_path: Path) -> None:
+def test_empty_store_reports_missing_password_without_creating_database(tmp_path: Path) -> None:
     secret_key = "d" * 64
     backend = SqlCipherKeyring(database_path=tmp_path / "secrets.sqlite3", key_resolver=lambda: secret_key)
     original = keyring.get_keyring()
     keyring.set_keyring(backend)
     try:
-        with pytest.raises(KeyringError, match="Local encrypted secrets are unavailable") as error:
-            keyring.get_password("ui-test", "database-key")
+        assert keyring.get_password("ui-test", "database-key") is None
+        with pytest.raises(PasswordDeleteError):
+            keyring.delete_password("ui-test", "database-key")
     finally:
         keyring.set_keyring(original)
 
-    assert secret_key not in str(error.value)
     assert not (tmp_path / "secrets.sqlite3").exists()
 
 

@@ -39,6 +39,9 @@ class SecretStore(AbstractContextManager["SecretStore"]):
             store._connection.execute(_SCHEMA)
             store._connection.commit()
             return store
+        except sqlcipher3.Error:
+            store.close()
+            raise StoreError("Encrypted secrets storage could not be created.") from None
         except BaseException:
             store.close()
             raise

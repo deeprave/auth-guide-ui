@@ -12,7 +12,7 @@
 - [x] 3. Add protected recovery behaviour through tests first.
   - [x] 3.1 Exercise recovery through public keyring calls. Verify the envelope at the GPG stub and check that missing, invalid, undecryptable, and timed-out recovery preserve existing records and produce safe errors.
   - [x] 3.2 Point the default keyring at `backend/private/`, add an anchored ignore rule, and verify both secret file targets stay inside that directory.
-  - [x] 3.3 Disable creation for operational database opens and add a safe recovery hint to public errors.
+  - [x] 3.3 Disable implicit creation when opening an existing database and add a safe recovery hint to public errors.
   - [x] 3.4 Set a 300-second GPG subprocess timeout and translate expiry to the existing safe recovery error.
 
 - [x] 4. Demonstrate standard local backend selection through tests first.
@@ -24,3 +24,9 @@
   - [x] 5.1 Add the backend package's public quality and test commands to the established local and GitLab quality paths.
   - [x] 5.2 Document the new backend storage path and the transition from the existing CLI location.
   - [x] 5.3 Rerun root and package quality gates with the revised behavioural coverage.
+
+- [x] 6. Initialise the private store through ordinary Python keyring operations.
+  - [x] 6.1 Cover empty-store lookup, first-write creation, existing-envelope recovery, and failed or concurrent initialisation through public keyring calls with a GPG test double.
+  - [x] 6.2 Implement Python-owned initialisation, including recipient configuration, protected key generation and publication, and coordination of first writers.
+  - [x] 6.3 Document first-write setup and rerun root and package quality gates.
+  - [x] 6.4 Test and implement verification that a staged envelope recovers the generated key before publication. Verify cleanup and retry through the public keyring API, document the local decryption requirement, and rerun quality checks.

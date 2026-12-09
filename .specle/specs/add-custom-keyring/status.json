@@ -1,14 +1,14 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "committed",
+	"status": "approved",
 	"created_at": 1796509382,
-	"updated_at": 1796675339,
-	"revision_note": "Bounded GPG recovery and revised public keyring and editable-consumer tests after three accepted review findings.",
+	"updated_at": 1796844178,
+	"revision_note": "Verify new GPG envelopes are locally recoverable before publishing a first-write store.",
 	"activated_at": 1796510276,
 	"progress": {
-		"completed": 5,
-		"total": 5
+		"completed": 6,
+		"total": 6
 	},
 	"verification": {
 		"status": "pass"

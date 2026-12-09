@@ -39,6 +39,20 @@
 			"kind": "independent-review",
 			"revision": "working tree after the three December 8 keyring revisions",
 			"artifact": ".specle/reviews/add-custom-keyring-rereview-2026-12-08.md"
+		},
+		{
+			"id": "keyring-first-write-review-20261208",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "MR !6 worktree with Python first-write initialisation",
+			"artifact": ".specle/reviews/add-custom-keyring-first-write-review.md"
+		},
+		{
+			"id": "keyring-first-write-rereview-20261210",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "MR !6 worktree after staged envelope verification",
+			"artifact": ".specle/reviews/add-custom-keyring-first-write-rereview.md"
 		}
 	],
 	"findings": [
@@ -267,6 +281,25 @@
 				"execution": "decision-gated",
 				"spec": "add-custom-keyring"
 			}
+		},
+		{
+			"id": "first-write-envelope-recoverability",
+			"source_id": "keyring-first-write-review-20261208",
+			"severity": "P2",
+			"description": "Verify the staged recovery envelope before publishing a newly created store.",
+			"evidence": "backend/keyring/src/auth_guide_ui_keyring/backend.py:103; .specle/specs/add-custom-keyring/requirements.md:29",
+			"analysis": "GPG can encrypt to a trusted public key without the matching private key. The first write can report success even though later calls cannot open the store.",
+			"recommendation": "Confirm the staged envelope decrypts to the generated key before publishing either file. Exercise unavailable decryption and retry through public keyring calls with a GPG stub.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Verify the new envelope is recoverable before reporting a successful first write.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
 		}
 	],
 	"resolutions": [
@@ -326,6 +359,25 @@
 				"no_action": 0,
 				"dispatched": 3,
 				"completed": 3,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "Staged-envelope recoverability was implemented, verified and independently approved.",
+			"resolved_at": 1796844178,
+			"source_ids": [
+				"keyring-first-write-review-20261208",
+				"keyring-first-write-rereview-20261210"
+			],
+			"item_ids": ["first-write-envelope-recoverability"],
+			"counts": {
+				"total": 1,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 1,
+				"completed": 1,
 				"pending": 0,
 				"failed": 0
 			}
