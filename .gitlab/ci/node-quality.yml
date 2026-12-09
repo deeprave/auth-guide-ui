@@ -12,6 +12,12 @@ stages:
     - apt-get update
     - apt-get install --yes libsecret-1-dev pkg-config python3 make g++
 
+.python-environment:
+  image: ghcr.io/astral-sh/uv:0.13.10-python3.13-trixie
+  before_script:
+    - apt-get update
+    - apt-get install --yes libsqlcipher-dev pkg-config
+
 root-quality:
   extends: .node-environment
   stage: verify
@@ -28,6 +34,15 @@ secrets-cli-quality:
     - npm ci --prefix tools/secrets-cli
     - npm run check --prefix tools/secrets-cli
     - npm test --prefix tools/secrets-cli
+
+keyring-quality:
+  extends: .python-environment
+  stage: verify
+  script:
+    - cd backend/keyring
+    - uv sync --locked
+    - uv run ruff check .
+    - uv run pytest -q
 
 production-build:
   extends: .node-environment

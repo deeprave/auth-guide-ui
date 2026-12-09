@@ -1,0 +1,386 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-custom-keyring-review-20261206",
+			"type": "independent-review",
+			"revision": "working-tree"
+		},
+		{
+			"id": "independent-keyring-worktree-review-20261207",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "sha256:cce540d652dae887252fdb94be9373dfab897b21f6a3d7a94b10eca43d12e031",
+			"artifact": ".specle/reviews/add-custom-keyring-review.md"
+		},
+		{
+			"id": "prior-keyring-symlink-review",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "working-tree against 01ed66c0fc915b6f60c41436323b20cc882edc2e775c61093a5640fa4a98f13d"
+		},
+		{
+			"id": "keyring-revision-rereview-20261207",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "working-tree after accepted revisions",
+			"artifact": ".specle/reviews/add-custom-keyring-rereview.md"
+		},
+		{
+			"id": "main-worktree-review-20261208",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "worktree against 01ed66c0fc915b6f60c41436323b20cc882edc2e775c61093a5640fa4a98f13d",
+			"artifact": ".specle/reviews/main-review-2026-12-08.md"
+		},
+		{
+			"id": "keyring-dec08-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "working tree after the three December 8 keyring revisions",
+			"artifact": ".specle/reviews/add-custom-keyring-rereview-2026-12-08.md"
+		},
+		{
+			"id": "keyring-first-write-review-20261208",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "MR !6 worktree with Python first-write initialisation",
+			"artifact": ".specle/reviews/add-custom-keyring-first-write-review.md"
+		},
+		{
+			"id": "keyring-first-write-rereview-20261210",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "MR !6 worktree after staged envelope verification",
+			"artifact": ".specle/reviews/add-custom-keyring-first-write-rereview.md"
+		}
+	],
+	"findings": [
+		{
+			"id": "selected-process-does-not-resolve-secret",
+			"source_id": "independent-custom-keyring-review-20261206",
+			"severity": "P3",
+			"description": "The selected-process test reports only the backend class; it does not resolve an auth-guide-compatible service and username from an encrypted store.",
+			"evidence": "backend/keyring/tests/test_selection.py:26-30; Specle task 4.3",
+			"analysis": "The isolated child process proves only class selection, not encrypted-store access through the selected standard keyring backend.",
+			"recommendation": "Add an isolated child-process behaviour test using test-only encrypted store and GPG material to resolve a known service and account.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "The user accepted the independent review finding.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"outcome": "Added selected child-process encrypted-store resolution coverage."
+			}
+		},
+		{
+			"id": "gpg-recovery-only-mocked",
+			"source_id": "independent-custom-keyring-review-20261206",
+			"severity": "P3",
+			"description": "GPG recovery is mocked rather than decrypted from isolated test GPG material through the public keyring path.",
+			"evidence": "backend/keyring/tests/test_recovery.py:12-26; .specle/specs/add-custom-keyring/requirements.md:25-26",
+			"analysis": "The current suite mocks GPG recovery. The user determined that exercising a real temporary GPG identity is unnecessary for this change.",
+			"recommendation": "Create temporary test GPG material and verify recovery through the public keyring interface.",
+			"state": "triaged",
+			"decision": "decline",
+			"rationale": "The user declined this coverage because this change tests project recovery and keyring integration code, not GPG's cryptographic implementation or identity setup.",
+			"route": ""
+		},
+		{
+			"id": "backend-private-location",
+			"source_id": "independent-keyring-worktree-review-20261207",
+			"severity": "P2",
+			"description": "Use the agreed backend/private/ location.",
+			"evidence": "backend.py:55; .gitignore:46",
+			"analysis": "The backend still targets root private/, and Git does not ignore backend/private/.",
+			"recommendation": "Update the keyring path, fixture and docs and add /backend/private/ to Git ignores. Keep the existing CLI migration separate.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "The user explicitly chose backend/private/ and scoped CLI migration to the next change.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "private-file-containment",
+			"source_id": "independent-keyring-worktree-review-20261207",
+			"source_ids": [
+				"independent-keyring-worktree-review-20261207",
+				"prior-keyring-symlink-review"
+			],
+			"severity": "P2",
+			"description": "Enforce containment for the database and recovery envelope.",
+			"evidence": "backend.py:55–60; recovery.py:18; store.py:48",
+			"analysis": "The directory check does not constrain the resolved paths of either file.",
+			"recommendation": "Check both file targets against the approved private directory before use.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "The user accepted containment checks for both private files.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "operational-open-creates-file",
+			"source_id": "independent-keyring-worktree-review-20261207",
+			"severity": "P3",
+			"description": "Open the existing database with creation disabled.",
+			"evidence": "store.py:47–50",
+			"analysis": "When the store disappears between the check and connection, SQLCipher may create an empty file.",
+			"recommendation": "Open operational connections in read/write mode with creation disabled.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Operational access must leave a missing database missing.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "node-store-compatibility-fixture",
+			"source_id": "independent-keyring-worktree-review-20261207",
+			"severity": "P3",
+			"description": "Verify compatibility against a Node-created database.",
+			"evidence": "tests/test_store.py:6–14",
+			"analysis": "A Python-only round trip cannot detect shared format drift from the Node writer.",
+			"recommendation": "Exercise the Python keyring against an isolated fixture produced by the Node store.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Verify interoperability with the existing Node-created store.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "editable-layer-consumer-test",
+			"source_id": "independent-keyring-worktree-review-20261207",
+			"severity": "P3",
+			"description": "Exercise the editable package layer from a separate consumer.",
+			"evidence": "tests/test_selection.py:18–24,54–65",
+			"analysis": "The two checks use the backend project’s own environment or import from PYTHONPATH.",
+			"recommendation": "Use a separate consumer with the editable layer to resolve a value.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Verify the documented editable installation from a separate consumer.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "public-recovery-failure-test",
+			"source_id": "independent-keyring-worktree-review-20261207",
+			"severity": "P3",
+			"description": "Verify recovery failures through public keyring operations.",
+			"evidence": "tests/test_recovery.py:61–76",
+			"analysis": "Helper-level tests with no existing database do not verify the public error or preservation of existing data.",
+			"recommendation": "Use a GPG stub and an initialised store to exercise the public error and data preservation.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Verify safe recovery failures and preservation of existing records through public keyring operations using a GPG stub.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "safe-recovery-hint",
+			"source_id": "independent-keyring-worktree-review-20261207",
+			"severity": "P4",
+			"description": "Give callers a safe recovery action.",
+			"evidence": "backend.py:32–33",
+			"analysis": "The top-level error does not say how to recover.",
+			"recommendation": "Include a recovery hint without key material or process output.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Give callers a safe way to check the database and recovery envelope without exposing secrets.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "bounded-gpg-recovery",
+			"source_id": "main-worktree-review-20261208",
+			"severity": "P2",
+			"description": "Bound GPG recovery time",
+			"evidence": "backend/keyring/src/auth_guide_ui_keyring/recovery.py:18–24",
+			"analysis": "An unanswered unlock prompt can stall the keyring worker and queued shutdown.",
+			"recommendation": "Add a subprocess deadline and translate timeout into the safe recovery error.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "The user accepted a five-minute (300-second) GPG subprocess deadline, with timeout reported through the existing safe recovery error.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "locked-editable-consumer",
+			"source_id": "main-worktree-review-20261208",
+			"severity": "P3",
+			"description": "Constrain editable-consumer dependencies",
+			"evidence": "backend/keyring/tests/test_selection.py:45–46; .agents/policies/testing.md:19–20",
+			"analysis": "The separate uv invocation resolves dependencies independently of uv.lock, making the test sensitive to new releases.",
+			"recommendation": "Constrain the consumer from the checked-in lock while preserving the editable install.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Use the checked-in lock to keep dependency resolution deterministic while testing an independent editable consumer.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "public-recovery-test",
+			"source_id": "main-worktree-review-20261208",
+			"severity": "P3",
+			"description": "Assert recovery through public keyring operations",
+			"evidence": "backend/keyring/tests/test_recovery.py:24–27; AGENTS.md:3",
+			"analysis": "The helper-level check ties the test to exact GPG arguments.",
+			"recommendation": "Check envelope input through the GPG test double in the public keyring test.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Exercise recovery through the public keyring interface and assert the envelope input at the GPG boundary.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		},
+		{
+			"id": "first-write-envelope-recoverability",
+			"source_id": "keyring-first-write-review-20261208",
+			"severity": "P2",
+			"description": "Verify the staged recovery envelope before publishing a newly created store.",
+			"evidence": "backend/keyring/src/auth_guide_ui_keyring/backend.py:103; .specle/specs/add-custom-keyring/requirements.md:29",
+			"analysis": "GPG can encrypt to a trusted public key without the matching private key. The first write can report success even though later calls cannot open the store.",
+			"recommendation": "Confirm the staged envelope decrypts to the generated key before publishing either file. Exercise unavailable decryption and retry through public keyring calls with a GPG stub.",
+			"state": "triaged",
+			"decision": "accept",
+			"rationale": "Verify the new envelope is recoverable before reporting a successful first write.",
+			"route": "revise",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "add-custom-keyring"
+			}
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "Accepted selected-process coverage was implemented and independently approved; the real-GPG-material finding was declined.",
+			"resolved_at": 1796514234,
+			"source_ids": ["independent-custom-keyring-review-20261206"],
+			"item_ids": ["selected-process-does-not-resolve-secret", "gpg-recovery-only-mocked"],
+			"counts": {
+				"total": 2,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 1,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "All seven accepted changes were implemented, verified locally and approved on independent re-review.",
+			"resolved_at": 1796623952,
+			"source_ids": [
+				"independent-keyring-worktree-review-20261207",
+				"prior-keyring-symlink-review",
+				"keyring-revision-rereview-20261207"
+			],
+			"item_ids": [
+				"backend-private-location",
+				"private-file-containment",
+				"operational-open-creates-file",
+				"node-store-compatibility-fixture",
+				"editable-layer-consumer-test",
+				"public-recovery-failure-test",
+				"safe-recovery-hint"
+			],
+			"counts": {
+				"total": 7,
+				"accepted": 7,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 7,
+				"completed": 7,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "All three keyring findings were implemented, verified locally and approved on independent re-review.",
+			"resolved_at": 1796674946,
+			"source_ids": ["main-worktree-review-20261208", "keyring-dec08-rereview"],
+			"item_ids": ["bounded-gpg-recovery", "locked-editable-consumer", "public-recovery-test"],
+			"counts": {
+				"total": 3,
+				"accepted": 3,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 3,
+				"completed": 3,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "Staged-envelope recoverability was implemented, verified and independently approved.",
+			"resolved_at": 1796844178,
+			"source_ids": [
+				"keyring-first-write-review-20261208",
+				"keyring-first-write-rereview-20261210"
+			],
+			"item_ids": ["first-write-envelope-recoverability"],
+			"counts": {
+				"total": 1,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

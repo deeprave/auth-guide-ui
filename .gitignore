@@ -13,6 +13,9 @@ dist/
 .DS_Store
 Thumbs.db
 __pycache__/
+**/.venv/
+**/.pytest_cache/
+**/.ruff_cache/
 
 # Env
 .env
@@ -41,6 +44,7 @@ test-results/
 
 # Encrypted local development state
 /private/
+/backend/private/
 
 # Local GitLab CI simulator state
 /.gitlab-ci-local/
