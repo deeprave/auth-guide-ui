@@ -1,9 +1,9 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1796509382,
-	"updated_at": 1796844178,
+	"updated_at": 1796844378,
 	"revision_note": "Verify new GPG envelopes are locally recoverable before publishing a first-write store.",
 	"activated_at": 1796510276,
 	"progress": {
@@ -22,7 +22,7 @@
 		"branch": "feature/3-add-custom-keyring",
 		"target_branch": "main",
 		"remote": "origin",
-		"commit": "48b2ca239b02b0739f44b2ef7da29cb7c3e5490855e12a29e74241ab3b02fff7",
+		"commit": "6adaa5b42e4b7c62ecbf32a898bf22f3f6e2f2e5945cbe64b8f594a3c80c70b3",
 		"merge_request": {
 			"id": 6,
 			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/6"
