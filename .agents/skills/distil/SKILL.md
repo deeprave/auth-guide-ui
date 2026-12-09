@@ -1,6 +1,6 @@
 ---
 specle_managed: true
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 name: distil
 specle_group: Planning
 description: >-
@@ -37,7 +37,6 @@ lifecycle:
       when:
         - selected
       priority: 45
-
 ---
 
 # Distil proposed capabilities

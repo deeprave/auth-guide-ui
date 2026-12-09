@@ -1,10 +1,14 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "defined",
+	"status": "distilled",
 	"created_at": 1796509382,
-	"activated_at": null,
-	"progress": {},
+	"activated_at": 1796845208,
+	"updated_at": 1796852203,
+	"progress": {
+		"completed": 0,
+		"total": 5
+	},
 	"verification": {
 		"status": "not-run"
 	},

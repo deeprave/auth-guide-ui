@@ -42,6 +42,7 @@ When adding this framework to a repository without a project overlay, add the fo
 
 ```md
 <!-- agents-onboard:start -->
+
 This repository has not yet established `.agents/project/` guidance. Use the `onboard` skill before feature work, then remove this marked bootstrap block.
 <!-- agents-onboard:end -->
 ```

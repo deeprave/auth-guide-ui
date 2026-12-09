@@ -1,6 +1,6 @@
 ---
 specle_managed: true
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 name: revise
 specle_group: Planning
 description: >-
@@ -9,9 +9,29 @@ usage: >-
   Use when accepted feedback changes requirements, design, or tasks; do not use it for an implementation-only defect.
 lifecycle:
   accepts:
+    - defined
+    - estimated
+    - designed
+    - planned
+    - distilled
     - triaged
     - committed
   transitions:
+    - from: defined
+      to: defined
+      next: estimate
+    - from: estimated
+      to: defined
+      next: estimate
+    - from: designed
+      to: defined
+      next: estimate
+    - from: planned
+      to: defined
+      next: estimate
+    - from: distilled
+      to: defined
+      next: estimate
     - from: triaged
       to: planned
       next: distil
@@ -49,8 +69,8 @@ Specs are independent by default. A queued or future spec must not create a depe
    - **Task impact** — the implementation plan no longer reaches the corrected requirements and
      design. Revise `tasks.md`.
    - **Abbreviated-contract impact** — for a bugfix, the defect description, expected behaviour, root cause, or fix approach is wrong or incomplete; for a refactor, the target state, behavioural invariants, baseline evidence, or approach is wrong or incomplete. Revise the abbreviated `spec.md`.
-   A finding may affect more than one artifact. Ask only when its intended contract cannot be
-   determined from the accepted disposition and repository evidence.
+     A finding may affect more than one artifact. Ask only when its intended contract cannot be
+     determined from the accepted disposition and repository evidence.
 4. Revise every affected artifact in place:
    - Update the requirements/change only when the contract needs correction; do not rewrite it for
      an implementation-only repair.
@@ -61,8 +81,8 @@ Specs are independent by default. A queued or future spec must not create a depe
      tasks whose claimed outcome is invalidated, and add precise unchecked tasks for new work.
      Remove only tasks made genuinely obsolete, noting why when that would otherwise be unclear.
    - For an abbreviated target, revise only its `spec.md` and `tasks.md`. Preserve valid completed tasks, reopen invalidated tasks, and add precise unchecked tasks for accepted changes.
-5. Regenerate a normal target's `spec.md` if the requirements changed. Update only its `status.json` with a concise revision note and current Unix-second `updated_at`. For a selected normal target, invalidate prior verification and review, then set the lifecycle status according to the revised artifacts. When requirements, design, and tasks are all reconciled, the target is `planned`. For a named committed normal target, update only its matching status to `planned`, retain its delivery reference, and preserve the local selection. For an abbreviated target, update only its `spec.md`, `tasks.md`, and status to `planned`; do not alter `.specle/current-change`.
-6. Invoke `distil <spec-name>` after the revised artifacts reach `planned` to refresh the proposal and transition to `distilled` before continuing, including for sidecars. Preserve the existing selection.
+5. Regenerate a normal target's `spec.md` if the requirements changed. Update only its `status.json` with a concise revision note and current Unix-second `updated_at`. For a selected normal target in any pre-build state (`defined`, `estimated`, `designed`, `planned`, or `distilled`), invalidate prior verification and review and reset the lifecycle status to `defined`. Preserve existing planning artifacts for reconciliation, then revisit the pre-build chain from estimate. For a named committed normal target, update only its matching status to `planned`, retain its delivery reference, and preserve the local selection. For an abbreviated target, update only its `spec.md`, `tasks.md`, and status to `planned`; do not alter `.specle/current-change`.
+6. For a pre-build normal revision, preserve selection and invoke `estimate <spec-name>` directly; do not re-run activation or explanation. For an abbreviated target, revise its artifacts, set it to `planned`, then invoke `distil <spec-name>`. For a triaged or committed normal target, invoke `distil <spec-name>` after the revised artifacts reach `planned`. Preserve the existing selection.
 7. Report the accepted feedback, which artifacts changed, any reopened or added tasks, and the
    resulting next step.
 8. After a successful revision, read `.agents/project/automation.md`. In `decision-gated` mode, invoke the recorded next local skill with the selected target name; otherwise report it and wait.
@@ -80,5 +100,6 @@ Specs are independent by default. A queued or future spec must not create a depe
 
 ## Next
 
+- `activate` — resume a revised pre-build normal change.
 - `build` — implement the reconciled active normal plan.
 - `build <spec-name>` — resume reconciled abbreviated work.

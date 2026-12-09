@@ -1,5 +1,5 @@
 ---
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 specle_managed: true
 ---
 

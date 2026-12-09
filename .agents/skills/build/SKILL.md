@@ -1,6 +1,6 @@
 ---
 specle_managed: true
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 name: build
 specle_group: Implementation
 description: >-
@@ -42,7 +42,6 @@ lifecycle:
       when:
         - tasks-incomplete
       priority: 50
-
 ---
 
 # Build change tasks
@@ -64,8 +63,8 @@ Before applying or recording a lifecycle transition, consult this skill's `lifec
    - `verified` — stop and advise `review`.
    - `complete` — stop and report that no build work remains.
    - Any missing, inconsistent, or unrecognised lifecycle state — stop and report the status-record defect.
-   If `review-findings` has no uncompleted task, advise `triage` so the reviewed decisions
-   can be routed and recorded. If `building` has no uncompleted task, proceed to `verify`. For `distilled` with a valid completed task plan, complete the normal pre-build alignment and confirmation, transition the record to `building`, then invoke `verify`; do not infer verification from checked boxes.
+     If `review-findings` has no uncompleted task, advise `triage` so the reviewed decisions
+     can be routed and recorded. If `building` has no uncompleted task, proceed to `verify`. For `distilled` with a valid completed task plan, complete the normal pre-build alignment and confirmation, transition the record to `building`, then invoke `verify`; do not infer verification from checked boxes.
 3. For a `distilled` normal change, read its `spec.md`, `requirements.md`, `estimate.md`, `tasks.md`, and `design.md` when required or present, then present a concise alignment summary: intended outcome, scope and non-goals, acceptance direction, planned tasks, and material assumptions or limits. Require the user's explicit confirmation before changing implementation, task completion, or lifecycle state. This is a mandatory stop in every progression mode, including decision-gated. If the user corrects the summary, stop for revision rather than commencing the build.
 4. For an explicitly named bugfix or refactor, register its name idempotently in the worktree-local sidecar registry under lifecycle policy before implementation. Preserve other entries and the normal selection; if registry validation or update fails, report it and stop. Read `tasks.md`; find the first uncompleted task (`- [ ]`).
 5. Before implementation, consult the current `.specle/capability/` records relevant to the planned work and its design decisions. Preserve those records during build; completion applies the final capability proposal.
@@ -75,7 +74,7 @@ Before applying or recording a lifecycle transition, consult this skill's `lifec
    c. Run the focused test and any project checks needed to keep the change safe.
    d. Mark the task complete: change `- [ ]` to `- [x]` in `tasks.md`.
    e. Update the target `status.json` with the new progress, the `building` transition, and current Unix-second `updated_at`. Invalidate
-      prior verification and review evidence as `stale` when this task changes implementation.
+   prior verification and review evidence as `stale` when this task changes implementation.
 
 ## Critical
 

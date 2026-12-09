@@ -1,6 +1,6 @@
 ---
 specle_managed: true
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 name: onboard
 specle_group: Setup
 description: >-
@@ -34,8 +34,8 @@ Create or refresh `.agents/project/`. These repository-local documents are autho
    - for branch delivery through a pull, merge, or other change request, whether agents should respond to review comments with final triage decisions and, separately, whether agents should resolve the corresponding comments or threads. Ask these as independent choices; do not assume one implies the other.
    - workflow progression mode (`manual` or `decision-gated`) and any supported local exceptions.
    - whether to maintain the optional `.specle/context.json` hand-off document and whether reviewing agents may update it.
-   Do not create or modify `.agents/project/` while collecting answers. Continue until every
-   required topic is answered or explicitly recorded as not established.
+     Do not create or modify `.agents/project/` while collecting answers. Continue until every
+     required topic is answered or explicitly recorded as not established.
 4. After all answers are collected, create or refresh the project documents needed by the workflow:
    `README.md`, `product.md`, `tech.md`, `tracking.md`, `testing.md`, `language.md`, `security.md`, `logging.md`,
    `api-standards.md`, `review.md`, `delivery.md`, `automation.md`, and `context.md`. In `language.md`, record the human language, spelling locale, and accepted terminology exceptions. In `review.md`, record the presentation mode, any policy-layout override, and automated-decision policy; severity and default layouts are defined by package policy. In `delivery.md`, record the selected delivery model and confirmed delivery conventions, including independent choices for responding to change-request reviews and resolving comments or threads when applicable. Where enabled, describe how to use final triage decisions; preserve existing project-specific instructions and identify any unestablished choice. In `delivery.json`, write the same confirmed model using `upstream-branch`, `upstream-shared`, `local`, or `local-branch`; include `target_branch` for every model, `remote` for upstream delivery, and `push_after_merge: true` plus `remote` for a local-branch model that pushes. Record optional `branch_prefix` and `merge_method` (`merge`, `squash`, or `rebase`) when established; otherwise `syncspecs` uses `sync` and `merge` respectively. Map branch-and-PR to `upstream-branch`, direct shared-upstream to `upstream-shared`, local-only Git to `local`, and local branch with or without upstream to `local-branch`. Keep the JSON and Markdown consistent; preserve established facts and do not infer unknown values. In `automation.md`, record the selected progression mode and confirmed exceptions. In `context.md`, record whether optional hand-off context is maintained and whether reviewing agents may update it. Write only user-confirmed or source-supported facts. If a fact remains

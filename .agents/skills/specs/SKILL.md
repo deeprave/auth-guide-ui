@@ -1,6 +1,6 @@
 ---
 specle_managed: true
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 name: specs
 specle_group: Coordination
 description: >-
@@ -14,7 +14,7 @@ usage: >-
 Produce a read-only inventory of actionable specs under `.specle/specs/`. Terminal archives are historical evidence, not pending delivery. Do not change
 `.specle/current-change`, per-spec `status.json` files, spec files, or the working tree.
 
-A spec name MUST be Unicode NFC-normalised and consist of non-empty components of Unicode alphanumeric characters or Unicode combining marks, separated by single ASCII hyphens (`-`); leading, trailing, and repeated hyphens are invalid. The entire name MUST NOT be `CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, or `LPT1`–`LPT9`, case-insensitively. Consider only directories with valid names as specs; do not create rows for invalid names.
+List readable spec records without applying naming validation. Show an existing uppercase name with status `invalid`, next action `reconcile`, and a diagnostic; retain its recorded details.
 
 ## Workflow
 
@@ -22,6 +22,7 @@ A spec name MUST be Unicode NFC-normalised and consist of non-empty components o
    Include the selected spec whenever its recorded lifecycle status is not terminal.
 2. Enumerate immediate directories under `.specle/specs/`, ordered by their directory name, and read each `status.json`. Exclude a record already marked terminal from pending output unless it is explicit dependency context; terminal archival owns moving it out of the active location.
    Do not treat archived complete or cancelled records as pending work. An archived complete record's original PR is checked only by an explicitly invoked `complete`.
+   Compare active and archived names exactly, without case folding. List an exact duplicate once with display status `duplicate`, next `reconcile`, and a diagnostic showing the locations. Do not treat either recorded status as authoritative.
 3. For each spec, inspect `tasks.md` when present. Count Markdown task boxes at any indentation
    level:
    - no `tasks.md` — report its recorded lifecycle state when available, otherwise **defined**;

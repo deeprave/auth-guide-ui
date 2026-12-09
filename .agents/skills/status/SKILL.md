@@ -1,6 +1,6 @@
 ---
 specle_managed: true
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 name: status
 specle_group: Coordination
 description: >-
@@ -24,7 +24,7 @@ Provide a concise, read-only orientation report for this checkout. This is not a
    - pass `--no-optional-locks` to Git commands;
    - use `git branch --show-current` to report the current branch, or report detached HEAD; and
    - use `git status --short --untracked-files=all` to report **clean** or a compact count of modified, added, deleted, renamed, untracked, conflicted, and type-changed entries without listing paths.
-   If an inspection command fails, report that detail as unavailable and continue with the other available information.
+     If an inspection command fails, report that detail as unavailable and continue with the other available information.
 
 ## Output
 

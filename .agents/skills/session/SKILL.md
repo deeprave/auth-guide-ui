@@ -1,6 +1,6 @@
 ---
 specle_managed: true
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 name: session
 specle_group: Coordination
 description: >-
@@ -19,7 +19,7 @@ Read `.agents/policies/{lifecycle,delivery}.md`, `.agents/project/delivery.md`, 
 
 The shared local registry lives in `.specle/sessions.json` in the repository's main worktree, not the current linked worktree. Its stable `.specle/sessions.lock` is distinct from the registry. Both files must be ignored. `specle init` and `specle update` establish the ignore rules; if the registry interface reports missing rules or an unavailable main worktree, report the issue and stop before the affected registry operation.
 
-Use `specle session-registry list` for the recorded associations. Use `specle session-registry register --spec <name> --branch <branch> --worktree <absolute-path> --client <client> --state <pending|ready> [--session-id <id>] [--host-id <id>]` to register or refresh an association, and `specle session-registry remove --worktree <absolute-path> --revision <revision>` only after the cleanup described below. The registry interface owns the cross-process lock and atomic read–modify–write; do not edit the registry directly. A record is an association, not proof of a live conversation. Preserve and report any session or branch already created if registration fails.
+Use `specle session list` for the recorded associations. Use `specle session register --spec <name> --branch <branch> --worktree <absolute-path> --client <client> --state <pending|ready> [--session-id <id>] [--host-id <id>]` to register or refresh an association, and `specle session remove --worktree <absolute-path> --revision <revision>` only after the cleanup described below. The registry interface owns the cross-process lock and atomic read–modify–write; do not edit the registry directly. A record is an association, not proof of a live conversation. Preserve and report any session or branch already created if registration fails.
 
 ## New session
 
@@ -37,7 +37,7 @@ Read the registry without modifying it and inspect `git worktree list --porcelai
 
 Require an explicit spec name and locate its registry association. If more than one association matches, ask the user to identify the intended worktree. Inspect Git's worktree list and the configured delivery target. For an existing registered checkout, compare its actual checked-out branch with the recorded branch; if they differ or the checkout is detached, report the mismatch and stop. Treat a branch as disposed only when the branch no longer exists or its work has been merged into the configured delivery target; report an unmerged branch and stop. Never remove the current or main worktree, a locked worktree, or a checkout with staged, unstaged, untracked or ignored work that would be lost. Inspect the worktree with Git before removal and require it to be clean. If the host reports that a session still uses the checkout, ask the user to address it first; missing host activity data is not evidence that a conversation ended.
 
-Before removal, retain the revision from the inspected registry association. For a safely removable checkout, use `git worktree remove <path>` without force. Only after successful removal, remove the association with `specle session-registry remove --worktree <path> --revision <inspected-revision>`. If the association changed in the meantime, preserve it and report the conflict. If the checkout is already missing or unregistered, report the stale association and remove only the inspected revision when the user explicitly requests cleanup. If the association has no revision, report that it must be refreshed before removal. If Git removal or registry update fails, report the actual state and leave remaining work recoverable. Never delete a branch, remote ref, conversation or unrelated registry entry.
+Before removal, retain the revision from the inspected registry association. For a safely removable checkout, use `git worktree remove <path>` without force. Only after successful removal, remove the association with `specle session remove --worktree <path> --revision <inspected-revision>`. If the association changed in the meantime, preserve it and report the conflict. If the checkout is already missing or unregistered, report the stale association and remove only the inspected revision when the user explicitly requests cleanup. If the association has no revision, report that it must be refreshed before removal. If Git removal or registry update fails, report the actual state and leave remaining work recoverable. Never delete a branch, remote ref, conversation or unrelated registry entry.
 
 ## Host-specific hand-off
 

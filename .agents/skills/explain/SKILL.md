@@ -1,6 +1,6 @@
 ---
 specle_managed: true
-specle_version: "0.2.0"
+specle_version: "1.0.0"
 name: explain
 specle_group: Reference
 description: >-
@@ -28,6 +28,10 @@ Give a concise, evidence-based explanation of one Specle work item. This is a di
    - **State** — stable spec name, kind, lifecycle status, active or archived location, relevant progress and delivery evidence;
    - **Next action** — the lifecycle action derived from recorded status and evidence, or state that no action remains for an archived complete or cancelled item.
 5. Keep the explanation proportionate. Call out material trade-offs and open questions, but do not turn the response into a task plan unless the user asks.
+
+## Activation preflight
+
+When `activate` invokes this skill for a normal change, present the explanation before planning. Request the user's confirmation that the recorded intent, boundaries, and available preparation are correct. Do not continue the preparation chain until the user confirms; route corrections through `revise` or the appropriate planning stage. This preflight is separate from Build's implementation-alignment confirmation.
 
 ## Boundaries
 

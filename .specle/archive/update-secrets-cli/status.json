@@ -35,7 +35,7 @@
 	},
 	"relationships": [
 		{
-			"name": "add-local-provider",
+			"change": "add-local-provider",
 			"type": "origin",
 			"delivery": "with-related-change"
 		}

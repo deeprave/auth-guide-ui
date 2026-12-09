@@ -6,24 +6,26 @@
 
 ## Intended outcome
 
-Refactor the Node secrets CLI so it directly manages the SQLCipher database used by the custom Python keyring backend. The CLI remains the explicit local tool for initialising portable private state and managing selected provider values, while GPG-protected private material supplies database access without Keytar.
+Refactor the Node secrets CLI to manage records directly in the SQLCipher database under `backend/private/`. The Python keyring owns ordinary first-write creation. The CLI opens and validates an existing database for record access and provides standalone logical backup and recovery commands.
 
 ## Scope
 
 - Remove Keytar and platform credential-store use from the CLI and its package dependencies.
-- Establish a SQLCipher schema and record mapping shared with the custom keyring backend, preserving service and account isolation.
-- Initialise, validate, and open the shared database using the ignored GPG-encrypted database-key material.
+- Use the Python keyring's existing SQLCipher schema and service/account mapping.
+- Recover the database key from the existing GPG envelope and open the existing database with creation disabled.
+- Remove the CLI initialisation command and replace the Keytar restore command with database recovery.
+- Add standalone `backup` and `restore` commands for separate logical SQL schema and data backups. Encrypt both backup files at rest. Explicit restore may create a missing database and generate and save a GPG-encrypted database key when needed.
 - Retain safe command-line handling: values arrive on standard input, successful retrieval emits only the requested value, and diagnostics contain no secret material.
-- Migrate the provider-facing operations needed for tokens, database keys, and TLS private keys to the shared store without silently losing existing data.
+- Point all CLI record operations at the shared store.
 - Update documentation and behavioural tests for the public CLI.
 
 ## Boundaries
 
-- Do not implement the Python keyring backend or change auth-guide process configuration in this change.
+- Provider-controller integration and cutover belong to `integrate-local-provider`. The CLI backup and restore commands are independent operations and require no provider lifecycle command.
 - Do not retain a Keytar fallback, use a plaintext SQLite database, create a network secret service, or commit private state.
 - Do not broaden the CLI into a general credential manager beyond the repository's local provider workflow.
 
 ## Assumptions and open design points
 
 - The custom keyring backend defines the compatible keyring record contract; this CLI will directly operate on that contract rather than invoke Python or a platform keyring.
-- Existing ignored private stores are development state. Any migration or reinitialisation path must be explicit and preserve the ability to recover authorised material; it must not silently overwrite an existing encrypted store.
+- Root `private/` contains legacy development state. The CLI accesses only `backend/private/`. Any transfer of legacy material requires an explicit migration and preserves the original data.
