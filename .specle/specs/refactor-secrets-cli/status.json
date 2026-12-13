@@ -4,18 +4,19 @@
 	"status": "distilled",
 	"created_at": 1796509382,
 	"activated_at": 1796845208,
-	"updated_at": 1796852203,
+	"updated_at": 1796870349,
 	"progress": {
-		"completed": 0,
-		"total": 5
+		"completed": 5,
+		"total": 9
 	},
 	"verification": {
-		"status": "not-run"
+		"status": "stale"
 	},
 	"review": {
-		"status": "not-run"
+		"status": "stale"
 	},
 	"delivery": null,
 	"relationships": [],
-	"dependencies": []
+	"dependencies": [],
+	"revision_note": "Incorporated all local provider scope and acceptance requirements into this spec. Implement the provider tasks after the completed CLI work."
 }

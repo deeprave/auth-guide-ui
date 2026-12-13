@@ -1,0 +1,204 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-secrets-cli-build-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1796863728,
+			"review_phase": "build",
+			"revision": "sha256:2b6aa72cb65dee647007b7212cf3006dcdd5f35ad6bb980b6e1890043b8661de",
+			"implementation_revision": "sha256:2b6aa72cb65dee647007b7212cf3006dcdd5f35ad6bb980b6e1890043b8661de"
+		},
+		{
+			"id": "independent-secrets-cli-revision-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1796868533,
+			"review_phase": "build-revision",
+			"revision": "sha256:de093b92f1b6334d4e0f5d97ec735d794ba5c4e799c5c641037a284ae135cec6",
+			"implementation_revision": "sha256:de093b92f1b6334d4e0f5d97ec735d794ba5c4e799c5c641037a284ae135cec6"
+		},
+		{
+			"id": "independent-secrets-cli-final-re-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1796869471,
+			"review_phase": "build-revision",
+			"revision": "sha256:e6d65064336d9d603c0572c241f2001d7e92e576aeedc6db01c5c07c1ad0d67a",
+			"implementation_revision": "sha256:e6d65064336d9d603c0572c241f2001d7e92e576aeedc6db01c5c07c1ad0d67a",
+			"outcome": "approve"
+		}
+	],
+	"findings": [
+		{
+			"id": "provider-cutover",
+			"source_id": "independent-secrets-cli-build-review",
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"severity": "P2",
+			"description": "The CLI storage switch breaks existing provider workflows before the provider cutover.",
+			"evidence": "tools/secrets-cli/src/cli.ts:15; scripts/local-provider.mjs:586,610,703; .specle/specs/refactor-secrets-cli/capabilities.md:5",
+			"analysis": "The existing provider wrapper invokes the changed CLI. It cannot read legacy recovery records and a fresh bootstrap can initialise auth-guide before failing to store its token. Dataset export still requires the retired CLI manifest.",
+			"recommendation": "Coordinate delivery with integrate-local-provider so the CLI and its provider caller switch together.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Keep refactor-secrets-cli and integrate-local-provider as separate specs and deliver them together in the same merge so the CLI and the provider wrapper switch together.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Both specs and status records require one merge."
+			},
+			"outcome": "Both specs and status records require one merge."
+		},
+		{
+			"id": "restore-publication",
+			"source_id": "independent-secrets-cli-build-review",
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"severity": "P3",
+			"description": "A late restore error can leave newly published state despite reporting failure.",
+			"evidence": "tools/secrets-cli/src/backup.ts:178–185",
+			"analysis": "The key envelope is linked before the database. If the second link fails the envelope remains. A sync or cleanup error after the database link reports a failure that cannot be retried against the now-existing database.",
+			"recommendation": "Define the publication commit point and clean up only files created by that attempt on pre-commit failure while holding the initialisation lock. Cover the late-failure behaviour.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "The user accepted the recommendation to define the restore commit point, clean up only files created by a failed attempt before that point, and cover late publication errors.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Restore defines the database link as the commit point and rolls back a newly published envelope on late failure before that point."
+			},
+			"outcome": "Restore defines the database link as the commit point and rolls back a newly published envelope on late failure before that point."
+		},
+		{
+			"id": "schema-validation",
+			"source_id": "independent-secrets-cli-build-review",
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"severity": "P3",
+			"description": "The schema validation accepts stores that backup rejects.",
+			"evidence": "tools/secrets-cli/src/store.ts:75–78; tools/secrets-cli/src/backup.ts:84",
+			"analysis": "A store with an extra required column passes the filtered column count, allows reads and deletes, and fails on writes and backup.",
+			"recommendation": "Use a consistent supported-schema check and cover incompatible encrypted schemas through the public CLI.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Use the same schema validation for record commands and backup, and test that the public CLI rejects an incompatible encrypted store before modifying it.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Record commands and backup share schema validation. The re-review identified a remaining comparison issue."
+			},
+			"outcome": "Record commands and backup share schema validation. The re-review identified a remaining comparison issue."
+		},
+		{
+			"id": "executable-io",
+			"source_id": "independent-secrets-cli-build-review",
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"severity": "P4",
+			"description": "The tests bypass the executable’s stdin and stdout handling.",
+			"evidence": "tools/secrets-cli/tests/shared-cli.spec.ts:43–47; tools/secrets-cli/src/bin.ts:5–13; .specle/specs/refactor-secrets-cli/tasks.md:8",
+			"analysis": "Passing a decoded value directly to runCli would not catch input decoding or extra stdout from the executable.",
+			"recommendation": "Add a subprocess round trip with synthetic data and a GPG test double.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Exercise the executable through one public CLI set/get round trip using a synthetic UTF-8 value passed through stdin and exact stdout comparison. Use a GPG test double and avoid database inspection or SQLite-specific assertions.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "A subprocess test verifies exact stdout for synthetic UTF-8 stdin through public commands."
+			},
+			"outcome": "A subprocess test verifies exact stdout for synthetic UTF-8 stdin through public commands."
+		},
+		{
+			"id": "schema-token-boundaries",
+			"source_id": "independent-secrets-cli-revision-review",
+			"source_ids": ["independent-secrets-cli-revision-review"],
+			"severity": "P3",
+			"description": "Schema validation can accept incompatible table definitions.",
+			"evidence": "tools/secrets-cli/src/store.ts:61",
+			"analysis": "Removing all whitespace drops SQL token boundaries. An incompatible schema can then compare equal, and a backup with no data rows can restore without inserts exposing the mismatch.",
+			"recommendation": "Preserve token boundaries while comparing supported schema and add a focused negative restore test through the public CLI.",
+			"state": "triaged",
+			"decision": "vary",
+			"route": "revise",
+			"rationale": "The user accepted preserving SQL token boundaries in schema comparison and explicitly declined the proposed empty-backup regression test. Run the existing behavioural suites.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Schema comparison preserves SQL token boundaries. The existing CLI and Python interoperability suites passed, and the independent re-review approved the fix."
+			},
+			"outcome": "Schema comparison preserves SQL token boundaries. The existing CLI and Python interoperability suites passed, and the independent re-review approved the fix."
+		},
+		{
+			"id": "provider-export-design",
+			"source_id": "independent-secrets-cli-revision-review",
+			"source_ids": ["independent-secrets-cli-revision-review"],
+			"severity": "P4",
+			"description": "The CLI design still promises to preserve provider dataset export.",
+			"evidence": ".specle/specs/refactor-secrets-cli/design.md:33; .specle/specs/integrate-local-provider/spec.md:15",
+			"analysis": "The companion spec owns retiring the named provider dataset commands in the same merge. The CLI capability proposal assigns that change to the companion.",
+			"recommendation": "Align the CLI design with the agreed provider cutover and standalone CLI backup scope.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Remove the local provider dataset export/import commands during integrate-local-provider as already specified. Correct the contradictory CLI design wording and retain standalone secrets-store backup and restore only.",
+			"outcome": "The user moved dataset command removal forward. Removed the commands and their dedicated code, updated the design and capability proposal, and verified both retired commands are rejected.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"execution": "user-directed",
+				"spec": "refactor-secrets-cli",
+				"outcome": "The user moved dataset command removal forward. Removed the commands and their dedicated code, updated the design and capability proposal, and verified both retired commands are rejected."
+			}
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "follow-up-reviewed",
+			"resolved_at": 1796868533,
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"item_ids": ["provider-cutover", "restore-publication", "schema-validation", "executable-io"],
+			"counts": {
+				"total": 4,
+				"accepted": 4,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 4,
+				"completed": 4,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-reviewed",
+			"resolved_at": 1796869471,
+			"source_ids": [
+				"independent-secrets-cli-revision-review",
+				"independent-secrets-cli-final-re-review"
+			],
+			"item_ids": ["schema-token-boundaries", "provider-export-design"],
+			"counts": {
+				"total": 2,
+				"accepted": 1,
+				"varied": 1,
+				"no_action": 0,
+				"dispatched": 2,
+				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}
