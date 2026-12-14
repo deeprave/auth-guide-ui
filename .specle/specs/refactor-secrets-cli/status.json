@@ -1,10 +1,10 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1796509382,
 	"activated_at": 1796845208,
-	"updated_at": 1797225919,
+	"updated_at": 1797228322,
 	"progress": {
 		"completed": 10,
 		"total": 10
@@ -15,7 +15,17 @@
 	"review": {
 		"status": "pass"
 	},
-	"delivery": null,
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/4-refactor-secrets-cli",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "c3465e360496fe3ddbbf0acf3f311db279a9b8e40ae48095583107b7f035e769",
+		"merge_request": {
+			"id": 7,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7"
+		}
+	},
 	"relationships": [],
 	"dependencies": [],
 	"revision_note": "Report lost initial credentials or account database keys and stop, as directed in review triage."
