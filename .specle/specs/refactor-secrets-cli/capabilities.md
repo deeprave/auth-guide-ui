@@ -21,7 +21,7 @@ Local `ui-dev` and `ui-test` auth-guide processes SHALL select the repository-ow
 
 Setup SHALL clearly report a failure to retain the initial credentials or account database key and stop without automatic recovery or rollback. Recognised keyring failures SHALL use a fixed safe diagnostic.
 
-Both profiles SHALL use shared setup and teardown commands. Setup SHALL initialise an absent account database and key using auth-guide, safely retain initial credentials and skip initialisation when both are present. It SHALL give recovery or reset guidance for mismatched state. Teardown SHALL confirm shutdown, remove only the selected account database and sidecars, including any rollback journal, then delete its matching key. The test harness SHALL own its fixtures and use those operations for `ui-test`.
+Both profiles SHALL use shared setup and teardown commands. Setup SHALL initialise an absent account database and key using auth-guide, safely retain initial credentials and skip initialisation when both are present. It SHALL report mismatched state and stop. Teardown SHALL confirm shutdown, remove only the selected account database and sidecars, including any rollback journal, then delete its matching key. The test harness SHALL own its fixtures and use those operations for `ui-test`.
 
 #### Scenarios
 

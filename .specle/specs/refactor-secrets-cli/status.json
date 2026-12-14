@@ -4,10 +4,10 @@
 	"status": "committed",
 	"created_at": 1796509382,
 	"activated_at": 1796845208,
-	"updated_at": 1797289327,
+	"updated_at": 1797291111,
 	"progress": {
-		"completed": 16,
-		"total": 16
+		"completed": 17,
+		"total": 17
 	},
 	"verification": {
 		"status": "pass"
@@ -29,5 +29,5 @@
 	},
 	"relationships": [],
 	"dependencies": [],
-	"revision_note": "Sync the backup staging directory before publishing the encrypted backup."
+	"revision_note": "Handle child stdin closure reported by the Linux pipeline."
 }

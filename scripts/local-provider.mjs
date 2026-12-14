@@ -316,6 +316,9 @@ async function runProcess(
 		child.stdout.on('data', (chunk) => (stdout += chunk));
 		child.stderr.on('data', (chunk) => (stderr += chunk));
 		child.once('error', reject);
+		child.stdin.on('error', (error) => {
+			if (!('code' in error) || error.code !== 'EPIPE') reject(error);
+		});
 		child.once('close', (code) => resolve({ code: code ?? 1, stdout, stderr }));
 		child.stdin.end(input);
 	});

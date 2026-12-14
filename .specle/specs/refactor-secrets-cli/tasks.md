@@ -53,3 +53,5 @@
 - [x] 15. Remove references to previous credentials and data transfers from provider messages and documentation.
 
 - [x] 16. Sync the staged backup directory after writing both encrypted files and before publication.
+
+- [x] 17. Handle a child process closing standard input before the launcher finishes writing, while preserving other process errors.

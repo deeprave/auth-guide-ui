@@ -217,6 +217,16 @@
 			"revision": "sha256:c030511795fcc032fa76a069278f8e0874bdb939d7d0b5598a9ca43534791eda",
 			"implementation_revision": "sha256:c030511795fcc032fa76a069278f8e0874bdb939d7d0b5598a9ca43534791eda",
 			"outcome": "approve"
+		},
+		{
+			"id": "independent-linux-pipe-fix-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797291111,
+			"review_phase": "build-revision",
+			"revision": "sha256:e6f2596133b3ac9f716e1ecff5423b84d3516870adfeefee5d66d45dd74550a0",
+			"implementation_revision": "sha256:e6f2596133b3ac9f716e1ecff5423b84d3516870adfeefee5d66d45dd74550a0",
+			"outcome": "approve"
 		}
 	],
 	"findings": [
