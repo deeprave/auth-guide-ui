@@ -21,23 +21,25 @@
 
 - [x] 5. Document and verify the change.
   - [x] 5.1 Document the standalone recovery commands, shared store and provider cutover boundary.
-  - [x] 5.2 Document the joint merge and refresh restore guidance for the revised failure behaviour.
+  - [x] 5.2 Refresh restore guidance for the revised failure behaviour.
   - [x] 5.3 Re-run the CLI suite and applicable root and Python quality checks.
 
-- [ ] 6. Route local auth-guide processes through the shared keyring.
-  - [ ] 6.1 Select the repository-owned Python keyring for both profiles and every auth-guide child process.
-  - [ ] 6.2 Preserve profile-specific config, namespace, account database and key selection. Retain the dev listening override and the fixed loopback test endpoint.
+- [x] 6. Route local auth-guide processes through the shared keyring.
+  - [x] 6.1 Select the repository-owned Python keyring for both profiles and every auth-guide child process.
+  - [x] 6.2 Preserve profile-specific config, namespace, account database and key selection. Retain the dev listening override and the fixed loopback test endpoint.
 
-- [ ] 7. Implement shared setup, startup and teardown.
-  - [ ] 7.1 Use native auth-guide commands for first-time setup, including migration and CA prerequisites where needed. Save initial credentials through the encrypted store.
-  - [ ] 7.2 Skip setup when the database and its key exist. Report legacy or mismatched state with explicit migration or reset guidance. Keep restore opt-in.
-  - [ ] 7.3 Stop the selected provider before removing its account database and sidecars, then remove its exact key. Preserve TLS, the shared keystore and the other profile.
+- [x] 7. Implement shared setup, startup and teardown.
+  - [x] 7.1 Use native auth-guide commands for first-time setup, including migration and CA prerequisites where needed. Save initial credentials through the encrypted store.
+  - [x] 7.2 Skip setup when the database and its key exist. Report legacy or mismatched state with explicit migration or reset guidance. Keep restore opt-in.
+  - [x] 7.3 Stop the selected provider before removing its account database and sidecars, then remove its exact key. Preserve TLS, the shared keystore and the other profile.
 
-- [ ] 8. Provide the profile-bound development CLI and retire legacy recovery.
-  - [ ] 8.1 Expose native auth-guide CLI commands pinned to `ui-dev` with its own configuration and keyring.
-  - [ ] 8.2 Remove Keytar mirroring and obsolete provider recovery operations and dependencies after migrating their callers. Keep secrets CLI backup and restore standalone.
+- [x] 8. Provide the profile-bound development CLI and retire legacy recovery.
+  - [x] 8.1 Expose native auth-guide CLI commands pinned to `ui-dev` with its own configuration and keyring.
+  - [x] 8.2 Remove Keytar mirroring and obsolete provider recovery operations and dependencies after migrating their callers. Keep secrets CLI backup and restore standalone.
 
-- [ ] 9. Verify and document the integrated workflow.
-  - [ ] 9.1 Make the integration harness own isolated `ui-test` setup, teardown and fixtures through public interfaces.
-  - [ ] 9.2 Verify real startup, credential availability, authenticated provider access and test/development isolation.
-  - [ ] 9.3 Update usage and recovery documentation, then run the applicable project, CLI and Python checks before review.
+- [x] 9. Verify and document the integrated workflow.
+  - [x] 9.1 Make the integration harness own isolated `ui-test` setup, teardown and fixtures through public interfaces.
+  - [x] 9.2 Verify real startup, credential availability, authenticated provider access and test/development isolation.
+  - [x] 9.3 Update usage and recovery documentation, then run the applicable project, CLI and Python checks before review.
+
+- [x] 10. Clearly report failure to retain initial credentials or the account database key and stop without automatic recovery or rollback.

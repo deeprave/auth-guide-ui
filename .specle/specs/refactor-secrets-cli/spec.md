@@ -24,6 +24,7 @@ Refactor the Node secrets CLI to manage records directly in the SQLCipher databa
 
 - Configure every local auth-guide invocation, including initialisation and detached server execution, to select the custom Python keyring backend and repository-owned private state.
 - On ordinary launch, silently skip setup when the selected account database and its key already exist. When both are absent, use the native auth-guide CLI to prepare any required migrations, initialise CA material when needed, and create the account database and first administrator. Capture the one-time password and token securely and retain them through the shared encrypted store.
+- If the initial credentials or account database key cannot be retained, clearly report the loss and stop without automatic recovery or rollback.
 - Provide explicit teardown. Stop the selected provider and confirm it is stopped before removing its account database and sidecars, then remove the matching account database key. Preserve the shared secrets database, its GPG envelope, TLS material and other profile state.
 - Remove provider Keytar mirroring. Keep the retired dataset export and import commands out of the launcher. Secrets CLI backup and restore remain standalone. Ordinary provider setup performs no restore; any recovery path must be explicitly selected.
 - Let the integration test harness own routine `ui-test` setup, teardown and fixtures. Keep `ui-dev` available for frontend development and manual checks between runs. Use setup or teardown on demand for dev.

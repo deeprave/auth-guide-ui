@@ -19,6 +19,8 @@ The CLI SHALL provide standalone backup and restore. Backup SHALL retain separat
 
 Local `ui-dev` and `ui-test` auth-guide processes SHALL select the repository-owned SQLCipher keyring. Each SHALL use a distinct namespace, configuration, account database, account database key and default HTTPS endpoint. The test profile SHALL stay on loopback. The development profile SHALL retain its supported listening override and provide a profile-bound native CLI.
 
+Setup SHALL clearly report a failure to retain the initial credentials or account database key and stop without automatic recovery or rollback.
+
 Both profiles SHALL use shared setup and teardown commands. Setup SHALL initialise an absent account database and key using auth-guide, safely retain initial credentials and skip initialisation when both are present. It SHALL give recovery or reset guidance for mismatched state. Teardown SHALL confirm shutdown, remove only the selected account database and sidecars, then delete its matching key. The test harness SHALL own its fixtures and use those operations for `ui-test`.
 
 #### Scenarios

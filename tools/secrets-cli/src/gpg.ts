@@ -1,25 +1,31 @@
 import type { ProcessRunner } from './process.js';
 
-export async function encryptKey(
+export async function encrypt(
 	runner: ProcessRunner,
 	recipient: string,
-	key: string
+	data: string
 ): Promise<string> {
 	const result = await runner(
 		'gpg',
 		['--batch', '--armor', '--encrypt', '--recipient', recipient],
-		key
+		data
 	);
-	if (result.code !== 0) {
-		throw new Error('GPG could not encrypt the recovery envelope.');
+	if (result.code !== 0 || !result.stdout.trim()) {
+		throw new Error('GPG encryption failed.');
 	}
 	return result.stdout;
 }
 
-export async function decryptKey(runner: ProcessRunner, envelope: string): Promise<string> {
+export async function decrypt(runner: ProcessRunner, envelope: string): Promise<string> {
 	const result = await runner('gpg', ['--batch', '--decrypt'], envelope);
 	if (result.code !== 0) {
-		throw new Error('GPG could not decrypt the recovery envelope.');
+		throw new Error('GPG decryption failed.');
 	}
 	return result.stdout;
+}
+
+export async function recoverKey(runner: ProcessRunner, envelope: string): Promise<string> {
+	const key = (await decrypt(runner, envelope)).trim();
+	if (!/^[a-f0-9]{64}$/i.test(key)) throw new Error('Invalid database key.');
+	return key;
 }

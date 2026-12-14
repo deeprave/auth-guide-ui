@@ -41,11 +41,9 @@
 		"vitest": "^4.1.8"
 	},
 	"dependencies": {
-		"@homebridge/node-pty-prebuilt-multiarch": "^0.15.0",
-		"keytar": "^7.9.0"
+		"@homebridge/node-pty-prebuilt-multiarch": "^0.15.0"
 	},
 	"allowScripts": {
-		"@homebridge/node-pty-prebuilt-multiarch@0.15.0": true,
-		"keytar@7.9.0": true
+		"@homebridge/node-pty-prebuilt-multiarch@0.15.0": true
 	}
 }

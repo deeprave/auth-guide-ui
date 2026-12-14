@@ -1,54 +1,35 @@
 # secrets-cli
 
-`secrets-cli` is the project-local encrypted secret store for auth-guide UI development. It stores environment-scoped values in a SQLCipher database beneath the ignored repository-root `private/` directory.
+`secrets-cli` reads and manages records in the SQLCipher store shared with the auth-guide UI Python keyring backend. The backend creates the store on its first write. Both tools use the ignored `backend/private/secrets.sqlite3` and decrypt `backend/private/secrets-key.gpg` in memory with GPG.
 
-The live 32-byte SQLCipher key is stored in the operating system credential store through Keytar: macOS Keychain, the Linux secret service, or Windows Credential Manager. `private/secrets-key.gpg` is an ASCII-armoured GPG recovery envelope for the same key, allowing an authorised machine to restore its local credential-store entry after the ignored private directory is synchronised.
+Install the Node dependencies with `npm ci` in this directory. The SQLCipher binding may require a native build toolchain. GPG and access to the envelope's decryption identity are required to use the store. Restore also requires `python3` to acquire the same file lock the backend uses when creating the store.
 
-## Install
+## Records
 
-Run commands from this directory:
-
-```sh
-npm install
-npm run check
-npm test
-```
-
-The SQLCipher and Keytar bindings are native dependencies. macOS needs current Xcode Command Line Tools. The project’s `allowScripts` policy deliberately approves only reviewed native dependency and TypeScript-runner install scripts.
-
-## Commands
-
-Run the CLI with:
+Run these commands from this directory. Pass values to `set` on standard input. A successful `get` writes the value alone to standard output.
 
 ```sh
-npm run start -- <command>
+npm run -s start -- set ui-dev issuer-key < /path/to/value
+npm run -s start -- get ui-dev issuer-key
+npm run -s start -- metadata ui-dev issuer-key
+npm run -s start -- delete ui-dev issuer-key
 ```
 
-Initialise once with a GPG recipient fingerprint:
+Record operations and backup require an existing database and its matching envelope. For a new store, initialise it through the Python keyring. To recover a missing store, use an existing backup.
+
+## Backup and restore
 
 ```sh
-npm run start -- init --recipient YOUR_FINGERPRINT
+npm run -s start -- backup local-dev --recipient YOUR_FINGERPRINT
+npm run -s start -- restore local-dev --recipient YOUR_FINGERPRINT
 ```
 
-Store a value through standard input, not a command argument:
+Backup takes one consistent snapshot and saves `schema.sql.gpg` and `data.sql.gpg` under `backend/private/backups/local-dev/`. Each is a separate encrypted SQL file. The recipient can also be supplied through `AUTH_GUIDE_UI_GPG_RECIPIENT`. Backup names are unique and restore requires the target database to be absent.
 
-```sh
-printf '%s' 'value' | npm run start -- set ui-dev issuer-key
-```
+Restore reuses the existing key envelope if it can decrypt it. If the envelope is absent, restore generates a fresh database key and saves it as a GPG envelope for the selected recipient. If restore fails before publishing the database, it removes any key envelope it published during that attempt. If restore reports a directory sync warning, verify the store after a restart. These commands cover the keyring store only. Provider application databases have their own lifecycle and recovery.
 
-Retrieve, inspect metadata, delete, or restore after moving machines:
+When moving between authorised machines, replicate named encrypted backups and allow synchronisation to settle before restoring. Keep `backend/private/` out of Git.
 
-```sh
-npm run start -- get ui-dev issuer-key
-npm run start -- metadata ui-dev issuer-key
-npm run start -- delete ui-dev issuer-key
-npm run start -- restore
-```
+## Checks
 
-`get` writes only the value to standard output. Do not redirect it to logs. Other diagnostics do not contain values or keys.
-
-## Moving machines
-
-Synchronise the ignored `private/` directory through the authorised file-replication arrangement. Use one machine at a time and wait for replication to settle. On the destination machine, ensure the GPG identity can decrypt the envelope, then run `restore`. The command validates the recovered key against the encrypted store before saving it to the local credential store.
-
-Never commit `private/`, its envelope, the database, or the decryption key. If restore fails, do not initialise a replacement store: resolve the GPG or synchronisation issue first.
+`npm run check` and `npm test` run the CLI checks. `npm run test:interop` additionally uses the Python keyring through `uv` to check both directions against an isolated store. The tests use synthetic keys and a GPG test double.

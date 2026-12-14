@@ -1,53 +1,66 @@
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 
-import { decryptKey } from './gpg.js';
+import { backupArguments, backupStore, restoreStore } from './backup.js';
+import { recoverKey } from './gpg.js';
 import { validateIdentifier } from './identifiers.js';
-import { loadKey, saveKey, systemCredentialStore, type CredentialStore } from './keychain.js';
-import { initialise } from './main.js';
-import { findRepositoryRoot, privateDirectory } from './paths.js';
+import { findRepositoryRoot, safePath, statIfPresent } from './paths.js';
 import type { ProcessRunner } from './process.js';
 import { openStore } from './store.js';
 
-const service = 'auth-guide-ui.secrets-cli';
-const account = 'store-key';
+const recoveryError =
+	'Secrets storage is unavailable. Check the database and GPG envelope in backend/private/.';
+
+async function openExistingStore(root: string, runner: ProcessRunner) {
+	try {
+		const database = await safePath(root, 'backend', 'private', 'secrets.sqlite3');
+		if (!(await statIfPresent(database))) return null;
+		const envelope = await safePath(root, 'backend', 'private', 'secrets-key.gpg');
+		const key = await recoverKey(runner, await readFile(envelope, 'utf8'));
+		return await openStore(database, key);
+	} catch {
+		throw new Error(recoveryError);
+	}
+}
 
 export async function runCli(
 	args: string[],
 	cwd: string,
 	runner: ProcessRunner,
-	value = '',
-	credentialStore: CredentialStore = systemCredentialStore
+	value = ''
 ): Promise<string> {
-	const root = await findRepositoryRoot(cwd);
-	const privatePath = privateDirectory(root);
-	const databasePath = join(privatePath, 'secrets.sqlite3');
 	const command = args[0];
 	if (command === '--help' || command === '-h') {
-		return 'Usage: secrets-cli <init|set|get|metadata|delete|restore> ...\n';
+		return (
+			'Usage: secrets-cli <set|get|metadata|delete> <environment> <key>\n' +
+			'       secrets-cli <backup|restore> <name> [--recipient <fingerprint>]\n'
+		);
 	}
-	if (!['init', 'set', 'get', 'metadata', 'delete', 'restore'].includes(command ?? '')) {
+	if (command === 'backup' || command === 'restore') {
+		const { name, recipient } = backupArguments(args);
+		const root = await findRepositoryRoot(cwd);
+		if (command === 'restore') {
+			const result = await restoreStore(root, runner, name, recipient);
+			if (result === 'exists')
+				throw new Error('Secrets database already exists. Restore requires a missing database.');
+			if (result === 'restored-unsynced')
+				return 'Secrets backup restored. Directory sync failed. Verify the store after a restart.\n';
+			return 'Secrets backup restored.\n';
+		}
+		const store = await requireExistingStore(root, runner);
+		try {
+			await backupStore(root, store, runner, name, recipient);
+			return 'Secrets backup created.\n';
+		} finally {
+			await store.close();
+		}
+	}
+	if (!['set', 'get', 'metadata', 'delete'].includes(command ?? '')) {
 		throw new Error('Unknown command.');
-	}
-	if (command === 'init') {
-		const recipient = args[2];
-		if (args[1] !== '--recipient' || !recipient)
-			throw new Error('Usage: init --recipient <fingerprint>.');
-		await initialise(root, runner, recipient, undefined, credentialStore);
-		return 'Secrets storage initialised.\n';
-	}
-	if (command === 'restore') {
-		const envelope = await readFile(join(privatePath, 'secrets-key.gpg'), 'utf8');
-		const key = (await decryptKey(runner, envelope)).trim();
-		const store = await openStore(databasePath, key);
-		await store.close();
-		await saveKey(credentialStore, service, account, key);
-		return 'Credential-store entry restored.\n';
 	}
 	const environment = validateIdentifier(args[1] ?? '', 'environment');
 	const keyName = validateIdentifier(args[2] ?? '', 'key');
-	const key = await loadKey(credentialStore, service, account);
-	const store = await openStore(databasePath, key);
+	const root = await findRepositoryRoot(cwd);
+	const store = await requireExistingStore(root, runner);
 	try {
 		if (command === 'set') {
 			await store.run(
@@ -80,7 +93,20 @@ export async function runCli(
 			return 'Value deleted.\n';
 		}
 		throw new Error('Unknown command.');
+	} catch (error) {
+		if (error instanceof Error && error.message === 'No value exists for that environment and key.')
+			throw error;
+		throw new Error(recoveryError, { cause: error });
 	} finally {
 		await store.close();
 	}
+}
+
+async function requireExistingStore(root: string, runner: ProcessRunner) {
+	const store = await openExistingStore(root, runner);
+	if (!store)
+		throw new Error(
+			'Secrets database is missing. Run the Python keyring or restore a backup first.'
+		);
+	return store;
 }

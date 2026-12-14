@@ -10,14 +10,14 @@
 		"start": "tsx src/bin.ts",
 		"build": "tsc --noEmit false --outDir dist",
 		"check": "tsc --noEmit",
-		"test": "node --import tsx --test tests/**/*.spec.ts"
+		"test": "node --import tsx --test tests/**/*.spec.ts",
+		"test:interop": "LOCAL_KEYRING_INTEROP=1 node --import tsx --test tests/keyring-interop.spec.ts"
 	},
 	"bin": {
 		"secrets-cli": "./dist/src/bin.js"
 	},
 	"dependencies": {
-		"@journeyapps/sqlcipher": "^6.0.0",
-		"keytar": "^7.9.0"
+		"@journeyapps/sqlcipher": "^6.0.0"
 	},
 	"devDependencies": {
 		"@types/node": "^26.0.0",
@@ -26,7 +26,6 @@
 	},
 	"allowScripts": {
 		"@journeyapps/sqlcipher@6.0.0": true,
-		"esbuild@0.28.2": true,
-		"keytar@7.9.0": true
+		"esbuild@0.28.2": true
 	}
 }

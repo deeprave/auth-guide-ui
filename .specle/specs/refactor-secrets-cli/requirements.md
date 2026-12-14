@@ -60,10 +60,13 @@ Every auth-guide command launched for `ui-dev` or `ui-test` SHALL explicitly sel
 
 Before starting a selected provider, the wrapper SHALL check its account database and corresponding key. If both exist, it SHALL silently skip setup. If both are absent, it SHALL use the native auth-guide CLI to initialise the selected provider, including any required migration and CA prerequisites. It SHALL capture one-time administrator credentials and save them securely through the shared encrypted store without logging them. Setup SHALL fail with actionable guidance on mismatched database/key state and SHALL never run a restore by default.
 
+If the initial administrator credentials or account database key cannot be retained, setup SHALL clearly report the loss and stop. It SHALL leave further action to the developer.
+
 #### Scenarios
 
 - **Given** a fresh profile with no account database or key, **when** it starts, **then** auth-guide prepares the provider and initial admin, the generated credentials are available in the encrypted store, and the server starts.
 - **Given** the account database and key exist, **when** the profile starts, **then** it skips setup without recreating the database, changing credentials, or attempting a restore.
+- **Given** initial credentials cannot be saved, **when** setup fails, **then** it clearly reports the lost credentials and stops.
 - **Given** only one of the database and key exists, **when** normal launch checks the profile, **then** it reports the condition without deleting, recreating, or restoring state.
 
 ## Requirement: explicit provider teardown

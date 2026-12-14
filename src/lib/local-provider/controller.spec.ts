@@ -8,8 +8,6 @@ import {
 	authGuideArguments,
 	providerOperationArguments,
 	initialisationCredentials,
-	storeProviderOperatorToken,
-	bootstrapTestProvider,
 	ensureProviderIdentitySeal,
 	identitySealPath,
 	providerChildEnvironment,
@@ -29,35 +27,6 @@ describe('local provider identities', () => {
 		expect(() => initialisationCredentials('Initial token: bearer')).toThrow(/no credentials/);
 	});
 
-	it('stores a PTY-issued operator token through secrets-cli input only', async () => {
-		const secrets = vi.fn().mockResolvedValue({ code: 0, stdout: '', stderr: '' });
-		await storeProviderOperatorToken('ui-test', 'bearer-token', secrets);
-		expect(secrets).toHaveBeenCalledWith(
-			'npm',
-			expect.not.arrayContaining(['bearer-token']),
-			'bearer-token\n'
-		);
-	});
-
-	it('bootstraps only ui-test and stores its issued token', async () => {
-		const invoke = vi.fn();
-		const initialise = vi.fn().mockResolvedValue({ password: 'private', token: 'bearer' });
-		const secrets = vi.fn().mockResolvedValue({ code: 0, stdout: '', stderr: '' });
-		await bootstrapTestProvider(
-			{
-				namespace: 'ui-test',
-				configDirectory: 'backend/providers/ui-test',
-				address: 'https://localhost:9444'
-			},
-			invoke,
-			initialise,
-			secrets
-		);
-		expect(invoke).toHaveBeenCalledWith(
-			expect.arrayContaining(['--namespace', 'ui-test', 'ca', 'init'])
-		);
-		expect(secrets).toHaveBeenCalledWith('npm', expect.any(Array), 'bearer\n');
-	});
 	it.each([
 		['ui-dev', 'backend/providers/ui-dev', 'https://localhost:9443'],
 		['ui-test', 'backend/providers/ui-test', 'https://localhost:9444']
@@ -106,51 +75,33 @@ describe('local provider identities', () => {
 			AG_NAMESPACE: 'external'
 		};
 
-		expect(providerChildEnvironment('ui-dev', inherited)).toMatchObject(inherited);
-		expect(providerChildEnvironment('ui-test', inherited)).toEqual({ PATH: '/usr/bin' });
+		expect(providerChildEnvironment('ui-dev', inherited)).toMatchObject({
+			PATH: '/usr/bin',
+			AG_LISTEN: '0.0.0.0:9444'
+		});
+		expect(providerChildEnvironment('ui-test', inherited)).toEqual({
+			PATH: '/usr/bin',
+			PYTHON_KEYRING_BACKEND: 'auth_guide_ui_keyring.backend.SqlCipherKeyring'
+		});
+		expect(providerChildEnvironment('ui-dev', inherited).PYTHON_KEYRING_BACKEND).toBe(
+			'auth_guide_ui_keyring.backend.SqlCipherKeyring'
+		);
 	});
 
-	it('documents every public lifecycle operation', () => {
-		for (const operation of [
-			'bootstrap',
-			'start',
-			'status',
-			'stop',
-			'reset',
-			'backup',
-			'restore',
-			'export',
-			'import',
-			'contract'
-		])
-			expect(PROVIDER_HELP).toContain(operation);
+	it('documents setup and teardown and rejects retired recovery operations', () => {
+		expect(PROVIDER_HELP).toContain('setup');
+		expect(PROVIDER_HELP).toContain('teardown');
+		expect(PROVIDER_HELP).not.toContain('backup');
+		expect(PROVIDER_HELP).not.toContain('restore');
 	});
 
-	it.each([
-		[
-			{
-				namespace: 'other',
-				configDirectory: 'backend/providers/ui-dev',
-				address: 'https://localhost:9443'
-			}
-		],
-		[
-			{
-				namespace: 'ui-dev',
-				configDirectory: 'backend/providers/other',
-				address: 'https://localhost:9443'
-			}
-		],
-		[
-			{
-				namespace: 'ui-dev',
-				configDirectory: 'backend/providers/ui-dev',
-				address: 'https://example.test:9443'
-			}
-		]
-	])('rejects a mismatched persisted identity before invoking auth-guide', async (state) => {
+	it('rejects a mismatched provider identity before invoking auth-guide', async () => {
+		const state = {
+			namespace: 'ui-test',
+			configDirectory: 'backend/providers/ui-dev',
+			address: 'https://localhost:9443'
+		};
 		const invoke = vi.fn();
-
 		expect(() => validateIdentityState('ui-dev', state)).toThrow();
 		await expect(runAuthGuide('ui-dev', state, invoke, ['server', 'status'])).rejects.toThrow();
 		expect(invoke).not.toHaveBeenCalled();
@@ -158,6 +109,7 @@ describe('local provider identities', () => {
 
 	it('builds auth-guide commands with only the selected identity', () => {
 		const arguments_ = authGuideArguments('ui-test', ['server', 'status']);
+		expect(arguments_).toContain('--with-editable');
 
 		expect(arguments_).toContain('--configdir');
 		expect(arguments_[arguments_.indexOf('--configdir') + 1]).toContain(
@@ -168,7 +120,6 @@ describe('local provider identities', () => {
 	});
 
 	it.each([
-		['bootstrap', ['ca', 'init']],
 		['start', ['server', 'start']],
 		['status', ['server', 'status']],
 		['stop', ['server', 'stop']]
