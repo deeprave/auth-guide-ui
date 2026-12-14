@@ -388,6 +388,54 @@
 				"pending": 0,
 				"failed": 0
 			}
+		},
+		{
+			"outcome": "follow-up-delivered",
+			"resolved_at": 1797289327,
+			"source_ids": [
+				"gitlab-mr7-note-4473608259",
+				"gitlab-mr7-note-4473609486",
+				"gitlab-mr7-note-4473609526",
+				"gitlab-mr7-note-4473619483",
+				"gitlab-mr7-note-4473619494",
+				"gitlab-mr7-note-4473619504",
+				"gitlab-mr7-note-4473619512",
+				"gitlab-mr7-note-4473619523",
+				"gitlab-mr7-note-4473619532",
+				"gitlab-mr7-note-4473619541",
+				"gitlab-mr7-note-4473619550",
+				"gitlab-mr7-note-4473619566",
+				"gitlab-mr7-note-4473619578",
+				"independent-isolated-provider-test-review",
+				"user-remove-legacy-guidance",
+				"independent-branch-review-backup-sync"
+			],
+			"item_ids": [
+				"mr7-restore-creates-database",
+				"mr7-4473619483",
+				"mr7-4473619494",
+				"mr7-4473619504",
+				"mr7-4473619512",
+				"mr7-4473619523",
+				"mr7-4473619532",
+				"mr7-4473619541",
+				"mr7-4473619550",
+				"mr7-4473619566",
+				"mr7-4473619578",
+				"integration-test-port-collision",
+				"remove-legacy-migration-guidance",
+				"backup-staging-directory-sync"
+			],
+			"counts": {
+				"total": 14,
+				"accepted": 4,
+				"varied": 2,
+				"no_action": 8,
+				"dispatched": 6,
+				"completed": 6,
+				"pending": 0,
+				"failed": 0
+			}
 		}
 	],
 	"items": [
@@ -425,7 +473,7 @@
 			"evidence": "tools/secrets-cli/src/backup.ts:172; .specle/specs/refactor-secrets-cli/requirements.md:15; .specle/specs/refactor-secrets-cli/requirements.md:37",
 			"analysis": "The issue predates the user-approved standalone restore requirement. Ordinary record access and backup require an existing database; explicit restore recreates a missing one as directed.",
 			"recommendation": "Decline the proposed restriction because it conflicts with the approved restore requirement. Explain the issue wording in the review response.",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "vary",
 			"route": "update-tracker",
 			"discussion_ids": [
@@ -448,11 +496,12 @@
 			"severity": "P2",
 			"description": "Concurrent start and teardown may delete a running profile database",
 			"evidence": "scripts/local-provider.mjs:447,523",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "decline",
 			"route": null,
 			"discussion_ids": ["c3a8bd1c8a364ea471bda0d54257ef5f0115cb34"],
-			"rationale": "Concurrent start and teardown of the same profile is not an expected workflow. Profile lifecycle locking is not warranted for this scenario."
+			"rationale": "Concurrent start and teardown of the same profile is not an expected workflow. Profile lifecycle locking is not warranted for this scenario.",
+			"outcome": "No follow-up requested; the finding was declined."
 		},
 		{
 			"id": "mr7-4473619494",
@@ -461,13 +510,14 @@
 			"severity": "P3",
 			"description": "Teardown uses status JSON without checking command exit status",
 			"evidence": "scripts/local-provider.mjs:447,459",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "decline",
 			"route": null,
 			"discussion_ids": ["19f1677c163853184f6365a505d3abaaf0d2487a"],
 			"analysis": "The auth-guide server status command deliberately returns exit code 3 when it emits stopped or stale status JSON. A blanket nonzero check would prevent normal teardown of a stopped profile.",
 			"recommendation": "Decline the proposed blanket nonzero exit check because stopped and stale are documented results of the auth-guide status command.",
-			"rationale": "The auth-guide status command deliberately returns exit code 3 for stopped and stale states, so rejecting nonzero status would break normal teardown."
+			"rationale": "The auth-guide status command deliberately returns exit code 3 for stopped and stale states, so rejecting nonzero status would break normal teardown.",
+			"outcome": "No follow-up requested; the finding was declined."
 		},
 		{
 			"id": "mr7-4473619504",
@@ -476,13 +526,14 @@
 			"severity": "P2",
 			"description": "Existing database and key permit startup without an operator token",
 			"evidence": "scripts/local-provider.mjs:394",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "decline",
 			"route": null,
 			"discussion_ids": ["941ba29ca88ee7f8fb7cef90ceed04993249848d"],
 			"analysis": "After a failed initial credential write, later setup skips initialisation when the account database and key exist, so startup can proceed without an operator token. This is related to the previously varied credential-loss finding.",
 			"recommendation": "Decline the proposed additional token check in light of the user-directed loss-and-stop handling and the agreed silent-skip behaviour.",
-			"rationale": "The user directed reporting credential loss and stopping; existing database and key cause setup to be skipped."
+			"rationale": "The user directed reporting credential loss and stopping; existing database and key cause setup to be skipped.",
+			"outcome": "No follow-up requested; the finding was declined."
 		},
 		{
 			"id": "mr7-4473619512",
@@ -491,13 +542,14 @@
 			"severity": "P3",
 			"description": "Teardown leaves the selected profile initial credentials in the encrypted store",
 			"evidence": "scripts/local-provider.mjs:471",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "decline",
 			"route": null,
 			"discussion_ids": ["240c8b3742d767cd62996fce66029b441f84258c"],
 			"analysis": "Teardown deletes the selected account database key but leaves the initially stored password and operator token. Those credentials no longer authenticate after the account database is removed; a subsequent fresh setup replaces them.",
 			"recommendation": "Decline. The approved teardown scope removes the account database and its exact key while preserving other stored records.",
-			"rationale": "Teardown is scoped to the selected account database and its exact key. Preserve other stored records."
+			"rationale": "Teardown is scoped to the selected account database and its exact key. Preserve other stored records.",
+			"outcome": "No follow-up requested; the finding was declined."
 		},
 		{
 			"id": "mr7-4473619523",
@@ -506,13 +558,14 @@
 			"severity": "P3",
 			"description": "Startup skips preflight checks for missing TLS keys when the account database and key exist",
 			"evidence": "scripts/local-provider.mjs:394",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "decline",
 			"route": null,
 			"discussion_ids": ["5664ebc127e4051720562d3e53708502b0b8ec93"],
 			"analysis": "When the account database and key exist, setup returns before inspecting TLS metadata. Auth-guide must load the TLS credentials when the server starts and reports a startup failure if they are unavailable.",
 			"recommendation": "Decline the additional preflight check. Auth-guide already owns the TLS material and detects its absence during startup.",
-			"rationale": "Auth-guide owns and checks TLS credentials during startup; a separate preflight is unnecessary."
+			"rationale": "Auth-guide owns and checks TLS credentials during startup; a separate preflight is unnecessary.",
+			"outcome": "No follow-up requested; the finding was declined."
 		},
 		{
 			"id": "mr7-4473619532",
@@ -521,7 +574,7 @@
 			"severity": "P3",
 			"description": "Teardown leaves a SQLite rollback-journal sidecar",
 			"evidence": "scripts/local-provider.mjs:467",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "accept",
 			"route": "revise",
 			"discussion_ids": ["90a836d22ed54586abb10f28c7b514b974f0b199"],
@@ -542,7 +595,7 @@
 			"severity": "P3",
 			"description": "Keyring failures during account initialisation receive a generic diagnostic",
 			"evidence": "scripts/local-provider.mjs:41",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "accept",
 			"route": "revise",
 			"discussion_ids": ["8064c64b249a820eae73e873ac6eca0cae38fe63"],
@@ -565,14 +618,15 @@
 			"severity": "P3",
 			"description": "The CLI does not migrate legacy root-private store contents",
 			"evidence": "tools/secrets-cli/src/cli.ts:15",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "decline",
 			"route": null,
 			"discussion_ids": ["dbfa3ca4b3dc6e1d49d0bdc675a30d15d4586536"],
 			"analysis": "The previous CLI store resides under root private/, while the new CLI accesses backend/private/. It does not automatically migrate the old store. The approved scope explicitly requires deliberate migration or reset and preserves legacy material.",
 			"recommendation": "Decline automatic migration. Preserve the legacy data and use an explicit migration or reset if needed.",
 			"rationale": "The user confirmed there is nothing to migrate and directed that user-facing messages and documentation must not refer to legacy state or migration.",
-			"follow_up": "Remove legacy and migration guidance from user-facing provider diagnostics and documentation."
+			"follow_up": "Remove legacy and migration guidance from user-facing provider diagnostics and documentation.",
+			"outcome": "No follow-up requested; the finding was declined."
 		},
 		{
 			"id": "mr7-4473619566",
@@ -581,13 +635,14 @@
 			"severity": "P3",
 			"description": "Provider initialisation and developer CLI have no execution timeout",
 			"evidence": "scripts/local-provider.mjs:68,512",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "decline",
 			"route": null,
 			"discussion_ids": ["3349b2c62cdd677f0487e18f4f6d1192d99606fc"],
 			"analysis": "The PTY and development CLI have no fixed timeout. The development CLI is interactive, and GPG or authorisation prompts can legitimately require user attention.",
 			"recommendation": "Decline a fixed execution timeout for the interactive provider commands.",
-			"rationale": "The provider commands can require interactive user responses, so a fixed timeout is not appropriate."
+			"rationale": "The provider commands can require interactive user responses, so a fixed timeout is not appropriate.",
+			"outcome": "No follow-up requested; the finding was declined."
 		},
 		{
 			"id": "mr7-4473619578",
@@ -596,7 +651,7 @@
 			"severity": "P3",
 			"description": "A post-publication backup directory sync failure reports backup failure",
 			"evidence": "tools/secrets-cli/src/backup.ts:98",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "accept",
 			"route": "revise",
 			"discussion_ids": ["bebfda17c18cc902dd1b9ddbc6f065bfdf226d17"],
@@ -621,10 +676,11 @@
 			"evidence": "scripts/run-provider-integration.mjs:49; src/lib/local-provider/contract.integration.spec.ts:63",
 			"analysis": "The temporary test project has independent files but uses the fixed ui-test endpoint. An existing server on that port prevents the temporary server from starting.",
 			"recommendation": "Use an available loopback port for the isolated integration run while preserving the regular ui-test profile endpoint.",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "decline",
 			"route": null,
-			"rationale": "The ui-test provider is owned by the integration harness and uses the explicitly chosen fixed test endpoint. A separately running ui-test server is not an intended concurrent workflow."
+			"rationale": "The ui-test provider is owned by the integration harness and uses the explicitly chosen fixed test endpoint. A separately running ui-test server is not an intended concurrent workflow.",
+			"outcome": "No follow-up requested; the finding was declined."
 		},
 		{
 			"id": "remove-legacy-migration-guidance",
@@ -635,7 +691,7 @@
 			"evidence": "scripts/local-provider.mjs:401,412; README.md:37; GitLab merge request !7 description",
 			"analysis": "The user confirmed that there are no earlier users or instances requiring migration and directed removal of this guidance.",
 			"recommendation": "Remove legacy and migration guidance from user-facing diagnostics, project documentation, and the merge request description.",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "vary",
 			"route": "revise",
 			"rationale": "There is nothing to migrate. Do not emit legacy or migration guidance. Preserve auth-guide schema initialisation.",
@@ -656,7 +712,7 @@
 			"evidence": "tools/secrets-cli/src/backup.ts:99",
 			"analysis": "The reviewer reports that syncing each encrypted file and then the parent directory after renaming does not ensure the staging directory entries survive a crash.",
 			"recommendation": "Sync the staging directory after writing both encrypted files and before renaming it.",
-			"state": "triaged",
+			"state": "resolved",
 			"decision": "accept",
 			"route": "revise",
 			"rationale": "Sync the staged backup directory before publishing so both encrypted file entries are durable.",

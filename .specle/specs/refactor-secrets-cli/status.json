@@ -4,7 +4,7 @@
 	"status": "committed",
 	"created_at": 1796509382,
 	"activated_at": 1796845208,
-	"updated_at": 1797289235,
+	"updated_at": 1797289327,
 	"progress": {
 		"completed": 16,
 		"total": 16
@@ -13,7 +13,8 @@
 		"status": "pass"
 	},
 	"review": {
-		"status": "pass"
+		"status": "resolved",
+		"findings": 0
 	},
 	"delivery": {
 		"model": "upstream-branch",
