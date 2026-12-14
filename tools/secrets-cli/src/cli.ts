@@ -48,7 +48,9 @@ export async function runCli(
 		}
 		const store = await requireExistingStore(root, runner);
 		try {
-			await backupStore(root, store, runner, name, recipient);
+			const result = await backupStore(root, store, runner, name, recipient);
+			if (result === 'published-unsynced')
+				return 'Secrets backup published. Directory sync failed; durability could not be confirmed.\n';
 			return 'Secrets backup created.\n';
 		} finally {
 			await store.close();

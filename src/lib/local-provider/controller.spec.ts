@@ -1,4 +1,5 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { copyFile, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -20,6 +21,48 @@ import {
 } from '../../../scripts/local-provider.mjs';
 
 describe('local provider identities', () => {
+	it('reports a keyring initialisation failure without disclosing process output', async () => {
+		const root = await mkdtemp(path.join(tmpdir(), 'provider-diagnostic-'));
+		try {
+			const project = path.join(root, 'project');
+			await mkdir(path.join(project, 'scripts'), { recursive: true });
+			await mkdir(path.join(root, 'auth-guide'));
+			await mkdir(path.join(root, 'bin'));
+			await copyFile(
+				'scripts/local-provider.mjs',
+				path.join(project, 'scripts/local-provider.mjs')
+			);
+			await symlink(path.resolve('node_modules'), path.join(project, 'node_modules'));
+			await writeFile(
+				path.join(root, 'bin/uv'),
+				'#!/bin/sh\ncase "$*" in *"python -c"*) exit 3;; *"ca init"*) exit 0;; *) echo "Local encrypted secrets are unavailable. private-value"; exit 1;; esac\n',
+				{ mode: 0o755 }
+			);
+			const result = await new Promise<{ code: number | null; stderr: string }>(
+				(resolve, reject) => {
+					const child = spawn(
+						process.execPath,
+						['scripts/local-provider.mjs', 'setup', 'ui-test'],
+						{
+							cwd: project,
+							env: { ...process.env, PATH: `${path.join(root, 'bin')}:${process.env.PATH}` },
+							stdio: ['ignore', 'ignore', 'pipe']
+						}
+					);
+					let stderr = '';
+					child.stderr.on('data', (chunk) => (stderr += chunk));
+					child.once('error', reject);
+					child.once('close', (code) => resolve({ code, stderr }));
+				}
+			);
+			expect(result.code).not.toBe(0);
+			expect(result.stderr).toContain('Unable to store the account database key');
+			expect(result.stderr).not.toContain('private-value');
+		} finally {
+			await rm(root, { recursive: true, force: true });
+		}
+	});
+
 	it('accepts complete one-time credentials from a PTY without rendering them', () => {
 		expect(
 			initialisationCredentials('Initial password: private-password\r\nInitial token: bearer\r\n')

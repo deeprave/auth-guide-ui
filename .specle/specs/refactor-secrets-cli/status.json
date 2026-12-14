@@ -4,10 +4,10 @@
 	"status": "committed",
 	"created_at": 1796509382,
 	"activated_at": 1796845208,
-	"updated_at": 1797228322,
+	"updated_at": 1797289235,
 	"progress": {
-		"completed": 10,
-		"total": 10
+		"completed": 16,
+		"total": 16
 	},
 	"verification": {
 		"status": "pass"
@@ -28,5 +28,5 @@
 	},
 	"relationships": [],
 	"dependencies": [],
-	"revision_note": "Report lost initial credentials or account database keys and stop, as directed in review triage."
+	"revision_note": "Sync the backup staging directory before publishing the encrypted backup."
 }

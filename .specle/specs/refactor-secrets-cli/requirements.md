@@ -18,7 +18,7 @@ For record access and backup, the CLI SHALL recover the database key in memory f
 
 - **Given** the Python keyring has created the database and envelope, **when** a CLI record command runs, **then** it opens the database with the recovered key and performs the requested operation without Keytar or another platform credential store.
 - **Given** the database is missing, **when** a CLI record command runs, **then** the command fails with guidance to initialise it through the Python keyring and leaves the database absent.
-- **Given** a missing or unusable envelope, wrong key, or invalid store, **when** a record command runs, **then** the CLI fails with safe recovery guidance and preserves the existing files. It neither generates a replacement key nor falls back to the legacy store.
+- **Given** a missing or unusable envelope, wrong key, or invalid store, **when** a record command runs, **then** the CLI fails with safe recovery guidance and preserves the existing files. It does not generate a replacement key.
 
 ## Requirement: safe public CLI behaviour
 
@@ -32,7 +32,7 @@ The CLI SHALL offer set, get, metadata inspection, and deletion against the shar
 
 ## Requirement: standalone backup and restore
 
-The CLI SHALL provide a standalone `backup` command that exports schema and data as separate logical SQL streams from one consistent database snapshot. It SHALL retain the outputs as separate GPG-encrypted SQL files under the ignored private boundary. No plaintext dump or binary database copy is retained.
+The CLI SHALL provide a standalone `backup` command that exports schema and data as separate logical SQL streams from one consistent database snapshot. It SHALL retain the outputs as separate GPG-encrypted SQL files under the ignored private boundary. No plaintext dump or binary database copy is retained. Backup SHALL sync the staging directory after writing both encrypted files and before publishing it. If publication succeeds but the final parent-directory sync fails, backup SHALL report a distinct warning that the backup was published and durability could not be confirmed.
 
 The CLI SHALL provide a standalone `restore` command that recreates a missing encrypted database from the backup schema and data. It SHALL reuse a valid existing envelope when available, or generate a compatible key and save its GPG-encrypted envelope on disk. The restored database SHALL validate and open with that key. No key or record enters an operating-system credential store.
 
@@ -58,9 +58,9 @@ Every auth-guide command launched for `ui-dev` or `ui-test` SHALL explicitly sel
 
 ## Requirement: one-time provider setup
 
-Before starting a selected provider, the wrapper SHALL check its account database and corresponding key. If both exist, it SHALL silently skip setup. If both are absent, it SHALL use the native auth-guide CLI to initialise the selected provider, including any required migration and CA prerequisites. It SHALL capture one-time administrator credentials and save them securely through the shared encrypted store without logging them. Setup SHALL fail with actionable guidance on mismatched database/key state and SHALL never run a restore by default.
+Before starting a selected provider, the wrapper SHALL check its account database and corresponding key. If both exist, it SHALL silently skip setup. If both are absent, it SHALL use the native auth-guide CLI to initialise the selected provider, including database schema and CA prerequisites. It SHALL capture one-time administrator credentials and save them securely through the shared encrypted store without logging them. Setup SHALL fail with actionable guidance on mismatched database/key state and SHALL never run a restore by default.
 
-If the initial administrator credentials or account database key cannot be retained, setup SHALL clearly report the loss and stop. It SHALL leave further action to the developer.
+If the initial administrator credentials or account database key cannot be retained, setup SHALL clearly report the loss and stop. When auth-guide reports a recognised keyring error during initialisation, setup SHALL provide a fixed diagnostic without revealing credentials or personal information. It SHALL leave further action to the developer.
 
 #### Scenarios
 
@@ -71,7 +71,7 @@ If the initial administrator credentials or account database key cannot be retai
 
 ## Requirement: explicit provider teardown
 
-Teardown SHALL identify the selected local provider, stop it and confirm it is no longer running before deleting its account database and SQLite sidecars. Only after database removal succeeds SHALL it delete the exact matching account database key from the shared store. It SHALL leave TLS material, the shared SQLCipher secrets database and GPG envelope, the other profile, and production state intact.
+Teardown SHALL identify the selected local provider, stop it and confirm it is no longer running before deleting its account database and SQLite sidecars, including any rollback journal. Only after database removal succeeds SHALL it delete the exact matching account database key from the shared store. It SHALL leave TLS material, the shared SQLCipher secrets database and GPG envelope, the other profile, and production state intact.
 
 #### Scenarios
 

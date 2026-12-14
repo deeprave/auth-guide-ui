@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { access, readFile, unlink, writeFile } from 'node:fs/promises';
+import { promises as fs } from 'node:fs';
+import { access, readFile, realpath, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -89,6 +90,45 @@ test('a failed encryption leaves no published backup pair', async (t) => {
 	});
 	await assert.rejects(access(join(directory, 'backups/snapshot')), { code: 'ENOENT' });
 	await runCli(['backup', 'snapshot', '--recipient', recipient], root, gpg);
+});
+
+test('reports when a published backup cannot be synced', async (t) => {
+	const { root, directory } = await fixture(t);
+	const backupRoot = join(await realpath(directory), 'backups');
+	const originalOpen = fs.open;
+	t.mock.method(fs, 'open', async (...args: Parameters<typeof fs.open>) => {
+		const handle = await originalOpen(...args);
+		if (args[0] === backupRoot) {
+			handle.sync = async () => {
+				throw new Error('simulated directory sync failure');
+			};
+		}
+		return handle;
+	});
+	const result = await runCli(['backup', 'snapshot', '--recipient', recipient], root, gpg);
+	assert.match(result, /backup.*published.*directory sync/i);
+	await access(join(backupRoot, 'snapshot/schema.sql.gpg'));
+	await access(join(backupRoot, 'snapshot/data.sql.gpg'));
+});
+
+test('does not publish a backup when its staging directory cannot be synced', async (t) => {
+	const { root, directory } = await fixture(t);
+	const backupRoot = join(await realpath(directory), 'backups');
+	const originalOpen = fs.open;
+	t.mock.method(fs, 'open', async (...args: Parameters<typeof fs.open>) => {
+		const handle = await originalOpen(...args);
+		if (typeof args[0] === 'string' && args[0].startsWith(join(backupRoot, '.backup-'))) {
+			if (args[0].slice(backupRoot.length + 1).includes('/')) return handle;
+			handle.sync = async () => {
+				throw new Error('simulated staging directory sync failure');
+			};
+		}
+		return handle;
+	});
+	await assert.rejects(runCli(['backup', 'snapshot', '--recipient', recipient], root, gpg), {
+		message: /Unable to back up/
+	});
+	await assert.rejects(access(join(backupRoot, 'snapshot')), { code: 'ENOENT' });
 });
 
 test('a late database collision preserves the competing file and rolls back the new envelope', async (t) => {

@@ -9,7 +9,7 @@
 	},
 	"scripts": {
 		"provider": "node scripts/local-provider.mjs",
-		"test:integration": "LOCAL_PROVIDER_INTEGRATION=1 vitest --run src/lib/local-provider/contract.integration.spec.ts",
+		"test:integration": "node scripts/run-provider-integration.mjs",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",

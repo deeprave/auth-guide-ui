@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { readFile, rename } from 'node:fs/promises';
+import { access, readFile, rename, writeFile } from 'node:fs/promises';
 
 import { describe, expect, it } from 'vitest';
 
@@ -43,6 +43,14 @@ async function secret(key: string) {
 }
 
 describe.skipIf(!enabled)('ui-test provider contract', () => {
+	it('removes the selected provider rollback journal on teardown', async () => {
+		const journal = 'backend/providers/ui-test/ui-test.sqlite3-journal';
+		await provider('teardown', 'ui-test');
+		await writeFile(journal, 'synthetic sidecar');
+		await provider('teardown', 'ui-test');
+		await expect(access(journal)).rejects.toMatchObject({ code: 'ENOENT' });
+	}, 30_000);
+
 	it('sets up an isolated provider and exercises authenticated access', async () => {
 		await provider('teardown', 'ui-test');
 		try {

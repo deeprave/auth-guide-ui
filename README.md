@@ -34,9 +34,9 @@ The development CLI is pinned to `ui-dev` and uses its stored operator token:
 npm run provider -- cli ui-dev account list
 ```
 
-If an account database, database key or TLS credential is missing, the command reports the mismatch. Migrate legacy credentials deliberately or reset the affected profile and TLS material. Shared secrets-store backup and restore are separate operations described in the [secrets CLI guide](tools/secrets-cli/README.md).
+If an account database, database key or TLS credential is missing, the command reports the mismatch and stops. Shared secrets-store backup and restore are separate operations described in the [secrets CLI guide](tools/secrets-cli/README.md).
 
-The integration suite owns `ui-test` setup, fixtures and teardown. It checks authenticated and denied requests over HTTPS using the provider's CA.
+The integration suite owns `ui-test` setup, fixtures and teardown. It runs in a temporary project directory with a disposable GPG identity and encrypted store, and checks authenticated and denied requests over HTTPS using the provider's CA. It requires `gpg`, `uv` and the sibling `../auth-guide` checkout.
 
 ```sh
 npm run test:integration

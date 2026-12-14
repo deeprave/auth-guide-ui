@@ -39,6 +39,8 @@ export function initialisationCredentials(output) {
 
 /** @param {string} output */
 function initialisationFailure(output) {
+	if (output.includes('Local encrypted secrets are unavailable.'))
+		return 'Unable to store the account database key in the encrypted secrets store. Provider initialisation stopped.';
 	for (const reason of [
 		'Account database already exists',
 		'Account database key already exists',
@@ -395,9 +397,7 @@ async function setupProvider(name) {
 	if (databaseExists && !keyExists)
 		throw new Error('The account database key is unavailable. The database cannot be opened.');
 	if (databaseExists !== keyExists)
-		throw new Error(
-			'Provider database and key are inconsistent. Migrate the legacy state or explicitly reset the selected profile.'
-		);
+		throw new Error('Provider database and key are inconsistent. Setup stopped.');
 	const certificatePath = path.join(identity.absoluteConfigDirectory, `${name}-certificates.json`);
 	if (await exists(certificatePath)) {
 		const metadata = JSON.parse(await readFile(certificatePath, 'utf8'));
@@ -407,7 +407,7 @@ async function setupProvider(name) {
 		]) {
 			if (typeof reference !== 'string' || !(await hasSecret(name, reference)))
 				throw new Error(
-					'Provider TLS credentials are unavailable in the encrypted store. Migrate the legacy credentials or reset the provider TLS state explicitly.'
+					'Provider TLS credentials are unavailable in the encrypted store. Setup stopped.'
 				);
 		}
 	}
@@ -464,7 +464,7 @@ async function teardownProvider(name) {
 	}
 	if (state !== 'stopped' && state !== 'stale')
 		throw new Error('Provider has not stopped. Database and key were retained.');
-	for (const suffix of ['', '-wal', '-shm'])
+	for (const suffix of ['', '-wal', '-shm', '-journal'])
 		await rm(path.join(identity.absoluteConfigDirectory, `${name}.sqlite3${suffix}`), {
 			force: true
 		});

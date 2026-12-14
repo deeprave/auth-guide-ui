@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { link, mkdir, mkdtemp, open, readFile, rename, rm } from 'node:fs/promises';
+import fs from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { decrypt, encrypt, recoverKey } from './gpg.js';
@@ -24,7 +25,7 @@ const dataStatement = new RegExp(
 );
 
 async function syncPath(path: string) {
-	const handle = await open(path, 'r');
+	const handle = await fs.open(path, 'r');
 	try {
 		await handle.sync();
 	} finally {
@@ -33,7 +34,7 @@ async function syncPath(path: string) {
 }
 
 async function writePrivate(path: string, content: string) {
-	const file = await open(path, 'wx', 0o600);
+	const file = await fs.open(path, 'wx', 0o600);
 	try {
 		await file.writeFile(content);
 		await file.sync();
@@ -95,8 +96,13 @@ export async function backupStore(
 				join(staging, 'data.sql.gpg'),
 				await encrypt(runner, recipient, data ? data + '\n' : '')
 			);
+			await syncPath(staging);
 			await rename(staging, destination);
-			await syncPath(backupRoot);
+			try {
+				await syncPath(backupRoot);
+			} catch {
+				return 'published-unsynced';
+			}
 		} finally {
 			await rm(staging, { force: true, recursive: true });
 		}
@@ -151,7 +157,7 @@ export async function restoreStore(
 				}
 
 				const stagedDatabase = join(staging, 'database');
-				const file = await open(stagedDatabase, 'wx', 0o600);
+				const file = await fs.open(stagedDatabase, 'wx', 0o600);
 				await file.close();
 				const store = await createStore(stagedDatabase, key, schema);
 				try {

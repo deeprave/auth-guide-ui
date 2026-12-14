@@ -29,13 +29,13 @@
   - [x] 6.2 Preserve profile-specific config, namespace, account database and key selection. Retain the dev listening override and the fixed loopback test endpoint.
 
 - [x] 7. Implement shared setup, startup and teardown.
-  - [x] 7.1 Use native auth-guide commands for first-time setup, including migration and CA prerequisites where needed. Save initial credentials through the encrypted store.
-  - [x] 7.2 Skip setup when the database and its key exist. Report legacy or mismatched state with explicit migration or reset guidance. Keep restore opt-in.
+  - [x] 7.1 Use native auth-guide commands for first-time setup, including database schema and CA prerequisites where needed. Save initial credentials through the encrypted store.
+  - [x] 7.2 Skip setup when the database and its key exist. Report mismatched state and stop. Keep restore opt-in.
   - [x] 7.3 Stop the selected provider before removing its account database and sidecars, then remove its exact key. Preserve TLS, the shared keystore and the other profile.
 
-- [x] 8. Provide the profile-bound development CLI and retire legacy recovery.
+- [x] 8. Provide the profile-bound development CLI and retire provider recovery.
   - [x] 8.1 Expose native auth-guide CLI commands pinned to `ui-dev` with its own configuration and keyring.
-  - [x] 8.2 Remove Keytar mirroring and obsolete provider recovery operations and dependencies after migrating their callers. Keep secrets CLI backup and restore standalone.
+  - [x] 8.2 Remove Keytar mirroring and obsolete provider recovery operations and dependencies and update their callers. Keep secrets CLI backup and restore standalone.
 
 - [x] 9. Verify and document the integrated workflow.
   - [x] 9.1 Make the integration harness own isolated `ui-test` setup, teardown and fixtures through public interfaces.
@@ -43,3 +43,13 @@
   - [x] 9.3 Update usage and recovery documentation, then run the applicable project, CLI and Python checks before review.
 
 - [x] 10. Clearly report failure to retain initial credentials or the account database key and stop without automatic recovery or rollback.
+
+- [x] 11. Remove the selected provider account database rollback journal during teardown.
+- [x] 12. Report recognised account-key storage failures with a fixed non-secret diagnostic.
+- [x] 13. Report a distinct warning if backup publication succeeds but parent-directory sync fails.
+
+- [x] 14. Run provider integration tests in isolated temporary provider and GPG state, including when the checkout has stale test-provider TLS metadata.
+
+- [x] 15. Remove references to previous credentials and data transfers from provider messages and documentation.
+
+- [x] 16. Sync the staged backup directory after writing both encrypted files and before publication.
