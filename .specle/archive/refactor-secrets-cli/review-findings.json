@@ -1,0 +1,738 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-secrets-cli-build-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1796863728,
+			"review_phase": "build",
+			"revision": "sha256:2b6aa72cb65dee647007b7212cf3006dcdd5f35ad6bb980b6e1890043b8661de",
+			"implementation_revision": "sha256:2b6aa72cb65dee647007b7212cf3006dcdd5f35ad6bb980b6e1890043b8661de"
+		},
+		{
+			"id": "independent-secrets-cli-revision-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1796868533,
+			"review_phase": "build-revision",
+			"revision": "sha256:de093b92f1b6334d4e0f5d97ec735d794ba5c4e799c5c641037a284ae135cec6",
+			"implementation_revision": "sha256:de093b92f1b6334d4e0f5d97ec735d794ba5c4e799c5c641037a284ae135cec6"
+		},
+		{
+			"id": "independent-secrets-cli-final-re-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1796869471,
+			"review_phase": "build-revision",
+			"revision": "sha256:e6d65064336d9d603c0572c241f2001d7e92e576aeedc6db01c5c07c1ad0d67a",
+			"implementation_revision": "sha256:e6d65064336d9d603c0572c241f2001d7e92e576aeedc6db01c5c07c1ad0d67a",
+			"outcome": "approve"
+		},
+		{
+			"id": "independent-provider-integration-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797225738,
+			"review_phase": "build",
+			"revision": "sha256:20d3a1e8f4989f7adbc3eeceb0a855e4278b9d3a89ea97b5619a7b7cadd0e8bc",
+			"implementation_revision": "sha256:20d3a1e8f4989f7adbc3eeceb0a855e4278b9d3a89ea97b5619a7b7cadd0e8bc",
+			"outcome": "request-changes"
+		},
+		{
+			"id": "independent-provider-integration-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797225919,
+			"review_phase": "build-revision",
+			"revision": "sha256:23fd6b03ef091afd6f5e601eb4b7d94d684bebdb5d98a7148d71ddd1e4833572",
+			"implementation_revision": "sha256:23fd6b03ef091afd6f5e601eb4b7d94d684bebdb5d98a7148d71ddd1e4833572",
+			"outcome": "approve"
+		},
+		{
+			"id": "gitlab-mr7-note-4473608259",
+			"system": "gitlab",
+			"kind": "summary",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473608259",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797228529
+		},
+		{
+			"id": "gitlab-mr7-note-4473609486",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473609486",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797228529
+		},
+		{
+			"id": "gitlab-mr7-note-4473609526",
+			"system": "gitlab",
+			"kind": "discussion",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473609526",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797228529
+		},
+		{
+			"id": "gitlab-mr7-note-4473619483",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619483",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619494",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619494",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619504",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619504",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619512",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619512",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619523",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619523",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619532",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619532",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619541",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619541",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619550",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619550",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619566",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619566",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619578",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619578",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227
+		},
+		{
+			"id": "gitlab-mr7-note-4473619594",
+			"system": "gitlab",
+			"kind": "review-summary",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7#note_4473619594",
+			"revision": "a40b0de5583d18025938968e40a232ea156dc28de903774df5fede89ff4a93eb",
+			"reviewed_at": 1797229227,
+			"detail": "Summary of the ten inline findings. Its reported fixed injection is in the deleted dataset helper."
+		},
+		{
+			"id": "independent-mr7-followup-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797231468,
+			"review_phase": "build-revision",
+			"revision": "sha256:c2918bff902c47415964cf41d152a2b95bf7aa7b1fa5c832855c2d869999ebe4",
+			"implementation_revision": "sha256:c2918bff902c47415964cf41d152a2b95bf7aa7b1fa5c832855c2d869999ebe4",
+			"outcome": "approve"
+		},
+		{
+			"id": "independent-isolated-provider-test-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797234568,
+			"review_phase": "build-revision",
+			"revision": "sha256:fa03709451aac852a6ad7974a52031c704e303516c53b902af10f6b64ae9436e",
+			"implementation_revision": "sha256:fa03709451aac852a6ad7974a52031c704e303516c53b902af10f6b64ae9436e",
+			"outcome": "request-changes"
+		},
+		{
+			"id": "user-remove-legacy-guidance",
+			"system": "user",
+			"kind": "instruction",
+			"reviewed_at": 1797234725,
+			"revision": "current-worktree"
+		},
+		{
+			"id": "independent-guidance-cleanup-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797234834,
+			"review_phase": "build-revision",
+			"revision": "sha256:4c83447e0ec2348ee36480a8cf7da51006bc668c09e5a4042c92789bc8728dc7",
+			"implementation_revision": "sha256:4c83447e0ec2348ee36480a8cf7da51006bc668c09e5a4042c92789bc8728dc7",
+			"outcome": "approve"
+		},
+		{
+			"id": "independent-branch-review-backup-sync",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797234915,
+			"review_phase": "standalone",
+			"revision": "8619ea2c0dc8a2dad2262ea4cbcad72f0e2e7a9b01aeeb3c23c07bc55e67814d",
+			"outcome": "request-changes"
+		},
+		{
+			"id": "independent-backup-directory-sync-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797288398,
+			"review_phase": "build-revision",
+			"revision": "sha256:c030511795fcc032fa76a069278f8e0874bdb939d7d0b5598a9ca43534791eda",
+			"implementation_revision": "sha256:c030511795fcc032fa76a069278f8e0874bdb939d7d0b5598a9ca43534791eda",
+			"outcome": "approve"
+		},
+		{
+			"id": "independent-linux-pipe-fix-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797291111,
+			"review_phase": "build-revision",
+			"revision": "sha256:e6f2596133b3ac9f716e1ecff5423b84d3516870adfeefee5d66d45dd74550a0",
+			"implementation_revision": "sha256:e6f2596133b3ac9f716e1ecff5423b84d3516870adfeefee5d66d45dd74550a0",
+			"outcome": "approve"
+		}
+	],
+	"findings": [
+		{
+			"id": "provider-cutover",
+			"source_id": "independent-secrets-cli-build-review",
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"severity": "P2",
+			"description": "The CLI storage switch breaks existing provider workflows before the provider cutover.",
+			"evidence": "tools/secrets-cli/src/cli.ts:15; scripts/local-provider.mjs:586,610,703; .specle/specs/refactor-secrets-cli/capabilities.md:5",
+			"analysis": "The existing provider wrapper invokes the changed CLI. It cannot read legacy recovery records and a fresh bootstrap can initialise auth-guide before failing to store its token. Dataset export still requires the retired CLI manifest.",
+			"recommendation": "Coordinate delivery with integrate-local-provider so the CLI and its provider caller switch together.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Keep refactor-secrets-cli and integrate-local-provider as separate specs and deliver them together in the same merge so the CLI and the provider wrapper switch together.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Both specs and status records require one merge."
+			},
+			"outcome": "Both specs and status records require one merge."
+		},
+		{
+			"id": "restore-publication",
+			"source_id": "independent-secrets-cli-build-review",
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"severity": "P3",
+			"description": "A late restore error can leave newly published state despite reporting failure.",
+			"evidence": "tools/secrets-cli/src/backup.ts:178–185",
+			"analysis": "The key envelope is linked before the database. If the second link fails the envelope remains. A sync or cleanup error after the database link reports a failure that cannot be retried against the now-existing database.",
+			"recommendation": "Define the publication commit point and clean up only files created by that attempt on pre-commit failure while holding the initialisation lock. Cover the late-failure behaviour.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "The user accepted the recommendation to define the restore commit point, clean up only files created by a failed attempt before that point, and cover late publication errors.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Restore defines the database link as the commit point and rolls back a newly published envelope on late failure before that point."
+			},
+			"outcome": "Restore defines the database link as the commit point and rolls back a newly published envelope on late failure before that point."
+		},
+		{
+			"id": "schema-validation",
+			"source_id": "independent-secrets-cli-build-review",
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"severity": "P3",
+			"description": "The schema validation accepts stores that backup rejects.",
+			"evidence": "tools/secrets-cli/src/store.ts:75–78; tools/secrets-cli/src/backup.ts:84",
+			"analysis": "A store with an extra required column passes the filtered column count, allows reads and deletes, and fails on writes and backup.",
+			"recommendation": "Use a consistent supported-schema check and cover incompatible encrypted schemas through the public CLI.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Use the same schema validation for record commands and backup, and test that the public CLI rejects an incompatible encrypted store before modifying it.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Record commands and backup share schema validation. The re-review identified a remaining comparison issue."
+			},
+			"outcome": "Record commands and backup share schema validation. The re-review identified a remaining comparison issue."
+		},
+		{
+			"id": "executable-io",
+			"source_id": "independent-secrets-cli-build-review",
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"severity": "P4",
+			"description": "The tests bypass the executable’s stdin and stdout handling.",
+			"evidence": "tools/secrets-cli/tests/shared-cli.spec.ts:43–47; tools/secrets-cli/src/bin.ts:5–13; .specle/specs/refactor-secrets-cli/tasks.md:8",
+			"analysis": "Passing a decoded value directly to runCli would not catch input decoding or extra stdout from the executable.",
+			"recommendation": "Add a subprocess round trip with synthetic data and a GPG test double.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Exercise the executable through one public CLI set/get round trip using a synthetic UTF-8 value passed through stdin and exact stdout comparison. Use a GPG test double and avoid database inspection or SQLite-specific assertions.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "A subprocess test verifies exact stdout for synthetic UTF-8 stdin through public commands."
+			},
+			"outcome": "A subprocess test verifies exact stdout for synthetic UTF-8 stdin through public commands."
+		},
+		{
+			"id": "schema-token-boundaries",
+			"source_id": "independent-secrets-cli-revision-review",
+			"source_ids": ["independent-secrets-cli-revision-review"],
+			"severity": "P3",
+			"description": "Schema validation can accept incompatible table definitions.",
+			"evidence": "tools/secrets-cli/src/store.ts:61",
+			"analysis": "Removing all whitespace drops SQL token boundaries. An incompatible schema can then compare equal, and a backup with no data rows can restore without inserts exposing the mismatch.",
+			"recommendation": "Preserve token boundaries while comparing supported schema and add a focused negative restore test through the public CLI.",
+			"state": "triaged",
+			"decision": "vary",
+			"route": "revise",
+			"rationale": "The user accepted preserving SQL token boundaries in schema comparison and explicitly declined the proposed empty-backup regression test. Run the existing behavioural suites.",
+			"dispatch": {
+				"state": "completed",
+				"workflow": "revise",
+				"execution": "decision-gated",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Schema comparison preserves SQL token boundaries. The existing CLI and Python interoperability suites passed, and the independent re-review approved the fix."
+			},
+			"outcome": "Schema comparison preserves SQL token boundaries. The existing CLI and Python interoperability suites passed, and the independent re-review approved the fix."
+		},
+		{
+			"id": "provider-export-design",
+			"source_id": "independent-secrets-cli-revision-review",
+			"source_ids": ["independent-secrets-cli-revision-review"],
+			"severity": "P4",
+			"description": "The CLI design still promises to preserve provider dataset export.",
+			"evidence": ".specle/specs/refactor-secrets-cli/design.md:33; .specle/specs/integrate-local-provider/spec.md:15",
+			"analysis": "The companion spec owns retiring the named provider dataset commands in the same merge. The CLI capability proposal assigns that change to the companion.",
+			"recommendation": "Align the CLI design with the agreed provider cutover and standalone CLI backup scope.",
+			"state": "triaged",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Remove the local provider dataset export/import commands during integrate-local-provider as already specified. Correct the contradictory CLI design wording and retain standalone secrets-store backup and restore only.",
+			"outcome": "The user moved dataset command removal forward. Removed the commands and their dedicated code, updated the design and capability proposal, and verified both retired commands are rejected.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"execution": "user-directed",
+				"spec": "refactor-secrets-cli",
+				"outcome": "The user moved dataset command removal forward. Removed the commands and their dedicated code, updated the design and capability proposal, and verified both retired commands are rejected."
+			}
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "follow-up-reviewed",
+			"resolved_at": 1796868533,
+			"source_ids": ["independent-secrets-cli-build-review"],
+			"item_ids": ["provider-cutover", "restore-publication", "schema-validation", "executable-io"],
+			"counts": {
+				"total": 4,
+				"accepted": 4,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 4,
+				"completed": 4,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-reviewed",
+			"resolved_at": 1796869471,
+			"source_ids": [
+				"independent-secrets-cli-revision-review",
+				"independent-secrets-cli-final-re-review"
+			],
+			"item_ids": ["schema-token-boundaries", "provider-export-design"],
+			"counts": {
+				"total": 2,
+				"accepted": 1,
+				"varied": 1,
+				"no_action": 0,
+				"dispatched": 2,
+				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-delivered",
+			"resolved_at": 1797289327,
+			"source_ids": [
+				"gitlab-mr7-note-4473608259",
+				"gitlab-mr7-note-4473609486",
+				"gitlab-mr7-note-4473609526",
+				"gitlab-mr7-note-4473619483",
+				"gitlab-mr7-note-4473619494",
+				"gitlab-mr7-note-4473619504",
+				"gitlab-mr7-note-4473619512",
+				"gitlab-mr7-note-4473619523",
+				"gitlab-mr7-note-4473619532",
+				"gitlab-mr7-note-4473619541",
+				"gitlab-mr7-note-4473619550",
+				"gitlab-mr7-note-4473619566",
+				"gitlab-mr7-note-4473619578",
+				"independent-isolated-provider-test-review",
+				"user-remove-legacy-guidance",
+				"independent-branch-review-backup-sync"
+			],
+			"item_ids": [
+				"mr7-restore-creates-database",
+				"mr7-4473619483",
+				"mr7-4473619494",
+				"mr7-4473619504",
+				"mr7-4473619512",
+				"mr7-4473619523",
+				"mr7-4473619532",
+				"mr7-4473619541",
+				"mr7-4473619550",
+				"mr7-4473619566",
+				"mr7-4473619578",
+				"integration-test-port-collision",
+				"remove-legacy-migration-guidance",
+				"backup-staging-directory-sync"
+			],
+			"counts": {
+				"total": 14,
+				"accepted": 4,
+				"varied": 2,
+				"no_action": 8,
+				"dispatched": 6,
+				"completed": 6,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "provider-credential-persistence-failure",
+			"source_id": "independent-provider-integration-review",
+			"source_ids": ["independent-provider-integration-review"],
+			"severity": "P2",
+			"description": "Failure to persist initial credentials leaves an initialised provider without recoverable administrator credentials.",
+			"evidence": "scripts/local-provider.mjs:427",
+			"analysis": "Initialisation commits the provider database and key before the generated credentials are saved. If a credential write fails, subsequent setup sees the database and key and skips initialisation.",
+			"recommendation": "Report the loss clearly and stop when credential persistence fails.",
+			"state": "resolved",
+			"decision": "vary",
+			"route": "revise",
+			"rationale": "If the key or one-time credentials are lost, inform the user and stop. Do not attempt recovery or automatic rollback.",
+			"outcome": "A missing account database key or failure to retain initial credentials is reported and stops setup. Both failures were verified through public provider commands in an isolated environment.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"spec": "refactor-secrets-cli",
+				"outcome": "A missing account database key or failure to retain initial credentials is reported and stops setup. Both failures were verified through public provider commands in an isolated environment."
+			}
+		},
+		{
+			"id": "mr7-restore-creates-database",
+			"source_id": "gitlab-mr7-note-4473609486",
+			"source_ids": [
+				"gitlab-mr7-note-4473608259",
+				"gitlab-mr7-note-4473609486",
+				"gitlab-mr7-note-4473609526"
+			],
+			"severity": "P3",
+			"description": "The explicit restore command creates a missing secrets database, while the linked GitLab issue says the CLI never creates one.",
+			"evidence": "tools/secrets-cli/src/backup.ts:172; .specle/specs/refactor-secrets-cli/requirements.md:15; .specle/specs/refactor-secrets-cli/requirements.md:37",
+			"analysis": "The issue predates the user-approved standalone restore requirement. Ordinary record access and backup require an existing database; explicit restore recreates a missing one as directed.",
+			"recommendation": "Decline the proposed restriction because it conflicts with the approved restore requirement. Explain the issue wording in the review response.",
+			"state": "resolved",
+			"decision": "vary",
+			"route": "update-tracker",
+			"discussion_ids": [
+				"b43a855d0297cfff83c302c84d58035d2b97e451",
+				"ad1262c72224b1c8134db977eeab9008c0f14954"
+			],
+			"rationale": "The user requires issue #4 to be updated to reflect explicit standalone backup and restore and the consolidated provider scope; record commands still require an existing store.",
+			"outcome": "Updated GitLab issue #4 to describe standalone backup and restore and the incorporated provider scope.",
+			"dispatch": {
+				"workflow": "update-tracker",
+				"state": "completed",
+				"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/work_items/4",
+				"outcome": "Updated GitLab issue #4 to describe standalone backup and restore and the incorporated provider scope."
+			}
+		},
+		{
+			"id": "mr7-4473619483",
+			"source_id": "gitlab-mr7-note-4473619483",
+			"source_ids": ["gitlab-mr7-note-4473619483"],
+			"severity": "P2",
+			"description": "Concurrent start and teardown may delete a running profile database",
+			"evidence": "scripts/local-provider.mjs:447,523",
+			"state": "resolved",
+			"decision": "decline",
+			"route": null,
+			"discussion_ids": ["c3a8bd1c8a364ea471bda0d54257ef5f0115cb34"],
+			"rationale": "Concurrent start and teardown of the same profile is not an expected workflow. Profile lifecycle locking is not warranted for this scenario.",
+			"outcome": "No follow-up requested; the finding was declined."
+		},
+		{
+			"id": "mr7-4473619494",
+			"source_id": "gitlab-mr7-note-4473619494",
+			"source_ids": ["gitlab-mr7-note-4473619494"],
+			"severity": "P3",
+			"description": "Teardown uses status JSON without checking command exit status",
+			"evidence": "scripts/local-provider.mjs:447,459",
+			"state": "resolved",
+			"decision": "decline",
+			"route": null,
+			"discussion_ids": ["19f1677c163853184f6365a505d3abaaf0d2487a"],
+			"analysis": "The auth-guide server status command deliberately returns exit code 3 when it emits stopped or stale status JSON. A blanket nonzero check would prevent normal teardown of a stopped profile.",
+			"recommendation": "Decline the proposed blanket nonzero exit check because stopped and stale are documented results of the auth-guide status command.",
+			"rationale": "The auth-guide status command deliberately returns exit code 3 for stopped and stale states, so rejecting nonzero status would break normal teardown.",
+			"outcome": "No follow-up requested; the finding was declined."
+		},
+		{
+			"id": "mr7-4473619504",
+			"source_id": "gitlab-mr7-note-4473619504",
+			"source_ids": ["gitlab-mr7-note-4473619504"],
+			"severity": "P2",
+			"description": "Existing database and key permit startup without an operator token",
+			"evidence": "scripts/local-provider.mjs:394",
+			"state": "resolved",
+			"decision": "decline",
+			"route": null,
+			"discussion_ids": ["941ba29ca88ee7f8fb7cef90ceed04993249848d"],
+			"analysis": "After a failed initial credential write, later setup skips initialisation when the account database and key exist, so startup can proceed without an operator token. This is related to the previously varied credential-loss finding.",
+			"recommendation": "Decline the proposed additional token check in light of the user-directed loss-and-stop handling and the agreed silent-skip behaviour.",
+			"rationale": "The user directed reporting credential loss and stopping; existing database and key cause setup to be skipped.",
+			"outcome": "No follow-up requested; the finding was declined."
+		},
+		{
+			"id": "mr7-4473619512",
+			"source_id": "gitlab-mr7-note-4473619512",
+			"source_ids": ["gitlab-mr7-note-4473619512"],
+			"severity": "P3",
+			"description": "Teardown leaves the selected profile initial credentials in the encrypted store",
+			"evidence": "scripts/local-provider.mjs:471",
+			"state": "resolved",
+			"decision": "decline",
+			"route": null,
+			"discussion_ids": ["240c8b3742d767cd62996fce66029b441f84258c"],
+			"analysis": "Teardown deletes the selected account database key but leaves the initially stored password and operator token. Those credentials no longer authenticate after the account database is removed; a subsequent fresh setup replaces them.",
+			"recommendation": "Decline. The approved teardown scope removes the account database and its exact key while preserving other stored records.",
+			"rationale": "Teardown is scoped to the selected account database and its exact key. Preserve other stored records.",
+			"outcome": "No follow-up requested; the finding was declined."
+		},
+		{
+			"id": "mr7-4473619523",
+			"source_id": "gitlab-mr7-note-4473619523",
+			"source_ids": ["gitlab-mr7-note-4473619523"],
+			"severity": "P3",
+			"description": "Startup skips preflight checks for missing TLS keys when the account database and key exist",
+			"evidence": "scripts/local-provider.mjs:394",
+			"state": "resolved",
+			"decision": "decline",
+			"route": null,
+			"discussion_ids": ["5664ebc127e4051720562d3e53708502b0b8ec93"],
+			"analysis": "When the account database and key exist, setup returns before inspecting TLS metadata. Auth-guide must load the TLS credentials when the server starts and reports a startup failure if they are unavailable.",
+			"recommendation": "Decline the additional preflight check. Auth-guide already owns the TLS material and detects its absence during startup.",
+			"rationale": "Auth-guide owns and checks TLS credentials during startup; a separate preflight is unnecessary.",
+			"outcome": "No follow-up requested; the finding was declined."
+		},
+		{
+			"id": "mr7-4473619532",
+			"source_id": "gitlab-mr7-note-4473619532",
+			"source_ids": ["gitlab-mr7-note-4473619532"],
+			"severity": "P3",
+			"description": "Teardown leaves a SQLite rollback-journal sidecar",
+			"evidence": "scripts/local-provider.mjs:467",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"discussion_ids": ["90a836d22ed54586abb10f28c7b514b974f0b199"],
+			"rationale": "Remove the selected database rollback journal alongside the other SQLite sidecars as specified.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"spec": "refactor-secrets-cli",
+				"execution": "selected",
+				"outcome": "Teardown removes the selected account database rollback journal."
+			},
+			"outcome": "Teardown removes the selected account database rollback journal."
+		},
+		{
+			"id": "mr7-4473619541",
+			"source_id": "gitlab-mr7-note-4473619541",
+			"source_ids": ["gitlab-mr7-note-4473619541"],
+			"severity": "P3",
+			"description": "Keyring failures during account initialisation receive a generic diagnostic",
+			"evidence": "scripts/local-provider.mjs:41",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"discussion_ids": ["8064c64b249a820eae73e873ac6eca0cae38fe63"],
+			"analysis": "The launcher suppresses unrecognised auth-guide initialisation errors, including keyring errors. The account key is generated by auth-guide during first-time initialisation and written through the repository-owned encrypted keyring.",
+			"recommendation": "Report a fixed non-secret diagnostic when a keyring failure can be recognised, then stop.",
+			"rationale": "The user accepted a safe diagnostic for failure to store the account database key without exposing secrets or personal information.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"spec": "refactor-secrets-cli",
+				"execution": "selected",
+				"outcome": "Recognised keyring errors produce a fixed safe diagnostic."
+			},
+			"outcome": "Recognised keyring errors produce a fixed safe diagnostic."
+		},
+		{
+			"id": "mr7-4473619550",
+			"source_id": "gitlab-mr7-note-4473619550",
+			"source_ids": ["gitlab-mr7-note-4473619550"],
+			"severity": "P3",
+			"description": "The CLI does not migrate legacy root-private store contents",
+			"evidence": "tools/secrets-cli/src/cli.ts:15",
+			"state": "resolved",
+			"decision": "decline",
+			"route": null,
+			"discussion_ids": ["dbfa3ca4b3dc6e1d49d0bdc675a30d15d4586536"],
+			"analysis": "The previous CLI store resides under root private/, while the new CLI accesses backend/private/. It does not automatically migrate the old store. The approved scope explicitly requires deliberate migration or reset and preserves legacy material.",
+			"recommendation": "Decline automatic migration. Preserve the legacy data and use an explicit migration or reset if needed.",
+			"rationale": "The user confirmed there is nothing to migrate and directed that user-facing messages and documentation must not refer to legacy state or migration.",
+			"follow_up": "Remove legacy and migration guidance from user-facing provider diagnostics and documentation.",
+			"outcome": "No follow-up requested; the finding was declined."
+		},
+		{
+			"id": "mr7-4473619566",
+			"source_id": "gitlab-mr7-note-4473619566",
+			"source_ids": ["gitlab-mr7-note-4473619566"],
+			"severity": "P3",
+			"description": "Provider initialisation and developer CLI have no execution timeout",
+			"evidence": "scripts/local-provider.mjs:68,512",
+			"state": "resolved",
+			"decision": "decline",
+			"route": null,
+			"discussion_ids": ["3349b2c62cdd677f0487e18f4f6d1192d99606fc"],
+			"analysis": "The PTY and development CLI have no fixed timeout. The development CLI is interactive, and GPG or authorisation prompts can legitimately require user attention.",
+			"recommendation": "Decline a fixed execution timeout for the interactive provider commands.",
+			"rationale": "The provider commands can require interactive user responses, so a fixed timeout is not appropriate.",
+			"outcome": "No follow-up requested; the finding was declined."
+		},
+		{
+			"id": "mr7-4473619578",
+			"source_id": "gitlab-mr7-note-4473619578",
+			"source_ids": ["gitlab-mr7-note-4473619578"],
+			"severity": "P3",
+			"description": "A post-publication backup directory sync failure reports backup failure",
+			"evidence": "tools/secrets-cli/src/backup.ts:98",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"discussion_ids": ["bebfda17c18cc902dd1b9ddbc6f065bfdf226d17"],
+			"analysis": "Backup renames the completed encrypted files into place and then syncs the parent directory. If that sync fails, the command reports an error although the named backup exists, so a retry with the same name is refused.",
+			"recommendation": "Accept a distinct warning after publication so the caller can distinguish a published backup whose directory sync failed.",
+			"rationale": "Report a distinct warning when backup publication succeeded but final directory sync failed.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"spec": "refactor-secrets-cli",
+				"execution": "selected",
+				"outcome": "Backup reports a distinct warning when the parent-directory sync fails after publication."
+			},
+			"outcome": "Backup reports a distinct warning when the parent-directory sync fails after publication."
+		},
+		{
+			"id": "integration-test-port-collision",
+			"source_id": "independent-isolated-provider-test-review",
+			"source_ids": ["independent-isolated-provider-test-review"],
+			"severity": "P3",
+			"description": "The isolated integration provider uses port 9444 even if another ui-test provider is already running.",
+			"evidence": "scripts/run-provider-integration.mjs:49; src/lib/local-provider/contract.integration.spec.ts:63",
+			"analysis": "The temporary test project has independent files but uses the fixed ui-test endpoint. An existing server on that port prevents the temporary server from starting.",
+			"recommendation": "Use an available loopback port for the isolated integration run while preserving the regular ui-test profile endpoint.",
+			"state": "resolved",
+			"decision": "decline",
+			"route": null,
+			"rationale": "The ui-test provider is owned by the integration harness and uses the explicitly chosen fixed test endpoint. A separately running ui-test server is not an intended concurrent workflow.",
+			"outcome": "No follow-up requested; the finding was declined."
+		},
+		{
+			"id": "remove-legacy-migration-guidance",
+			"source_id": "user-remove-legacy-guidance",
+			"source_ids": ["user-remove-legacy-guidance"],
+			"severity": "P3",
+			"description": "Provider diagnostics and user-facing documentation describe legacy data and migration, although none exists.",
+			"evidence": "scripts/local-provider.mjs:401,412; README.md:37; GitLab merge request !7 description",
+			"analysis": "The user confirmed that there are no earlier users or instances requiring migration and directed removal of this guidance.",
+			"recommendation": "Remove legacy and migration guidance from user-facing diagnostics, project documentation, and the merge request description.",
+			"state": "resolved",
+			"decision": "vary",
+			"route": "revise",
+			"rationale": "There is nothing to migrate. Do not emit legacy or migration guidance. Preserve auth-guide schema initialisation.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"spec": "refactor-secrets-cli",
+				"outcome": "Provider diagnostics and user-facing descriptions reflect the current setup."
+			},
+			"outcome": "Provider diagnostics and user-facing descriptions reflect the current setup."
+		},
+		{
+			"id": "backup-staging-directory-sync",
+			"source_id": "independent-branch-review-backup-sync",
+			"source_ids": ["independent-branch-review-backup-sync"],
+			"severity": "P2",
+			"description": "The backup staging directory is not synced before its publication.",
+			"evidence": "tools/secrets-cli/src/backup.ts:99",
+			"analysis": "The reviewer reports that syncing each encrypted file and then the parent directory after renaming does not ensure the staging directory entries survive a crash.",
+			"recommendation": "Sync the staging directory after writing both encrypted files and before renaming it.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Sync the staged backup directory before publishing so both encrypted file entries are durable.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"spec": "refactor-secrets-cli",
+				"outcome": "The backup staging directory is synced before publication."
+			},
+			"outcome": "The backup staging directory is synced before publication."
+		}
+	]
+}

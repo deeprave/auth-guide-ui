@@ -1,0 +1,39 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "change",
+	"status": "complete",
+	"created_at": 1796509382,
+	"activated_at": 1796845208,
+	"updated_at": 1797291111,
+	"progress": {
+		"completed": 17,
+		"total": 17
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "resolved",
+		"findings": 0
+	},
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/4-refactor-secrets-cli",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "c3465e360496fe3ddbbf0acf3f311db279a9b8e40ae48095583107b7f035e769",
+		"merge_request": {
+			"id": 7,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/7"
+		},
+		"completion": {
+			"reference": "!7",
+			"head_branch": "feature/4-refactor-secrets-cli",
+			"target_branch": "main"
+		}
+	},
+	"relationships": [],
+	"dependencies": [],
+	"revision_note": "Handle child stdin closure reported by the Linux pipeline.",
+	"archived_at": 1797291145
+}

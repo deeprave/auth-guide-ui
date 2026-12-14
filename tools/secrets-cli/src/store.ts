@@ -1,5 +1,3 @@
-import { access } from 'node:fs/promises';
-
 import sqlite3 from '@journeyapps/sqlcipher';
 
 type Row = Record<string, unknown>;
@@ -7,15 +5,18 @@ type Row = Record<string, unknown>;
 export interface Store {
 	run(sql: string, parameters?: unknown[]): Promise<void>;
 	get(sql: string, parameters?: unknown[]): Promise<Row | undefined>;
+	all(sql: string): Promise<Row[]>;
 	close(): Promise<void>;
 }
 
-async function connect(path: string, key: string): Promise<Store> {
+async function connect(path: string, key: string, mode: number): Promise<Store> {
 	if (!/^[a-f0-9]{64}$/i.test(key)) {
 		throw new Error('The SQLCipher key must be 32 bytes encoded as hexadecimal.');
 	}
 	const database = await new Promise<sqlite3.Database>((resolve, reject) => {
-		const opened = new sqlite3.Database(path, (error) => (error ? reject(error) : resolve(opened)));
+		const opened = new sqlite3.Database(path, mode, (error) =>
+			error ? reject(error) : resolve(opened)
+		);
 	});
 	const run = (sql: string, parameters: unknown[] = []) =>
 		new Promise<void>((resolve, reject) =>
@@ -27,39 +28,75 @@ async function connect(path: string, key: string): Promise<Store> {
 				error ? reject(error) : resolve(row as Row | undefined)
 			)
 		);
-	await run('PRAGMA cipher_compatibility = 4');
-	await run(`PRAGMA key = "x'${key}'"`);
-	return {
+	const store: Store = {
 		run,
 		get,
+		all: (sql) =>
+			new Promise((resolve, reject) =>
+				database.all(sql, (error, rows: Row[]) => (error ? reject(error) : resolve(rows)))
+			),
 		close: () =>
 			new Promise((resolve, reject) =>
 				database.close((error) => (error ? reject(error) : resolve()))
 			)
 	};
+	try {
+		await run('PRAGMA cipher_compatibility = 4');
+		await run(`PRAGMA key = "x'${key}'"`);
+		await run('PRAGMA busy_timeout = 5000');
+		return store;
+	} catch (error) {
+		await store.close();
+		throw error;
+	}
 }
 
-const schema =
-	'CREATE TABLE IF NOT EXISTS records (environment TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (environment, key))';
+export const recordSchema =
+	'CREATE TABLE records (environment TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (environment, key))';
 
-export async function createStore(path: string, key: string): Promise<Store> {
-	const store = await connect(path, key);
-	await store.run(schema);
-	return store;
+function normaliseSchema(sql: string): string {
+	return sql
+		.trim()
+		.replace(/;$/, '')
+		.replace(/[ \t\r\n\f]+/g, ' ')
+		.replace(/ *([(),]) */g, '$1')
+		.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
+		.replace(/^create table if not exists /, 'create table ');
+}
+
+export function requireSupportedSchema(sql: string) {
+	if (normaliseSchema(sql) !== normaliseSchema(recordSchema))
+		throw new Error('Secrets storage schema is invalid.');
+}
+
+export async function readSupportedSchema(store: Store): Promise<string> {
+	const row = await store.get(
+		"SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'records'"
+	);
+	const schema = String(row?.sql ?? '');
+	requireSupportedSchema(schema);
+	return schema;
+}
+
+export async function createStore(
+	path: string,
+	key: string,
+	schema = recordSchema
+): Promise<Store> {
+	const store = await connect(path, key, sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE);
+	try {
+		await store.run(schema);
+		return store;
+	} catch (error) {
+		await store.close();
+		throw error;
+	}
 }
 
 export async function openStore(path: string, key: string): Promise<Store> {
+	const store = await connect(path, key, sqlite3.OPEN_READWRITE);
 	try {
-		await access(path);
-	} catch {
-		throw new Error('Secrets storage is unavailable. Run init before using this command.');
-	}
-	const store = await connect(path, key);
-	try {
-		const record = await store.get(
-			"SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'records'"
-		);
-		if (!record) throw new Error('Secrets storage is invalid. Restore a valid private directory.');
+		await readSupportedSchema(store);
 		return store;
 	} catch (error) {
 		await store.close();

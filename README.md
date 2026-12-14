@@ -6,35 +6,41 @@ SvelteKit management UI for the local auth-guide API.
 
 The project owns two isolated local providers: `ui-dev` for development and `ui-test` for opt-in real-server integration checks. Their safe configuration lives in `backend/providers/`; generated databases, lifecycle state, and certificate metadata are ignored.
 
-`tools/secrets-cli` exists specifically to hold the encrypted portable credentials, database keys, and TLS private material for these providers. Initialise and restore its ignored `private/` store before moving between authorised machines. Use one machine per provider at a time and allow replication to settle before changing machines.
+`backend/keyring` owns the encrypted keyring store in the ignored `backend/private/` directory. The [secrets CLI](tools/secrets-cli/README.md) manages records directly in that store and provides standalone encrypted SQL backup and restore. See the [keyring setup](backend/keyring/README.md) for backend selection.
 
-`backend/keyring` provides the Python SQLCipher keyring backend for the ignored `backend/private/` store. Select it explicitly in the child-process environment. See the [keyring setup](backend/keyring/README.md) for recovery and selection details.
+Both providers use the repository-owned SQLCipher keyring. Their account databases and database keys are distinct. The default endpoints are `https://localhost:9443` for `ui-dev` and `https://localhost:9444` for `ui-test`.
 
-Provider commands are exposed through `npm run provider -- <operation> <provider>`. Supported operations are bootstrap, start, status, stop, reset, backup, restore, export, import, and contract. Bootstrap the required identity once, then use `start` and `stop` during development. Reset and contract work target only `ui-test`; dataset export/import require a dataset name and target only `ui-dev`. No operation may use the default auth-guide namespace or production files.
-
-For example, initialise and run the development provider:
+Install the root and secrets CLI dependencies, and set `AUTH_GUIDE_UI_GPG_RECIPIENT` to an accessible GPG fingerprint before creating the shared store. `uv` makes the Python backend available to each auth-guide invocation.
 
 ```sh
-npm run provider -- bootstrap ui-dev
+npm install
+npm --prefix tools/secrets-cli install
+export AUTH_GUIDE_UI_GPG_RECIPIENT=YOUR_GPG_FINGERPRINT
 npm run provider -- start ui-dev
 ```
 
-Before moving to another authorised machine, back up the selected provider after `tools/secrets-cli` has been initialised. Replicate the ignored `private/` store and the ignored `backend/providers/` state, allow replication to settle, then restore the provider's Keychain material on the other machine:
+Starting a fresh profile initialises its certificate authority, database and first administrator. The initial password and operator token are stored in the encrypted secrets store. To retrieve them on an authorised machine:
 
 ```sh
-npm run provider -- backup ui-dev
-npm run provider -- restore ui-dev
+npm --prefix tools/secrets-cli run start -- get ui-dev initial-password
+npm --prefix tools/secrets-cli run start -- get ui-dev operator-token
 ```
 
-`ui-test` is disposable. The contract suite resets it, starts an isolated HTTPS provider, applies an administrator and non-administrator fixture, and checks its real OpenAPI, authentication, permitted-management, and denied-management behaviour. It validates the provider's own public CA per request; it does not alter machine trust.
+The provider commands are `setup`, `start`, `status`, `stop` and `teardown`, followed by `ui-dev` or `ui-test`. Setup is also performed on first start. Teardown stops the selected provider and removes its account database and database key, retaining TLS and the shared secrets store. Use `AG_LISTEN` to change the development server's listening address. The test provider remains on its fixed loopback endpoint.
+
+The development CLI is pinned to `ui-dev` and uses its stored operator token:
+
+```sh
+npm run provider -- cli ui-dev account list
+```
+
+If an account database, database key or TLS credential is missing, the command reports the mismatch and stops. Shared secrets-store backup and restore are separate operations described in the [secrets CLI guide](tools/secrets-cli/README.md).
+
+The integration suite owns `ui-test` setup, fixtures and teardown. It runs in a temporary project directory with a disposable GPG identity and encrypted store, and checks authenticated and denied requests over HTTPS using the provider's CA. It requires `gpg`, `uv` and the sibling `../auth-guide` checkout.
 
 ```sh
 npm run test:integration
 ```
-
-Use `npm run provider -- export ui-dev <dataset>` only for an intentionally retained development dataset. Export stops `ui-dev`, creates a logical SQL schema-and-data dump only transiently, and retains a GPG-encrypted `.sql.gpg` dataset using the recipient configured for `tools/secrets-cli`; it never copies the encrypted SQLite database or its sidecars. Each dataset retains its own paired portable secret material, so an earlier export remains importable after exporting another dataset. `import` stops only `ui-dev`, restores the named dataset's paired Keychain material, decrypts the SQL only transiently, and recreates its database. Neither command is a backup mechanism for `ui-test` or for any default or production auth-guide provider.
-
-The suite must validate the local certificate; do not disable TLS verification.
 
 Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 

@@ -1,15 +1,15 @@
 # Encrypted local secret storage CLI
 
-The project provides a local Node/TypeScript command-line utility for storing and retrieving encrypted values identified by an environment and key. Its SQLCipher database and GPG-encrypted recovery envelope are beneath the ignored root `private/` directory.
-
-The live SQLCipher key is retained through Keytar's native operating-system credential-store API: macOS Keychain, Linux Secret Service, or Windows Credential Manager. An authorised development machine with the replicated private directory and configured GPG identity can restore the credential-store entry without requiring the originating machine's Keychain.
-
 The utility accepts values only from standard input and emits a successfully retrieved value only on standard output. It does not expose values or keys in diagnostics, logs, metadata output, command arguments, or Git content.
 
-## Scenarios
+The CLI SHALL offer set, get, metadata and delete against the existing encrypted SQLCipher database under `backend/private/`. It SHALL recover the key from the existing GPG envelope in memory, open with creation disabled and validate the same supported schema for record access, backup and restore before accessing records or publishing a restored database. The Python keyring SHALL retain ownership of ordinary first-write creation.
+
+The CLI SHALL provide standalone backup and restore. Backup SHALL retain separate GPG-encrypted schema and data SQL files, sync their staging directory before publication, and report a distinct warning if the final directory sync fails after publication. Restore SHALL recreate a missing encrypted database from those files using an existing recoverable key or a new GPG-encrypted key envelope. Restore SHALL preserve existing state and remove files published by the attempt if it fails before publication is committed. Cleanup after committed publication SHALL preserve the successful result. Recovery SHALL keep keys out of credential stores.
+
+#### Scenarios
 
 - Given an initialised secret store, when a caller sets and retrieves a value for an environment/key pair, then the retrieved value matches and the value is not emitted in diagnostic output.
-- Given another authorised development machine with the replicated private directory and GPG identity, when it restores the store key, then it can access the existing environment/key records through its local Keychain.
-- Given a Keychain key is missing or a GPG envelope cannot be decrypted, when a command is run, then it fails with recovery guidance and does not replace the encrypted store or expose a secret.
-- Given the CLI runs on a supported macOS, Linux, or Windows host, when it saves, retrieves, or removes its local store key, then it uses Keytar's platform credential-store implementation rather than a macOS-specific shell command.
-- Given a local `ui-dev` dataset is retained, when its SQL schema and data are exported, then only a GPG-encrypted dump remains at rest and plaintext is removed after the controlled transfer.
+- Given a store created by the Python keyring, when the CLI reads or writes a service and account record, then both runtimes can access the same record.
+- Given a missing database, when the CLI performs a record operation, then it reports how to initialise the store through the Python keyring and leaves the database absent.
+- Given a missing or unusable envelope, wrong key or invalid database, when the CLI performs a record operation, then it fails with safe recovery guidance and preserves existing files.
+- Given a valid encrypted backup and a missing database, when restore succeeds, then the Python keyring can recover the key and read the restored records.

@@ -8,7 +8,7 @@ The GPG recovery subprocess SHALL have a five-minute deadline. A timeout SHALL p
 
 Before publishing a newly created store, the backend SHALL verify that its staged envelope decrypts to the generated key. If verification fails, neither final file is published and a later write can retry.
 
-An explicitly configured local process SHALL select this backend through its child-process environment and make the backend package available only to that invocation. Processes without that configuration SHALL retain their normal keyring selection. The later `integrate-local-provider` change owns applying this mechanism to the provider controller.
+An explicitly configured local process SHALL select this backend through its child-process environment and make the backend package available only to that invocation. Processes without that configuration SHALL retain their normal keyring selection. The local provider controller applies this mechanism to its development and test profiles.
 
 ## Scenarios
 
