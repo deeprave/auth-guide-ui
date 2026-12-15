@@ -1,0 +1,59 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-shared-store-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797326530,
+			"revision": "sha256:9376e65b42e83ac66785fe3a0134ee1dc7e3084ace46338d9a38df2aa73905bd"
+		},
+		{
+			"id": "independent-shared-store-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797331857,
+			"revision": "sha256:7c9b4c830839b423ad7a7c79cffab2adda7a2b0089b13e7737aa37840433c553",
+			"outcome": "approve"
+		}
+	],
+	"items": [
+		{
+			"id": "R1",
+			"source_ids": ["independent-shared-store-review"],
+			"severity": "P3",
+			"description": "Test cleanup can leave a synthetic credential in ui-dev if ui-test teardown fails.",
+			"evidence": "src/lib/local-provider/contract.integration.spec.ts:114",
+			"analysis": "Provider teardown precedes deletion of the marker; an exception skips its cleanup.",
+			"recommendation": "Ensure marker cleanup runs independently of provider teardown.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Remove the synthetic marker even when test provider teardown fails.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"target": "use-shared-test-store"
+			},
+			"outcome": "Marker cleanup is attempted independently of provider teardown and the preservation assertion."
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "resolved",
+			"resolved_at": 1797331857,
+			"source_ids": ["independent-shared-store-review"],
+			"item_ids": ["R1"],
+			"counts": {
+				"total": 1,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

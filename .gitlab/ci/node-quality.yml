@@ -45,6 +45,28 @@ keyring-quality:
     - uv run ruff format --check .
     - uv run pytest -q
 
+provider-integration:
+  image: node:26.14.0-trixie
+  stage: verify
+  before_script:
+    - apt-get update
+    - apt-get install --yes gnupg libsqlcipher-dev pkg-config python3 python3-pip python3-venv make g++
+    - python3 -m pip install --break-system-packages uv==0.13.10
+    - npm ci
+    - npm ci --prefix tools/secrets-cli
+  script:
+    - export UV_TOOL_DIR="$CI_PROJECT_DIR/.ci-tools"
+    - export UV_TOOL_BIN_DIR="$CI_PROJECT_DIR/.ci-bin"
+    - uv tool install 'auth-guide==0.7.1' --with-editable "$CI_PROJECT_DIR/backend/keyring"
+    - export AUTH_GUIDE_UI_TOOL_PYTHON="$UV_TOOL_DIR/auth-guide/bin/python"
+    - export GNUPGHOME="$(mktemp -d)"
+    - gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key 'UI CI <ui-ci@example.test>' default default 1d
+    - >-
+      export AUTH_GUIDE_UI_GPG_RECIPIENT="$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')"
+    - test -n "$AUTH_GUIDE_UI_GPG_RECIPIENT"
+    - PYTHON_KEYRING_BACKEND=auth_guide_ui_keyring.backend.SqlCipherKeyring "$AUTH_GUIDE_UI_TOOL_PYTHON" -c "import keyring; keyring.set_password('ui-test', 'ci-bootstrap', 'test')"
+    - npm run test:integration
+
 production-build:
   extends: .node-environment
   stage: build

@@ -8,6 +8,27 @@ import https from 'node:https';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+/** @param {string} rootDirectory */
+function pythonRunnerArguments(rootDirectory) {
+	const toolPython = process.env.AUTH_GUIDE_UI_TOOL_PYTHON;
+	if (toolPython) return ['run', '--no-project', '--python', toolPython, 'python'];
+	return [
+		'run',
+		'--project',
+		path.resolve(rootDirectory, '..', 'auth-guide'),
+		'--with-editable',
+		path.join(rootDirectory, 'backend/keyring'),
+		'python'
+	];
+}
+
+/** @param {string} rootDirectory */
+function authGuideWorkingDirectory(rootDirectory) {
+	return process.env.AUTH_GUIDE_UI_TOOL_PYTHON
+		? rootDirectory
+		: path.resolve(rootDirectory, '..', 'auth-guide');
+}
+
 const operationCommands = Object.freeze({
 	start: ['server', 'start'],
 	status: ['server', 'status'],
@@ -69,21 +90,12 @@ export async function runAuthGuideInitialisationInPty(
 		let output = '';
 		const child = spawn(
 			'/usr/bin/env',
-			[
-				'uv',
-				'run',
-				'--with-editable',
-				path.join(cwd, 'backend/keyring'),
-				'python',
-				'-m',
-				'auth_guide',
-				...arguments_
-			],
+			['uv', ...pythonRunnerArguments(cwd), '-m', 'auth_guide', ...arguments_],
 			{
 				name: 'xterm-256color',
 				cols: 120,
 				rows: 40,
-				cwd: path.resolve(cwd, '..', 'auth-guide'),
+				cwd: authGuideWorkingDirectory(cwd),
 				env: Object.fromEntries(
 					Object.entries(environment).filter((entry) => typeof entry[1] === 'string')
 				)
@@ -192,12 +204,7 @@ export function providerChildEnvironment(name, environment = process.env) {
 export function authGuideArguments(name, command, rootDirectory = projectRoot) {
 	const identity = providerIdentity(name);
 	return [
-		'run',
-		'--project',
-		path.resolve(rootDirectory, '..', 'auth-guide'),
-		'--with-editable',
-		path.resolve(rootDirectory, 'backend/keyring'),
-		'python',
+		...pythonRunnerArguments(rootDirectory),
 		'-m',
 		'auth_guide',
 		'--configdir',
@@ -330,7 +337,7 @@ async function runAuthGuideCommand(name, arguments_) {
 		'uv',
 		arguments_,
 		'',
-		path.resolve(projectRoot, '..', 'auth-guide'),
+		authGuideWorkingDirectory(projectRoot),
 		providerChildEnvironment(name)
 	);
 }
@@ -356,12 +363,7 @@ async function readProviderToken(name) {
 async function hasSecret(name, reference) {
 	providerIdentity(name);
 	const result = await runAuthGuideCommand(name, [
-		'run',
-		'--project',
-		path.resolve(projectRoot, '..', 'auth-guide'),
-		'--with-editable',
-		path.join(projectRoot, 'backend/keyring'),
-		'python',
+		...pythonRunnerArguments(projectRoot),
 		'-c',
 		'import keyring,sys; sys.exit(0 if keyring.get_password(sys.argv[1], sys.argv[2]) is not None else 3)',
 		name,
@@ -513,7 +515,7 @@ async function runCommand() {
 		);
 		const code = await new Promise((resolve, reject) => {
 			const child = spawnProcess('uv', cliArguments, {
-				cwd: path.resolve(projectRoot, '..', 'auth-guide'),
+				cwd: authGuideWorkingDirectory(projectRoot),
 				env: environment,
 				stdio: 'inherit'
 			});

@@ -36,11 +36,13 @@ npm run provider -- cli ui-dev account list
 
 If an account database, database key or TLS credential is missing, the command reports the mismatch and stops. Shared secrets-store backup and restore are separate operations described in the [secrets CLI guide](tools/secrets-cli/README.md).
 
-The integration suite owns `ui-test` setup, fixtures and teardown. It runs in a temporary project directory with a disposable GPG identity and encrypted store, and checks authenticated and denied requests over HTTPS using the provider's CA. It requires `gpg`, `uv` and the sibling `../auth-guide` checkout.
+The integration suite owns `ui-test` setup, fixtures and teardown: it can reset that provider's account database and credentials. It uses the existing shared secrets store and GPG identity, and preserves `ui-dev` state. It checks authenticated and denied requests over HTTPS using the provider's CA. Install both sets of Node dependencies and ensure the store and its GPG key are available before running it. Local runs require `gpg`, `uv` and the sibling `../auth-guide` checkout.
 
 ```sh
 npm run test:integration
 ```
+
+CI installs auth-guide 0.7.1 from PyPI with the local keyring backend and provisions a runner-local GPG identity and secrets store before running the same suite. CI does not use development credentials.
 
 Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 
