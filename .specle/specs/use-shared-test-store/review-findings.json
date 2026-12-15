@@ -215,6 +215,30 @@
 				"pending": 0,
 				"failed": 0
 			}
+		},
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797337879,
+			"source_ids": [
+				"gitlab-mr8-note-4488502451",
+				"gitlab-mr8-note-4488502378",
+				"gitlab-mr8-note-4488502409",
+				"gitlab-mr8-note-4488502480",
+				"gitlab-mr8-note-4488502497",
+				"gitlab-mr8-note-4488502534",
+				"gitlab-mr8-note-4488502559"
+			],
+			"item_ids": ["R2", "R3", "R4", "R5", "R6", "R7", "R8"],
+			"counts": {
+				"total": 7,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 6,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
 		}
 	]
 }

@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1797318330,
 	"activated_at": 1797318374,
 	"progress": {
@@ -19,7 +19,7 @@
 		"branch": "feature/use-shared-test-store",
 		"target_branch": "main",
 		"remote": "origin",
-		"commit": "3262931784288d124f2f74e6e81c6848a8e2ac867f0d1fc2077d5a974c1e1ad1",
+		"commit": "ed344990bd52c789ecf12438e840ef2c42147c5355abd5d3f8f94ee4d97d0d82",
 		"merge_request": {
 			"id": 8,
 			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/8"
@@ -27,5 +27,5 @@
 	},
 	"relationships": [],
 	"dependencies": [],
-	"updated_at": 1797336965
+	"updated_at": 1797337879
 }
