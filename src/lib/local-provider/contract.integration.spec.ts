@@ -92,7 +92,7 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 			expect(issued.status).toBe(201);
 			expect((await request('/v1/accounts', JSON.parse(issued.body).token)).status).toBe(403);
 			await provider('setup', 'ui-test');
-			expect(await secret('operator-token')).toBe(token);
+			expect((await secret('operator-token')) === token).toBe(true);
 			await provider('stop', 'ui-test');
 			const database = 'backend/providers/ui-test/ui-test.sqlite3';
 			const savedDatabase = `${database}-test-saved`;

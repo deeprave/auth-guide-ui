@@ -12,7 +12,7 @@ Store-specific tests -> disposable stores and test keys
 
 Before any provider teardown or mutation, require that the local store and envelope exist and can be opened, with a safe failure if they cannot. Preserve the existing store, its envelope and `ui-dev` entries. Test cleanup is restricted to the test profile; it must confirm the test provider has stopped before removing its account database. The existing test endpoint remains loopback only. Do not remove or regenerate the developer's store or GPG identity as part of a test run.
 
-The current real-provider suite initialises and tears down `ui-test`, which is test-owned. Existing test credentials and account data may be replaced; `ui-dev` and the default auth-guide namespace are outside its scope. Keep credentials and database keys out of output.
+The current real-provider suite initialises and tears down `ui-test`, which is test-owned. Existing test credentials and account data may be replaced; `ui-dev` and the default auth-guide namespace are outside its scope. Keep credentials and database keys out of output, including assertion failure diagnostics. Compare secret values as booleans before asserting.
 
 ## CI provisioning
 

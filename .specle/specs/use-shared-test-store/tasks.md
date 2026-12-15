@@ -14,3 +14,5 @@
   - [x] 4.2 Run the integration suite and relevant existing module and project checks; record verification evidence.
 
 - [x] 5. Ensure the synthetic `ui-dev` marker is removed independently of provider teardown failure (`src/lib/local-provider/contract.integration.spec.ts`).
+
+- [x] 6. Compare the operator tokens as a boolean before asserting, so a failure does not print their values (`src/lib/local-provider/contract.integration.spec.ts`).

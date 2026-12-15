@@ -1,12 +1,12 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "committed",
+	"status": "approved",
 	"created_at": 1797318330,
 	"activated_at": 1797318374,
 	"progress": {
-		"completed": 5,
-		"total": 5
+		"completed": 6,
+		"total": 6
 	},
 	"verification": {
 		"status": "pass"
@@ -27,5 +27,5 @@
 	},
 	"relationships": [],
 	"dependencies": [],
-	"updated_at": 1797335551
+	"updated_at": 1797336965
 }
