@@ -20,6 +20,12 @@ repos:
 
   - repo: local
     hooks:
+      - id: keyring-format
+        name: Format keyring Python files
+        entry: uv run --project backend/keyring ruff format
+        language: system
+        files: '^backend/keyring/.*\.py$'
+        stages: [pre-commit]
       - id: prettier
         name: Format staged web files
         entry: npm exec -- prettier --write

@@ -104,9 +104,7 @@ def test_failed_envelope_creation_can_be_retried(local_keyring: tuple[Path, GpgD
 
 
 @pytest.mark.parametrize("failure", ["unavailable", "mismatch"])
-def test_first_write_rejects_unrecoverable_envelope(
-    local_keyring: tuple[Path, GpgDouble], failure: str
-) -> None:
+def test_first_write_rejects_unrecoverable_envelope(local_keyring: tuple[Path, GpgDouble], failure: str) -> None:
     private, gpg = local_keyring
     gpg.decryption_failure = failure
 

@@ -11,9 +11,7 @@ from auth_guide_ui_keyring.backend import SqlCipherKeyring
 from auth_guide_ui_keyring.store import SecretStore
 
 
-def test_backend_opens_existing_store_using_recovered_gpg_key(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_backend_opens_existing_store_using_recovered_gpg_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     database_path = tmp_path / "secrets.sqlite3"
     recovered_key = "c" * 64
     with SecretStore.create(database_path, recovered_key) as store:

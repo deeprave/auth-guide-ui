@@ -28,5 +28,6 @@ The provider launcher sets this environment and uses the selected Python interpr
 cd backend/keyring
 uv sync --locked
 uv run ruff check .
+uv run ruff format --check .
 uv run pytest -q
 ```

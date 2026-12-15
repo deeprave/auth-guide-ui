@@ -42,6 +42,7 @@ keyring-quality:
     - cd backend/keyring
     - uv sync --locked
     - uv run ruff check .
+    - uv run ruff format --check .
     - uv run pytest -q
 
 production-build:

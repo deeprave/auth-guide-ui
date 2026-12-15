@@ -18,8 +18,14 @@ def locked_requirements(tmp_path_factory: pytest.TempPathFactory) -> Path:
     requirements = tmp_path_factory.mktemp("keyring-lock") / "requirements.txt"
     result = subprocess.run(
         [
-            "uv", "export", "--locked", "--no-dev", "--no-emit-project", "--no-hashes",
-            "--output-file", str(requirements),
+            "uv",
+            "export",
+            "--locked",
+            "--no-dev",
+            "--no-emit-project",
+            "--no-hashes",
+            "--output-file",
+            str(requirements),
         ],
         cwd=PROJECT_DIRECTORY,
         capture_output=True,
@@ -33,7 +39,9 @@ def locked_requirements(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.mark.parametrize("outside_target", [None, "secrets.sqlite3", "secrets-key.gpg"])
 def test_editable_consumer_accesses_only_its_private_store(
-    tmp_path: Path, outside_target: str | None, locked_requirements: Path,
+    tmp_path: Path,
+    outside_target: str | None,
+    locked_requirements: Path,
 ) -> None:
     repository = tmp_path / "repository"
     package = repository / "backend" / "keyring"
@@ -65,15 +73,28 @@ def test_editable_consumer_accesses_only_its_private_store(
     environment.pop("PYTHONPATH", None)
     environment.pop("PYTHON_KEYRING_BACKEND", None)
     command = [
-        "uv", "run", "--no-project", "--python", sys.executable,
-        "--with-requirements", str(locked_requirements), "--with-editable", str(package),
-        "python", "-c",
+        "uv",
+        "run",
+        "--no-project",
+        "--python",
+        sys.executable,
+        "--with-requirements",
+        str(locked_requirements),
+        "--with-editable",
+        str(package),
+        "python",
+        "-c",
     ]
 
     if outside_target is None:
         control = subprocess.run(
             [*command, "import keyring; print(type(keyring.get_keyring()).__name__)"],
-            capture_output=True, check=False, cwd=consumer, env=environment, text=True, timeout=60,
+            capture_output=True,
+            check=False,
+            cwd=consumer,
+            env=environment,
+            text=True,
+            timeout=60,
         )
         assert control.returncode == 0, control.stderr
         assert control.stdout.strip() != "SqlCipherKeyring"

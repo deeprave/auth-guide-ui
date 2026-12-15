@@ -81,9 +81,7 @@ class SqlCipherKeyring(KeyringBackend):
     def _load_key(self, envelope: Path) -> str:
         return self._key_resolver() if self._key_resolver is not None else recover_database_key(envelope)
 
-    def _write_first_password(
-        self, directory: Path, service: str, username: str, password: str
-    ) -> None:
+    def _write_first_password(self, directory: Path, service: str, username: str, password: str) -> None:
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         # Keep this lock file in place so concurrent writers always lock the same inode.
         lock = directory / ".keyring-init.lock"
