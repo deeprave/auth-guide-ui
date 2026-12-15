@@ -8,12 +8,12 @@ import { providerRequest } from '../../../scripts/local-provider.mjs';
 
 const enabled = process.env.LOCAL_PROVIDER_INTEGRATION === '1';
 
-async function command(executable: string, arguments_: string[]) {
+async function command(executable: string, arguments_: string[], input?: string) {
 	return await new Promise<{ code: number | null; stdout: string; stderr: string }>(
 		(resolve, reject) => {
 			const child = spawn(executable, arguments_, {
 				cwd: process.cwd(),
-				stdio: ['ignore', 'pipe', 'pipe']
+				stdio: ['pipe', 'pipe', 'pipe']
 			});
 			let stdout = '';
 			let stderr = '';
@@ -21,6 +21,7 @@ async function command(executable: string, arguments_: string[]) {
 			child.stderr.on('data', (chunk) => (stderr += chunk));
 			child.once('error', reject);
 			child.once('close', (code) => resolve({ code, stdout, stderr }));
+			child.stdin.end(input);
 		}
 	);
 }
@@ -52,8 +53,13 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 	}, 30_000);
 
 	it('sets up an isolated provider and exercises authenticated access', async () => {
-		await provider('teardown', 'ui-test');
+		const marker = `integration-${randomBytes(12).toString('hex')}`;
+		const cli = 'tools/secrets-cli/node_modules/.bin/tsx';
+		const entry = ['tools/secrets-cli/src/bin.ts'];
+		const stored = await command(cli, [...entry, 'set', 'ui-dev', marker], 'test-marker');
+		expect(stored.code, stored.stderr).toBe(0);
 		try {
+			await provider('teardown', 'ui-test');
 			await provider('start', 'ui-test');
 			const token = await secret('operator-token');
 			expect(await secret('initial-password')).toBeTruthy();
@@ -86,7 +92,7 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 			expect(issued.status).toBe(201);
 			expect((await request('/v1/accounts', JSON.parse(issued.body).token)).status).toBe(403);
 			await provider('setup', 'ui-test');
-			expect(await secret('operator-token')).toBe(token);
+			expect((await secret('operator-token')) === token).toBe(true);
 			await provider('stop', 'ui-test');
 			const database = 'backend/providers/ui-test/ui-test.sqlite3';
 			const savedDatabase = `${database}-test-saved`;
@@ -105,7 +111,17 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 			await provider('start', 'ui-test');
 			expect((await request('/v1/accounts', token)).status).toBe(200);
 		} finally {
-			await provider('teardown', 'ui-test');
+			try {
+				await provider('teardown', 'ui-test');
+			} finally {
+				try {
+					const retained = await command(cli, [...entry, 'get', 'ui-dev', marker]);
+					expect(retained.code, retained.stderr).toBe(0);
+					expect(retained.stdout).toBe('test-marker');
+				} finally {
+					await command(cli, [...entry, 'delete', 'ui-dev', marker]);
+				}
+			}
 		}
 	}, 120_000);
 });

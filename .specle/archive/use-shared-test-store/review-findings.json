@@ -1,0 +1,244 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-shared-store-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797326530,
+			"revision": "sha256:9376e65b42e83ac66785fe3a0134ee1dc7e3084ace46338d9a38df2aa73905bd"
+		},
+		{
+			"id": "independent-shared-store-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797331857,
+			"revision": "sha256:7c9b4c830839b423ad7a7c79cffab2adda7a2b0089b13e7737aa37840433c553",
+			"outcome": "approve"
+		},
+		{
+			"id": "gitlab-mr8-note-4488502451",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/8#note_4488502451",
+			"revision": "d2a314b7ac455f9c8efaa0fdfbf5696b73de7d93231149510dce4ffd938e6678",
+			"reviewed_at": 1797336035
+		},
+		{
+			"id": "gitlab-mr8-note-4488502378",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/8#note_4488502378",
+			"revision": "d2a314b7ac455f9c8efaa0fdfbf5696b73de7d93231149510dce4ffd938e6678",
+			"reviewed_at": 1797336035
+		},
+		{
+			"id": "gitlab-mr8-note-4488502409",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/8#note_4488502409",
+			"revision": "d2a314b7ac455f9c8efaa0fdfbf5696b73de7d93231149510dce4ffd938e6678",
+			"reviewed_at": 1797336035
+		},
+		{
+			"id": "gitlab-mr8-note-4488502480",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/8#note_4488502480",
+			"revision": "d2a314b7ac455f9c8efaa0fdfbf5696b73de7d93231149510dce4ffd938e6678",
+			"reviewed_at": 1797336035
+		},
+		{
+			"id": "gitlab-mr8-note-4488502497",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/8#note_4488502497",
+			"revision": "d2a314b7ac455f9c8efaa0fdfbf5696b73de7d93231149510dce4ffd938e6678",
+			"reviewed_at": 1797336035
+		},
+		{
+			"id": "gitlab-mr8-note-4488502534",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/8#note_4488502534",
+			"revision": "d2a314b7ac455f9c8efaa0fdfbf5696b73de7d93231149510dce4ffd938e6678",
+			"reviewed_at": 1797336035
+		},
+		{
+			"id": "gitlab-mr8-note-4488502559",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/8#note_4488502559",
+			"revision": "d2a314b7ac455f9c8efaa0fdfbf5696b73de7d93231149510dce4ffd938e6678",
+			"reviewed_at": 1797336035
+		},
+		{
+			"id": "independent-token-output-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797336965,
+			"revision": "sha256:6440355bc01a724559065bf881c39502d99c70a84372933d2412bfa1eb12c269",
+			"outcome": "approve"
+		}
+	],
+	"items": [
+		{
+			"id": "R1",
+			"source_ids": ["independent-shared-store-review"],
+			"severity": "P3",
+			"description": "Test cleanup can leave a synthetic credential in ui-dev if ui-test teardown fails.",
+			"evidence": "src/lib/local-provider/contract.integration.spec.ts:114",
+			"analysis": "Provider teardown precedes deletion of the marker; an exception skips its cleanup.",
+			"recommendation": "Ensure marker cleanup runs independently of provider teardown.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Remove the synthetic marker even when test provider teardown fails.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"target": "use-shared-test-store"
+			},
+			"outcome": "Marker cleanup is attempted independently of provider teardown and the preservation assertion."
+		},
+		{
+			"id": "R2",
+			"source_ids": ["gitlab-mr8-note-4488502451"],
+			"severity": "P2",
+			"description": "Test reruns allegedly reject retained operator token",
+			"evidence": "src/lib/local-provider/contract.integration.spec.ts:62",
+			"analysis": "The actual local integration suite passed repeatedly with retained ui-test records; provider child environment removes AUTH_GUIDE_TOKEN.",
+			"recommendation": "Decline as unsupported by the observed runs.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Successive real-provider integration runs passed with retained ui-test credentials; the provider removes AUTH_GUIDE_TOKEN from its child environment."
+		},
+		{
+			"id": "R3",
+			"source_ids": ["gitlab-mr8-note-4488502378"],
+			"severity": "P3",
+			"description": "A failed token equality assertion can print both tokens",
+			"evidence": "src/lib/local-provider/contract.integration.spec.ts:95",
+			"analysis": "The test compares stored operator-token strings with a Vitest equality assertion; a mismatch can render values.",
+			"recommendation": "Accept; use a non-revealing comparison.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Compare tokens as a boolean before asserting so failed output cannot reveal their values.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"target": "use-shared-test-store"
+			},
+			"outcome": "Token values are compared as a boolean before the assertion."
+		},
+		{
+			"id": "R4",
+			"source_ids": ["gitlab-mr8-note-4488502409"],
+			"severity": "P3",
+			"description": "CI test secrets may persist on a persistent runner",
+			"evidence": ".gitlab/ci/node-quality.yml:67",
+			"analysis": "The configured job uses a container image; persistent shell-runner applicability and cleanup guarantees require assessment.",
+			"recommendation": "Discuss whether cleanup is necessary for supported runners.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Declined for now: the configured container job discards its isolated test state; reconsider if persistent shell runners are supported."
+		},
+		{
+			"id": "R5",
+			"source_ids": ["gitlab-mr8-note-4488502480"],
+			"severity": "P3",
+			"description": "Concurrent integration runs may disrupt the test provider",
+			"evidence": "src/lib/local-provider/contract.integration.spec.ts:63",
+			"analysis": "Both runs use the same named local provider; concurrent runs are not an established use case.",
+			"recommendation": "Decline unless concurrent runs are required.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Concurrent local integration runs are not a supported requirement; run one suite at a time."
+		},
+		{
+			"id": "R6",
+			"source_ids": ["gitlab-mr8-note-4488502497"],
+			"severity": "P3",
+			"description": "Marker creation or deletion failure can leave a synthetic record",
+			"evidence": "src/lib/local-provider/contract.integration.spec.ts:61",
+			"analysis": "The marker is created before the cleanup try and deletion exit status is not checked.",
+			"recommendation": "Assess whether the synthetic marker test is useful before adding complexity.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "The unused, non-secret synthetic marker has no effect on auth-guide; additional failure-handling complexity is not warranted."
+		},
+		{
+			"id": "R7",
+			"source_ids": ["gitlab-mr8-note-4488502534"],
+			"severity": "P3",
+			"description": "Teardown failure can leave a database key without a database",
+			"evidence": "scripts/local-provider.mjs:468",
+			"analysis": "The existing provider teardown removes the database before the key; a store failure could leave inconsistent test state.",
+			"recommendation": "Discuss in light of existing provider behaviour and failure likelihood.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Existing teardown behaviour; a rare store failure between database and key deletion can be corrected for the reproducible test profile."
+		},
+		{
+			"id": "R8",
+			"source_ids": ["gitlab-mr8-note-4488502559"],
+			"severity": "P3",
+			"description": "Interrupted integration runs may leave the test provider running",
+			"evidence": "scripts/run-provider-integration.mjs:32",
+			"analysis": "A forced interruption may bypass the test teardown; subsequent test teardown checks provider status.",
+			"recommendation": "Assess recovery before adding signal handling.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "A subsequent run begins with provider teardown, which stops the test provider and resets its state."
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "resolved",
+			"resolved_at": 1797331857,
+			"source_ids": ["independent-shared-store-review"],
+			"item_ids": ["R1"],
+			"counts": {
+				"total": 1,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797337879,
+			"source_ids": [
+				"gitlab-mr8-note-4488502451",
+				"gitlab-mr8-note-4488502378",
+				"gitlab-mr8-note-4488502409",
+				"gitlab-mr8-note-4488502480",
+				"gitlab-mr8-note-4488502497",
+				"gitlab-mr8-note-4488502534",
+				"gitlab-mr8-note-4488502559"
+			],
+			"item_ids": ["R2", "R3", "R4", "R5", "R6", "R7", "R8"],
+			"counts": {
+				"total": 7,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 6,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}
