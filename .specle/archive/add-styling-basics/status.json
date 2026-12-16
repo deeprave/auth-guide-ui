@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "committed",
+	"status": "complete",
 	"created_at": 1797385768,
 	"activated_at": 1797385835,
 	"progress": {
@@ -23,9 +23,15 @@
 		"merge_request": {
 			"id": 9,
 			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/9"
+		},
+		"completion": {
+			"reference": "!9",
+			"head_branch": "feature/5-add-styling-basics",
+			"target_branch": "main"
 		}
 	},
 	"relationships": [],
 	"dependencies": [],
-	"updated_at": 1797387470
+	"updated_at": 1797387470,
+	"archived_at": 1797387579
 }
