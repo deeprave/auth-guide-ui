@@ -34,13 +34,13 @@
 
 	.eyebrow {
 		color: var(--color-muted);
-		font-size: 0.875rem;
+		font-size: var(--font-size-small);
 		font-weight: 600;
 		letter-spacing: 0.04em;
 	}
 
 	h1 {
-		font-size: clamp(2rem, 6vw, 3.5rem);
+		font-size: var(--font-size-display);
 		line-height: 1.1;
 		letter-spacing: -0.03em;
 	}
@@ -48,7 +48,7 @@
 	.description {
 		max-width: 42rem;
 		color: var(--color-muted);
-		font-size: 1.125rem;
+		font-size: var(--font-size-lead);
 	}
 
 	section {
@@ -61,7 +61,7 @@
 	}
 
 	h2 {
-		font-size: 1.25rem;
+		font-size: var(--font-size-heading);
 	}
 
 	@media (min-width: 48rem) {

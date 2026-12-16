@@ -17,7 +17,7 @@ Use a calm interface with magenta-tinted surfaces and a restrained blue accent. 
 | Accent / link   | `#1d4ed8` | `#93c5fd` |
 | Border          | `#cbd5e1` | `#475569` |
 
-Use the system sans-serif font stack to avoid external font dependencies. Start with a 16px equivalent base size, a compact type scale, a spacing scale based on 4px increments, and modest border radii. Validate text and focus contrast against their actual backgrounds; adjust values if needed.
+Use the system sans-serif font stack to avoid external font dependencies. Start with a 16px equivalent base size, a compact shared type scale exposed as reusable CSS custom properties and used by the representative page, a spacing scale based on 4px increments, and modest border radii. Validate text and focus contrast against their actual backgrounds; adjust values if needed.
 
 ## Architecture and responsive behaviour
 

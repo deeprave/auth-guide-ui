@@ -7,7 +7,63 @@
 			"kind": "independent-review",
 			"reviewed_at": 1797386495,
 			"outcome": "approve"
+		},
+		{
+			"id": "gitlab-mr9-note-4495507876",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/9#note_4495507876",
+			"revision": "27e649ec8c9e731e072ba803200e8d657212e4289213ce3eac73a957fe18bf71",
+			"reviewed_at": 1797387032
+		},
+		{
+			"id": "gitlab-mr9-note-4495507864",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/9#note_4495507864",
+			"revision": "27e649ec8c9e731e072ba803200e8d657212e4289213ce3eac73a957fe18bf71",
+			"reviewed_at": 1797387032
+		},
+		{
+			"id": "independent-typography-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797387437,
+			"outcome": "approve"
 		}
 	],
-	"items": []
+	"items": [
+		{
+			"id": "R1",
+			"source_ids": ["gitlab-mr9-note-4495507876"],
+			"severity": "P3",
+			"description": "Text sizes are not reusable through the shared foundation",
+			"evidence": "src/routes/+page.svelte:37",
+			"analysis": "Page styles hard-code the type sizes while the foundation only sets a base size, despite the spec calling for reusable typography sizing.",
+			"recommendation": "Accept: define a small shared type scale and use it on the representative page.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Provide the reusable typography sizes required by the styling foundation.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"target": "add-styling-basics"
+			},
+			"outcome": "Shared typography sizes are defined and used by the example page."
+		},
+		{
+			"id": "R2",
+			"source_ids": ["gitlab-mr9-note-4495507864"],
+			"severity": "P3",
+			"description": "Home page implies auth-guide controls are already in use",
+			"evidence": "src/routes/+page.svelte:16",
+			"analysis": "The current page says auth-guide provides controls used by the application, while actual account journeys and API client are not implemented.",
+			"recommendation": "Accept: describe auth-guide as the intended backend without suggesting completed functionality.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "The representative page is temporary and will evolve with the application; changing this wording now adds unnecessary churn."
+		}
+	]
 }

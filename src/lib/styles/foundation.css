@@ -6,6 +6,11 @@
 	--color-muted: #475569;
 	--color-accent: #1d4ed8;
 	--color-border: #cbd5e1;
+	--font-size-small: 0.875rem;
+	--font-size-body: 1rem;
+	--font-size-lead: 1.125rem;
+	--font-size-heading: 1.25rem;
+	--font-size-display: clamp(2rem, 6vw, 3.5rem);
 	--space-1: 0.25rem;
 	--space-2: 0.5rem;
 	--space-3: 0.75rem;
@@ -48,6 +53,7 @@
 body {
 	min-width: 0;
 	margin: 0;
+	font-size: var(--font-size-body);
 }
 
 h1,
