@@ -65,5 +65,23 @@
 			"route": null,
 			"rationale": "The representative page is temporary and will evolve with the application; changing this wording now adds unnecessary churn."
 		}
+	],
+	"resolutions": [
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797387470,
+			"source_ids": ["gitlab-mr9-note-4495507876", "gitlab-mr9-note-4495507864"],
+			"item_ids": ["R1", "R2"],
+			"counts": {
+				"total": 2,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 1,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		}
 	]
 }
