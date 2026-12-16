@@ -1,0 +1,13 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-styling-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797386495,
+			"outcome": "approve"
+		}
+	],
+	"items": []
+}
