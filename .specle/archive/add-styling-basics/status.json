@@ -1,0 +1,37 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "change",
+	"status": "complete",
+	"created_at": 1797385768,
+	"activated_at": 1797385835,
+	"progress": {
+		"completed": 5,
+		"total": 5
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "pass"
+	},
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/5-add-styling-basics",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "ff4a0b40a501c75bddb4611154736aaf4007e5aa12a88b732c9a40b0234e765b",
+		"merge_request": {
+			"id": 9,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/9"
+		},
+		"completion": {
+			"reference": "!9",
+			"head_branch": "feature/5-add-styling-basics",
+			"target_branch": "main"
+		}
+	},
+	"relationships": [],
+	"dependencies": [],
+	"updated_at": 1797387470,
+	"archived_at": 1797387579
+}

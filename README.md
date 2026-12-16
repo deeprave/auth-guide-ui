@@ -98,3 +98,9 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Styling foundation
+
+The root layout loads the shared native CSS in `src/lib/styles/foundation.css`. Semantic custom properties define the light and dark colours, spacing, border radius and content width. Use those values in Svelte component styles so future pages share the same foundation.
+
+Styles start with narrow screens and add wider-screen rules with `min-width` media queries. The initial colour scheme follows the system preference; there is no manual theme switch. Use the shared focus treatment for keyboard-accessible controls and check text contrast against the surface where it appears.
