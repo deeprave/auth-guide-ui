@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1797566830,
 	"activated_at": 1797566869,
 	"progress": {
@@ -15,9 +15,19 @@
 		"status": "resolved",
 		"findings": 0
 	},
-	"delivery": null,
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/6-add-local-smtp-receiver",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "1c5d4481803739ad34854cef9d8ed047b952cbe75801170fd2607c3f544e5bba",
+		"merge_request": {
+			"id": 10,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10"
+		}
+	},
 	"relationships": [],
 	"dependencies": [],
-	"updated_at": 1797579220,
+	"updated_at": 1797579439,
 	"revision_note": "R1: observe the unavailable-receiver delivery failure and verify safe failure logging."
 }
