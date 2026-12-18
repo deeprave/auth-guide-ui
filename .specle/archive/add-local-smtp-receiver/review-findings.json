@@ -149,16 +149,17 @@
 			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/lifecycle.py:58",
 			"analysis": "The fdopen context closes the descriptor if json.dump raises, but the exception handler then closes the same descriptor before terminating the child or removing state.",
 			"recommendation": "Accept; ensure cleanup proceeds after state-write failures.",
-			"state": "decided",
+			"state": "resolved",
 			"decision": "accept",
 			"route": "prepare-bugfix",
 			"rationale": "A state-write error must not interrupt cleanup and leave a running receiver untracked.",
 			"dispatch": {
 				"workflow": "prepare-bugfix",
 				"execution": "prepare",
-				"state": "pending",
+				"state": "completed",
 				"target": "fix-smtp-startup-cleanup"
-			}
+			},
+			"outcome": "The startup failure cleanup fix was verified, independently reviewed and committed on MR !10."
 		},
 		{
 			"id": "R3",
@@ -246,16 +247,17 @@
 			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/profile.py:24",
 			"analysis": "Setup refuses existing certificate files and does not remove all files produced before an OpenSSL failure. Manual removal is currently required.",
 			"recommendation": "Accept; clean up only material created by a failed setup without overwriting existing certificates.",
-			"state": "decided",
+			"state": "resolved",
 			"decision": "accept",
 			"route": "prepare-bugfix",
 			"rationale": "Failed setup should remove only certificate material it created so the user can retry safely.",
 			"dispatch": {
 				"workflow": "prepare-bugfix",
 				"execution": "prepare",
-				"state": "pending",
+				"state": "completed",
 				"target": "fix-smtp-certificate-cleanup"
-			}
+			},
+			"outcome": "The certificate setup cleanup fix was verified, independently reviewed and committed on MR !10."
 		},
 		{
 			"id": "R10",
@@ -354,6 +356,36 @@
 				"dispatched": 2,
 				"completed": 0,
 				"pending": 2,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797583181,
+			"source_ids": [
+				"gitlab-mr10-note-4518426345",
+				"gitlab-mr10-note-4518426278",
+				"gitlab-mr10-note-4518426292",
+				"gitlab-mr10-note-4518426308",
+				"gitlab-mr10-note-4518426323",
+				"gitlab-mr10-note-4518426380",
+				"gitlab-mr10-note-4518426403",
+				"gitlab-mr10-note-4518426419",
+				"gitlab-mr10-note-4518426430",
+				"gitlab-mr10-note-4518426440",
+				"gitlab-mr10-note-4518426465",
+				"gitlab-mr10-note-4518414369",
+				"gitlab-mr10-note-4518426499"
+			],
+			"item_ids": ["R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13"],
+			"counts": {
+				"total": 12,
+				"accepted": 2,
+				"varied": 0,
+				"no_action": 10,
+				"dispatched": 2,
+				"completed": 2,
+				"pending": 0,
 				"failed": 0
 			}
 		}

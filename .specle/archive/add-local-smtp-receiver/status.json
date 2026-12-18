@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "triaged",
+	"status": "complete",
 	"created_at": 1797566830,
 	"activated_at": 1797566869,
 	"progress": {
@@ -12,18 +12,23 @@
 		"status": "pass"
 	},
 	"review": {
-		"status": "findings",
-		"findings": 2
+		"status": "resolved",
+		"findings": 0
 	},
 	"delivery": {
 		"model": "upstream-branch",
 		"branch": "feature/6-add-local-smtp-receiver",
 		"target_branch": "main",
 		"remote": "origin",
-		"commit": "1c5d4481803739ad34854cef9d8ed047b952cbe75801170fd2607c3f544e5bba",
+		"commit": "e26c384c5aac9fe58a5f8f87243b15066b1016b808f20980b9f8fe3e919689f8",
 		"merge_request": {
 			"id": 10,
 			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10"
+		},
+		"completion": {
+			"reference": "!10",
+			"head_branch": "feature/6-add-local-smtp-receiver",
+			"target_branch": "main"
 		}
 	},
 	"relationships": [
@@ -39,6 +44,7 @@
 		}
 	],
 	"dependencies": [],
-	"updated_at": 1797582589,
-	"revision_note": "R1: observe the unavailable-receiver delivery failure and verify safe failure logging."
+	"updated_at": 1797583320,
+	"revision_note": "R1: observe the unavailable-receiver delivery failure and verify safe failure logging.",
+	"archived_at": 1797583417
 }
