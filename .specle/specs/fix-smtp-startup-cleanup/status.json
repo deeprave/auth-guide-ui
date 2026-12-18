@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "bugfix",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1797582589,
 	"activated_at": 1797582716,
 	"progress": {
@@ -14,7 +14,17 @@
 	"review": {
 		"status": "pass"
 	},
-	"delivery": null,
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/6-add-local-smtp-receiver",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "e26c384c5aac9fe58a5f8f87243b15066b1016b808f20980b9f8fe3e919689f8",
+		"merge_request": {
+			"id": 10,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10"
+		}
+	},
 	"relationships": [
 		{
 			"type": "origin",
@@ -23,5 +33,5 @@
 		}
 	],
 	"dependencies": [],
-	"updated_at": 1797582794
+	"updated_at": 1797583076
 }
