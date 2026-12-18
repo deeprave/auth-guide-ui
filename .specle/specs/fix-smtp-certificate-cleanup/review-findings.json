@@ -1,0 +1,14 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-certificate-cleanup-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797582922,
+			"revision": "sha256:6b6cb0a3227e00ca30f1cc596ee1a30f6796646558ec7487124f4264db1aec85",
+			"outcome": "approve"
+		}
+	],
+	"items": []
+}

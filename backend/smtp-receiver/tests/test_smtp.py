@@ -316,3 +316,60 @@ def test_stopping_one_managed_receiver_preserves_another(receiver, tmp_path):
     send(dev_port, cert, ["dev@example.test"])
     assert len(outcomes(dev_outbox, "dev@example.test")) == 2
     assert len(outcomes(tmp_path / "test-outbox", "test@example.test")) == 1
+
+
+def test_state_write_failure_cleans_up_and_allows_retry(receiver, tmp_path):
+    import os
+    import resource
+    import signal
+
+    dev_port, cert, _ = receiver
+    key = cert.parent / "key.pem"
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        test_port = sock.getsockname()[1]
+    state = tmp_path / "failed-state"
+    outbox = tmp_path / "failed-start-outbox"
+    base = [sys.executable, "-m", "local_smtp_receiver"]
+    command = base + [
+        "start",
+        "--state",
+        str(state),
+        "--outbox",
+        str(outbox),
+        "--port",
+        str(test_port),
+        "--cert",
+        str(cert),
+        "--key",
+        str(key),
+    ]
+
+    def fail_file_writes():
+        resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+        signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+
+    def owned_children():
+        processes = subprocess.run(["ps", "-ww", "-ax", "-o", "pid=", "-o", "command="], capture_output=True, text=True)
+        return [
+            int(line.strip().split(None, 1)[0])
+            for line in processes.stdout.splitlines()
+            if "local_smtp_receiver serve" in line and str(outbox) in line
+        ]
+
+    try:
+        failed = subprocess.run(command, preexec_fn=fail_file_writes, capture_output=True, timeout=10)
+        assert failed.returncode != 0
+        assert not state.exists()
+        assert owned_children() == []
+        subprocess.run(command, check=True, capture_output=True, timeout=10)
+        assert send(test_port, cert, ["retry@example.test"]) == {}
+        subprocess.run(base + ["stop", "--state", str(state)], check=True, capture_output=True, timeout=10)
+        assert send(dev_port, cert, ["dev@example.test"]) == {}
+    finally:
+        # Remove only a uniquely identified child if the regression leaves it behind.
+        for pid in owned_children():
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass

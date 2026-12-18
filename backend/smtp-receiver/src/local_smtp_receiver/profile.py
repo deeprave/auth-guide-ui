@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 def main():
@@ -29,60 +30,72 @@ def main():
         def openssl(*arguments):
             subprocess.run(["openssl", *arguments], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        openssl(
-            "req",
-            "-x509",
-            "-newkey",
-            "rsa:2048",
-            "-noenc",
-            "-keyout",
-            str(root / "ca-key.pem"),
-            "-out",
-            str(ca),
-            "-days",
-            "30",
-            "-subj",
-            "/CN=auth-guide-ui local SMTP CA",
-            "-addext",
-            "basicConstraints=critical,CA:TRUE",
-        )
-        request = root / "localhost.csr"
-        extensions = root / "localhost.ext"
-        try:
+        with TemporaryDirectory(prefix=".certificate-setup-", dir=root) as temporary:
+            stage = Path(temporary)
             openssl(
                 "req",
-                "-new",
+                "-x509",
                 "-newkey",
                 "rsa:2048",
                 "-noenc",
                 "-keyout",
-                str(key),
+                str(stage / "ca-key.pem"),
                 "-out",
-                str(request),
-                "-subj",
-                "/CN=localhost",
-            )
-            extensions.write_text("subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n")
-            openssl(
-                "x509",
-                "-req",
-                "-in",
-                str(request),
-                "-CA",
-                str(ca),
-                "-CAkey",
-                str(root / "ca-key.pem"),
-                "-CAcreateserial",
-                "-out",
-                str(cert),
+                str(stage / "ca.pem"),
                 "-days",
                 "30",
-                "-extfile",
-                str(extensions),
+                "-subj",
+                "/CN=auth-guide-ui local SMTP CA",
+                "-addext",
+                "basicConstraints=critical,CA:TRUE",
             )
-        finally:
-            request.unlink(missing_ok=True)
-            extensions.unlink(missing_ok=True)
+            request = stage / "localhost.csr"
+            extensions = stage / "localhost.ext"
+            try:
+                openssl(
+                    "req",
+                    "-new",
+                    "-newkey",
+                    "rsa:2048",
+                    "-noenc",
+                    "-keyout",
+                    str(stage / "localhost-key.pem"),
+                    "-out",
+                    str(request),
+                    "-subj",
+                    "/CN=localhost",
+                )
+                extensions.write_text("subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n")
+                openssl(
+                    "x509",
+                    "-req",
+                    "-in",
+                    str(request),
+                    "-CA",
+                    str(stage / "ca.pem"),
+                    "-CAkey",
+                    str(stage / "ca-key.pem"),
+                    "-CAcreateserial",
+                    "-out",
+                    str(stage / "localhost.pem"),
+                    "-days",
+                    "30",
+                    "-extfile",
+                    str(extensions),
+                )
+            finally:
+                request.unlink(missing_ok=True)
+                extensions.unlink(missing_ok=True)
+            published = []
+            try:
+                for name in ("ca.pem", "ca-key.pem", "localhost.pem", "localhost-key.pem"):
+                    destination = root / name
+                    os.link(stage / name, destination)
+                    published.append(destination)
+            except OSError:
+                for destination in published:
+                    destination.unlink(missing_ok=True)
+                raise
         print(f"CA created at {ca}. Install its public certificate in system trust explicitly.")
         return
     command = [sys.executable, "-m", "local_smtp_receiver", args.operation]

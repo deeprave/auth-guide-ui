@@ -1,0 +1,14 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-startup-cleanup-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797582794,
+			"revision": "sha256:95ec93cd1b9357f75b26b32addb645173783b4db6f8192c99e9f85bf050033b4",
+			"outcome": "approve"
+		}
+	],
+	"items": []
+}

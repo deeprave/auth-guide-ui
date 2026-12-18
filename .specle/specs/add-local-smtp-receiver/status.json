@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "committed",
+	"status": "triaged",
 	"created_at": 1797566830,
 	"activated_at": 1797566869,
 	"progress": {
@@ -12,8 +12,8 @@
 		"status": "pass"
 	},
 	"review": {
-		"status": "resolved",
-		"findings": 0
+		"status": "findings",
+		"findings": 2
 	},
 	"delivery": {
 		"model": "upstream-branch",
@@ -26,8 +26,19 @@
 			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10"
 		}
 	},
-	"relationships": [],
+	"relationships": [
+		{
+			"type": "bugfix",
+			"name": "fix-smtp-startup-cleanup",
+			"delivery": "with-related-change"
+		},
+		{
+			"type": "bugfix",
+			"name": "fix-smtp-certificate-cleanup",
+			"delivery": "with-related-change"
+		}
+	],
 	"dependencies": [],
-	"updated_at": 1797579439,
+	"updated_at": 1797582589,
 	"revision_note": "R1: observe the unavailable-receiver delivery failure and verify safe failure logging."
 }

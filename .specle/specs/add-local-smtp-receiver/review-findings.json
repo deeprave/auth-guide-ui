@@ -15,6 +15,110 @@
 			"reviewed_at": 1797579217,
 			"revision": "sha256:0e87e45707dd0ad54cb8d0cccc88200a9a4888462f3d125ba802be8bdd4495be",
 			"outcome": "approve"
+		},
+		{
+			"id": "gitlab-mr10-note-4518426345",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426345",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426278",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426278",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426292",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426292",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426308",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426308",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426323",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426323",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426380",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426380",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426403",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426403",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426419",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426419",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426430",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426430",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426440",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426440",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426465",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426465",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518414369",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518414369",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
+		},
+		{
+			"id": "gitlab-mr10-note-4518426499",
+			"system": "gitlab",
+			"kind": "diff-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/10#note_4518426499",
+			"revision": "7380c073a739094f14850894efd2eb941439d7ad138dc1a400dfc0cea7a3535f",
+			"reviewed_at": 1797580661
 		}
 	],
 	"items": [
@@ -36,6 +140,174 @@
 				"target": "add-local-smtp-receiver"
 			},
 			"outcome": "The integration test observes the unavailable-receiver background failure separately and checks captured output for sensitive values; verification and independent re-review passed."
+		},
+		{
+			"id": "R2",
+			"source_ids": ["gitlab-mr10-note-4518426345"],
+			"severity": "P3",
+			"description": "A failed startup state write can leave an untracked receiver.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/lifecycle.py:58",
+			"analysis": "The fdopen context closes the descriptor if json.dump raises, but the exception handler then closes the same descriptor before terminating the child or removing state.",
+			"recommendation": "Accept; ensure cleanup proceeds after state-write failures.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "prepare-bugfix",
+			"rationale": "A state-write error must not interrupt cleanup and leave a running receiver untracked.",
+			"dispatch": {
+				"workflow": "prepare-bugfix",
+				"execution": "prepare",
+				"state": "pending",
+				"target": "fix-smtp-startup-cleanup"
+			}
+		},
+		{
+			"id": "R3",
+			"source_ids": ["gitlab-mr10-note-4518426278"],
+			"severity": "P3",
+			"description": "Stopping can signal a different process if the checked PID is reused.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/lifecycle.py:83",
+			"analysis": "The process may exit between the command-line ownership check and os.kill; rechecking alone cannot eliminate the race. Platform support for identity-safe process handles differs.",
+			"recommendation": "Discuss practical identity-safe signalling for supported macOS and Linux environments.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "PID churn is not rapid enough to warrant additional shutdown complexity for this local receiver."
+		},
+		{
+			"id": "R4",
+			"source_ids": ["gitlab-mr10-note-4518426292"],
+			"severity": "P3",
+			"description": "An unauthenticated local sender can fill the outbox.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/cli.py:81",
+			"analysis": "The service accepts loopback connections and retains captured attempts; the review assumes potentially hostile local processes and proposes limits or authentication not specified in the agreed local development scope.",
+			"recommendation": "Discuss whether that local threat model and a storage policy are required.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Declined a storage limit or authentication for the local development and test receiver."
+		},
+		{
+			"id": "R5",
+			"source_ids": ["gitlab-mr10-note-4518426308"],
+			"severity": "P3",
+			"description": "Clearing a recipient concurrently with delivery can remove an accepted outcome.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/cli.py:71",
+			"analysis": "The design expressly requires clearing only after the recipient\u2019s attempts complete; the reported race violates that stated operating contract.",
+			"recommendation": "Recommend decline under the documented cleanup contract, unless concurrent same-recipient clearing must be supported.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "The documented contract requires clearing a recipient only after its attempts have completed."
+		},
+		{
+			"id": "R6",
+			"source_ids": ["gitlab-mr10-note-4518426323"],
+			"severity": "P3",
+			"description": "Configured rejection addresses are visible in process arguments.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/lifecycle.py:51",
+			"analysis": "Rejected addresses are passed to the long-running child via --reject; other local users may be able to inspect command lines. The intended test fixtures are synthetic, but the command also permits arbitrary addresses.",
+			"recommendation": "Discuss whether to restrict this to synthetic addresses or use a private configuration channel.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Declined additional private configuration machinery for test rejection addresses."
+		},
+		{
+			"id": "R7",
+			"source_ids": ["gitlab-mr10-note-4518426380"],
+			"severity": "P3",
+			"description": "Concurrent stop and start commands may unlink a new receiver state file.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/lifecycle.py:83",
+			"analysis": "The reported sequence requires overlapping stop and start operations on the same profile. The design establishes separate profile ownership but does not explicitly establish simultaneous lifecycle commands as a supported workflow.",
+			"recommendation": "Discuss the intended concurrency contract before adding lifecycle locking.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Declined coordination for overlapping lifecycle commands on the same profile."
+		},
+		{
+			"id": "R8",
+			"source_ids": ["gitlab-mr10-note-4518426403"],
+			"severity": "P3",
+			"description": "Cleared outcomes retain transaction marker files.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/cli.py:71",
+			"analysis": "The implementation and guide explicitly retain commit markers for the life of the outbox; repeated cleanup can accumulate markers. Reclaiming them safely must preserve multi-recipient visibility.",
+			"recommendation": "Discuss whether bounded long-lived outboxes warrant safe marker reclamation.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Declined marker reclamation for the local receiver; markers remain for the life of the outbox as documented."
+		},
+		{
+			"id": "R9",
+			"source_ids": ["gitlab-mr10-note-4518426419"],
+			"severity": "P3",
+			"description": "A failed certificate setup can block subsequent setup attempts.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/profile.py:24",
+			"analysis": "Setup refuses existing certificate files and does not remove all files produced before an OpenSSL failure. Manual removal is currently required.",
+			"recommendation": "Accept; clean up only material created by a failed setup without overwriting existing certificates.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "prepare-bugfix",
+			"rationale": "Failed setup should remove only certificate material it created so the user can retry safely.",
+			"dispatch": {
+				"workflow": "prepare-bugfix",
+				"execution": "prepare",
+				"state": "pending",
+				"target": "fix-smtp-certificate-cleanup"
+			}
+		},
+		{
+			"id": "R10",
+			"source_ids": ["gitlab-mr10-note-4518426430"],
+			"severity": "P3",
+			"description": "Concurrent certificate setup can produce mismatched material.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/profile.py:24",
+			"analysis": "Concurrent setup of the same profile is not an explicitly supported workflow; both processes can pass the initial file check and write shared paths.",
+			"recommendation": "Discuss whether simultaneous setup for one profile must be supported before adding coordination.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Declined support for simultaneous setup commands on the same profile."
+		},
+		{
+			"id": "R11",
+			"source_ids": ["gitlab-mr10-note-4518426440"],
+			"severity": "P3",
+			"description": "Interrupted startup can leave an untracked receiver.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/lifecycle.py:55",
+			"analysis": "A forced termination between spawning the detached process and recording its identity can leave an empty state file and a live child. This is distinct from an ordinary write failure.",
+			"recommendation": "Discuss a recoverable startup ownership protocol and its supported interruption cases.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "Declined additional ownership machinery for forced termination during the narrow startup window."
+		},
+		{
+			"id": "R12",
+			"source_ids": ["gitlab-mr10-note-4518426465"],
+			"severity": "P3",
+			"description": "The integration polling timeout allegedly exceeds the test timeout.",
+			"evidence": "src/lib/local-provider/contract.integration.spec.ts:238",
+			"analysis": "The test explicitly specifies a 120-second timeout, exceeding the individual ten-second polling limits, contrary to the review comment.",
+			"recommendation": "Recommend decline because the stated default-timeout assumption is incorrect.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "The integration test already sets a 120-second timeout, so the assumed five-second default does not apply."
+		},
+		{
+			"id": "R13",
+			"source_ids": ["gitlab-mr10-note-4518414369", "gitlab-mr10-note-4518426499"],
+			"severity": "P3",
+			"description": "The subprocess scanner reports possible command injection.",
+			"evidence": "backend/smtp-receiver/src/local_smtp_receiver/lifecycle.py:55",
+			"analysis": "Popen receives an argument list with shell=False and a fixed Python executable and module; recipient and path values are passed as arguments, not interpreted by a shell. Two comments report the same scanner result.",
+			"recommendation": "Recommend decline the command-injection claim; shell escaping is not appropriate for an argument list.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "The process is launched with a fixed executable and argument list, without a shell; shell command injection does not apply."
 		}
 	],
 	"resolutions": [
@@ -52,6 +324,36 @@
 				"dispatched": 1,
 				"completed": 1,
 				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-pending",
+			"resolved_at": 1797582592,
+			"source_ids": [
+				"gitlab-mr10-note-4518426345",
+				"gitlab-mr10-note-4518426278",
+				"gitlab-mr10-note-4518426292",
+				"gitlab-mr10-note-4518426308",
+				"gitlab-mr10-note-4518426323",
+				"gitlab-mr10-note-4518426380",
+				"gitlab-mr10-note-4518426403",
+				"gitlab-mr10-note-4518426419",
+				"gitlab-mr10-note-4518426430",
+				"gitlab-mr10-note-4518426440",
+				"gitlab-mr10-note-4518426465",
+				"gitlab-mr10-note-4518414369",
+				"gitlab-mr10-note-4518426499"
+			],
+			"item_ids": ["R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13"],
+			"counts": {
+				"total": 12,
+				"accepted": 2,
+				"varied": 0,
+				"no_action": 10,
+				"dispatched": 2,
+				"completed": 0,
+				"pending": 2,
 				"failed": 0
 			}
 		}

@@ -55,9 +55,10 @@ def start(args):
         child = subprocess.Popen(
             command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True
         )
-        with os.fdopen(descriptor, "w") as target:
-            json.dump({"pid": child.pid, "token": token, "port": args.port}, target)
+        target = os.fdopen(descriptor, "w")
         descriptor = -1
+        with target:
+            json.dump({"pid": child.pid, "token": token, "port": args.port}, target)
         ready, _, _ = select.select([child.stdout], [], [], 5)
         if not ready or child.stdout.readline() != b"READY\n" or child.poll() is not None:
             raise RuntimeError("Receiver failed to become ready")
