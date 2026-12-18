@@ -1,0 +1,23 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "change",
+	"status": "approved",
+	"created_at": 1797566830,
+	"activated_at": 1797566869,
+	"progress": {
+		"completed": 9,
+		"total": 9
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "resolved",
+		"findings": 0
+	},
+	"delivery": null,
+	"relationships": [],
+	"dependencies": [],
+	"updated_at": 1797579220,
+	"revision_note": "R1: observe the unavailable-receiver delivery failure and verify safe failure logging."
+}

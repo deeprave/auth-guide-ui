@@ -1,0 +1,59 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-smtp-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797577219,
+			"revision": "sha256:c761872621a4897acdeee92f69d641c4a46f338e717ab66dd7d3831cf3d403bd"
+		},
+		{
+			"id": "independent-smtp-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1797579217,
+			"revision": "sha256:0e87e45707dd0ad54cb8d0cccc88200a9a4888462f3d125ba802be8bdd4495be",
+			"outcome": "approve"
+		}
+	],
+	"items": [
+		{
+			"id": "R1",
+			"source_ids": ["independent-smtp-review"],
+			"severity": "P3",
+			"description": "The unavailable-receiver integration check does not observe a delivery failure or verify secret-free failure logging.",
+			"evidence": "src/lib/local-provider/contract.integration.spec.ts:139",
+			"analysis": "The test stops SMTP and checks only HTTP 202, which the asynchronous API returns independently of whether any delivery attempt occurs. It does not inspect failure logs.",
+			"recommendation": "Observe a bounded backend delivery-failure signal and check sanitized logging separately from the neutral HTTP response.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Verify the asynchronous failure signal and that failure logging does not expose sensitive data.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "completed",
+				"target": "add-local-smtp-receiver"
+			},
+			"outcome": "The integration test observes the unavailable-receiver background failure separately and checks captured output for sensitive values; verification and independent re-review passed."
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797579220,
+			"source_ids": ["independent-smtp-review"],
+			"item_ids": ["R1"],
+			"counts": {
+				"total": 1,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

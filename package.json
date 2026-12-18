@@ -9,6 +9,7 @@
 	},
 	"scripts": {
 		"provider": "node scripts/local-provider.mjs",
+		"smtp": "uv run --locked --project backend/smtp-receiver local-smtp-profile",
 		"test:integration": "node scripts/run-provider-integration.mjs",
 		"dev": "vite dev",
 		"build": "vite build",

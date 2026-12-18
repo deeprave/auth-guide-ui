@@ -1,0 +1,10 @@
+{
+	"$schema": "specle://schemas/tracker-links/1.0",
+	"sources": [],
+	"destination": {
+		"system": "gitlab",
+		"kind": "issue",
+		"id": "6",
+		"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/work_items/6"
+	}
+}

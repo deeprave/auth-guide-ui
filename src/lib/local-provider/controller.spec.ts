@@ -131,6 +131,14 @@ describe('local provider identities', () => {
 		);
 	});
 
+	it('permits a dedicated integration log only for the test provider', () => {
+		const inherited = { AUTH_GUIDE_UI_TEST_LOG_FILE: '/tmp/ui-test/provider.log' };
+		expect(providerChildEnvironment('ui-test', inherited).AG_LOGFILE).toBe(
+			'/tmp/ui-test/provider.log'
+		);
+		expect(providerChildEnvironment('ui-dev', inherited).AG_LOGFILE).toBeUndefined();
+	});
+
 	it('documents setup and teardown and rejects retired recovery operations', () => {
 		expect(PROVIDER_HELP).toContain('setup');
 		expect(PROVIDER_HELP).toContain('teardown');

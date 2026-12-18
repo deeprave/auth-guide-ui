@@ -42,7 +42,7 @@ The integration suite owns `ui-test` setup, fixtures and teardown: it can reset 
 npm run test:integration
 ```
 
-CI installs auth-guide 0.7.1 from PyPI with the local keyring backend and provisions a runner-local GPG identity and secrets store before running the same suite. CI does not use development credentials.
+The SMTP receiver and its system-trusted local CA must be set up before running the integration suite. See the [local SMTP receiver guide](backend/smtp-receiver/README.md) for setup and removal. CI installs auth-guide 0.8.0 from PyPI with the local keyring backend and provisions a runner-local GPG identity, secrets store and disposable SMTP CA. CI does not use development credentials.
 
 Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 
