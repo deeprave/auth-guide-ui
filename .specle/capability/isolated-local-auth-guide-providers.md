@@ -8,6 +8,8 @@ Both profiles SHALL use shared setup and teardown commands. Setup SHALL initiali
 
 Local application and provider functionality tests SHALL use the existing project secrets database and its GPG envelope with the `ui-test` namespace. The harness SHALL own test profile fixtures and MAY reset the `ui-test` account database and credentials, while preserving `ui-dev` state. In CI, the same tests SHALL use a separately provisioned runner-local secrets store and GPG identity; they SHALL NOT require developer private material.
 
+Each provider SHALL use its own local SMTP receiver configuration, port, certificate and outbox. Development uses an explicitly trusted local CA; CI provisions and trusts a separate disposable CA. Test receiver lifecycle and outbox cleanup SHALL preserve development receiver and mail state.
+
 #### Scenarios
 
 - Given a fresh local profile, when it starts, then auth-guide initialises its account database and first admin using the custom keyring.
@@ -17,3 +19,6 @@ Local application and provider functionality tests SHALL use the existing projec
 - Given a usable project secrets store, when local provider functionality tests run, then they use the shared store and test-owned `ui-test` provider.
 - Given development provider state, when the test harness resets `ui-test`, then `ui-dev` credentials and account database remain unchanged.
 - Given an isolated CI runner with its own provisioned store and GPG identity, when provider functionality tests run, then they do not access developer private data.
+
+- Given development mail state and a running development receiver, when tests start and clean their receiver, then development mail state and the receiver remain unaffected.
+- Given an isolated CI runner, when auth-guide submits email, then it uses a system-trusted test certificate and no developer CA private material.

@@ -2,3 +2,11 @@
 listen = "https://localhost:9444"
 address = "https://localhost:9444"
 log_cli = true
+recovery_public_url = "https://localhost:9444/v1/password-recovery/confirm"
+reset_url = "https://localhost:3000/reset"
+
+[smtp]
+host = "localhost"
+port = 1026
+sender = "auth-guide@example.test"
+tls = "starttls"

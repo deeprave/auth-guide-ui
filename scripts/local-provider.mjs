@@ -190,6 +190,8 @@ export function providerChildEnvironment(name, environment = process.env) {
 		if (key.startsWith('AG_') && !(name === 'ui-dev' && key === 'AG_LISTEN'))
 			delete childEnvironment[key];
 	delete childEnvironment.AUTH_GUIDE_TOKEN;
+	if (name === 'ui-test' && environment.AUTH_GUIDE_UI_TEST_LOG_FILE)
+		childEnvironment.AG_LOGFILE = environment.AUTH_GUIDE_UI_TEST_LOG_FILE;
 	childEnvironment.PYTHON_KEYRING_BACKEND = 'auth_guide_ui_keyring.backend.SqlCipherKeyring';
 	return childEnvironment;
 }
