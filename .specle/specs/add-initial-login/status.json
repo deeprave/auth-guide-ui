@@ -19,7 +19,7 @@
 		"model": "upstream-branch",
 		"branch": "feature/7-add-initial-login",
 		"target_branch": "main",
-		"remote": "origin",
+		"remote": "gitlab",
 		"commit": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d",
 		"merge_request": {
 			"id": 11,

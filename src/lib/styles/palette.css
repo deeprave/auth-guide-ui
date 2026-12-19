@@ -1,0 +1,22 @@
+/* Generated from palette.json. Do not edit. */
+:root {
+	--color-background: #f7f9fc;
+	--color-surface: #f5d6e8;
+	--color-text: #172033;
+	--color-muted: #475569;
+	--color-accent: #1d4ed8;
+	--color-border: #cbd5e1;
+	--color-button-text: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-background: #111827;
+		--color-surface: #49213f;
+		--color-text: #f3f4f6;
+		--color-muted: #cbd5e1;
+		--color-accent: #93c5fd;
+		--color-border: #475569;
+		--color-button-text: #ffffff;
+	}
+}
