@@ -19,6 +19,12 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run check
+      - name: Check provider ignore rules
+        run: |
+          id
+          stat -c '%u:%g %n' "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/.git"
+          git rev-parse --show-object-format
+          git check-ignore --no-index -v backend/providers/ui-test/ui-test.sqlite3
       - run: npm test
 
   browser-tests:
