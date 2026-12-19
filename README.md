@@ -111,6 +111,8 @@ You can preview the production build with `npm run preview`.
 
 ## Styling foundation
 
-The root layout loads the shared native CSS in `src/lib/styles/foundation.css`. Semantic custom properties define the light and dark colours, spacing, border radius and content width. Use those values in Svelte component styles so future pages share the same foundation.
+Edit `palette.json` to change the shared light and dark colours. `npm run palette` generates the UI colour variables and the provider's email stylesheet from it. The `dev`, `build`, and `provider` commands regenerate these files automatically; `npm run palette:check` checks that committed output is current. Restart a running provider after changing the palette because it caches email assets. For deployment, copy `backend/email-templates/email.css` to the provider's `email_template_dir` override directory.
+
+The root layout loads the generated palette and `src/lib/styles/foundation.css`. Semantic custom properties define colours, spacing, border radius and content width. Use those values in Svelte component styles so future pages share the same foundation. The email stylesheet uses the shared colours with its own email-compatible layout.
 
 Styles start with narrow screens and add wider-screen rules with `min-width` media queries. The initial colour scheme follows the system preference; there is no manual theme switch. Use the shared focus treatment for keyboard-accessible controls and check text contrast against the surface where it appears.

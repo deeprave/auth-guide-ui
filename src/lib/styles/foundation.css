@@ -1,11 +1,5 @@
 :root {
 	color-scheme: light;
-	--color-background: #f7f9fc;
-	--color-surface: #f5d6e8;
-	--color-text: #172033;
-	--color-muted: #475569;
-	--color-accent: #1d4ed8;
-	--color-border: #cbd5e1;
 	--font-size-small: 0.875rem;
 	--font-size-body: 1rem;
 	--font-size-lead: 1.125rem;
@@ -35,12 +29,6 @@
 @media (prefers-color-scheme: dark) {
 	:root {
 		color-scheme: dark;
-		--color-background: #111827;
-		--color-surface: #49213f;
-		--color-text: #f3f4f6;
-		--color-muted: #cbd5e1;
-		--color-accent: #93c5fd;
-		--color-border: #475569;
 	}
 }
 

@@ -24,3 +24,5 @@ After final user-approved triage decisions, agents may reply to GitHub review co
 Tracked `.specle/` specifications, lifecycle artifacts, capabilities, and archives are delivered with their governing work. Ignored local state remains local. Use `syncspecs` when a definition needs to be committed, pushed, and merged before it can safely be addressed from another session or worktree.
 
 Existing GitLab issue and merge-request references are historical delivery evidence. Do not rewrite or infer their GitHub equivalents; transition active GitLab-linked work only when directed, preserving its recorded history.
+
+The `origin` remote previously referred to GitLab and is now GitHub; `gitlab` identifies the former remote. A historical delivery record naming `origin` must not be treated as evidence of a GitHub delivery. Check its recorded URL and transition the record only when directed.
