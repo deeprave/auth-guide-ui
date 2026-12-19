@@ -2,6 +2,16 @@
 
 SvelteKit management UI for the local auth-guide API.
 
+## Login and local routing
+
+Start `ui-dev` as described below, then run `npm run dev` and open the displayed URL. The initial administrator is `ui-dev-admin@example.com`; retrieve its password from the secrets store. Browser requests use the same-origin `/v1` path. Vite forwards those requests to the local HTTPS provider and verifies its profile-specific CA from the generated certificate metadata. A missing or untrusted CA makes requests fail; there is no TLS verification bypass. The browser never needs the operator token.
+
+For development against the isolated test profile, start `ui-test` and set `AUTH_GUIDE_UI_BROWSER_PROVIDER=ui-test` when starting Vite. This profile is owned and reset by integration tests; do not use it for persistent data. Production deployments must route `/v1` on the UI origin to the provider with authenticated, certificate-verified TLS. Vite's development proxy is not a production reverse proxy.
+
+Session credentials are kept in the tab's session storage. Duplicated tabs coordinate rotation and sign-out using Web Locks and BroadcastChannel; shared storage contains only non-secret coordination markers. If those browser features or storage are unavailable, or an interrupted rotation leaves the latest credential uncertain, the UI signs out rather than replaying an old refresh token. Sign-out clears local credentials even if the server cannot confirm revocation.
+
+Install Playwright's Chromium once with `npx playwright install chromium`, then run `npm run test:browser`. On Linux, `npx playwright install --with-deps chromium` also installs browser system dependencies. The browser tests use a loopback development server and mocked API responses; `npm run test:integration` separately exercises the isolated provider.
+
 ## Local auth-guide providers
 
 The project owns two isolated local providers: `ui-dev` for development and `ui-test` for opt-in real-server integration checks. Their safe configuration lives in `backend/providers/`; generated databases, lifecycle state, and certificate metadata are ignored.
@@ -101,6 +111,8 @@ You can preview the production build with `npm run preview`.
 
 ## Styling foundation
 
-The root layout loads the shared native CSS in `src/lib/styles/foundation.css`. Semantic custom properties define the light and dark colours, spacing, border radius and content width. Use those values in Svelte component styles so future pages share the same foundation.
+Edit `palette.json` to change the shared light and dark colours. `npm run palette` generates the UI colour variables and the provider's email stylesheet from it. The `dev`, `build`, and `provider` commands regenerate these files automatically; `npm run palette:check` checks that committed output is current. Restart a running provider after changing the palette because it caches email assets. For deployment, copy `backend/email-templates/email.css` to the provider's `email_template_dir` override directory.
+
+The root layout loads the generated palette and `src/lib/styles/foundation.css`. Semantic custom properties define colours, spacing, border radius and content width. Use those values in Svelte component styles so future pages share the same foundation. The email stylesheet uses the shared colours with its own email-compatible layout.
 
 Styles start with narrow screens and add wider-screen rules with `min-width` media queries. The initial colour scheme follows the system preference; there is no manual theme switch. Use the shared focus treatment for keyboard-accessible controls and check text contrast against the surface where it appears.

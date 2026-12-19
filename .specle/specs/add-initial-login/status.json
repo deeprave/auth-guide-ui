@@ -1,0 +1,67 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "change",
+	"status": "committed",
+	"created_at": 1797566830,
+	"activated_at": 1797591823,
+	"progress": {
+		"completed": 19,
+		"total": 19
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "resolved",
+		"findings": 0
+	},
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/consolidate-login-github",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "06025d8829276a1d1fd728a39110369d3296165200d1393e21bb35668ea392c1",
+		"pull_request": {
+			"id": 5,
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/5"
+		},
+		"completion": {
+			"reference": "https://github.com/deeprave/auth-guide-ui/pull/5",
+			"head_branch": "feature/consolidate-login-github",
+			"target_branch": "main"
+		}
+	},
+	"relationships": [],
+	"dependencies": [],
+	"updated_at": 1797721588,
+	"revision_note": "Revise login security, session recovery, logout and CI migration after accepted GitHub review findings.",
+	"previous_deliveries": [
+		{
+			"model": "upstream-branch",
+			"branch": "feature/7-add-initial-login",
+			"target_branch": "main",
+			"remote": "gitlab",
+			"commit": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d",
+			"merge_request": {
+				"id": 11,
+				"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11"
+			}
+		},
+		{
+			"model": "upstream-branch",
+			"branch": "feature/github-ci-controls",
+			"target_branch": "main",
+			"remote": "origin",
+			"commit": "4d2a7e646bff9f382076976a0bc7e949d9ff2fd7aafb96500be4f3bb1fdc4319",
+			"pull_request": {
+				"id": 3,
+				"url": "https://github.com/deeprave/auth-guide-ui/pull/3"
+			},
+			"completion": {
+				"reference": "https://github.com/deeprave/auth-guide-ui/pull/3",
+				"head_branch": "feature/github-ci-controls",
+				"target_branch": "main"
+			}
+		}
+	]
+}
