@@ -185,6 +185,14 @@
 			"revision": "working-tree-sha256:a9c3bbb40cd95c9271ab469ccd538c78babd8db288eb87c6b5fe2ab9514775c5",
 			"reviewed_at": 1797678471,
 			"outcome": "approve"
+		},
+		{
+			"id": "independent-github-followup-fixture-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "4d2a7e646bff9f382076976a0bc7e949d9ff2fd7aafb96500be4f3bb1fdc4319",
+			"reviewed_at": 1797719520,
+			"outcome": "approve"
 		}
 	],
 	"items": [
@@ -283,9 +291,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GH2",
@@ -302,9 +311,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GH3",
@@ -317,7 +327,8 @@
 			"state": "decided",
 			"decision": "decline",
 			"route": null,
-			"rationale": "The session expires quickly and the residual effect is small."
+			"rationale": "The session expires quickly and the residual effect is small.",
+			"outcome": "Declined during triage."
 		},
 		{
 			"id": "GH4",
@@ -330,7 +341,8 @@
 			"state": "decided",
 			"decision": "decline",
 			"route": null,
-			"rationale": "The unused server session expires and has limited residual effect, consistent with GH3."
+			"rationale": "The unused server session expires and has limited residual effect, consistent with GH3.",
+			"outcome": "Declined during triage."
 		},
 		{
 			"id": "GH5",
@@ -347,9 +359,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GH6",
@@ -366,9 +379,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GH7",
@@ -385,9 +399,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GH8",
@@ -400,7 +415,8 @@
 			"state": "decided",
 			"decision": "decline",
 			"route": null,
-			"rationale": "User declined the proposed change."
+			"rationale": "User declined the proposed change.",
+			"outcome": "Declined during triage."
 		},
 		{
 			"id": "GH9",
@@ -417,9 +433,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GH10",
@@ -436,9 +453,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GH11",
@@ -459,9 +477,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GH12",
@@ -478,9 +497,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		},
 		{
 			"id": "GG1",
@@ -497,9 +517,10 @@
 			"dispatch": {
 				"workflow": "revise",
 				"execution": "in-place",
-				"state": "pending",
+				"state": "completed",
 				"target": "add-initial-login"
-			}
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
 		}
 	],
 	"resolutions": [
@@ -531,6 +552,57 @@
 				"no_action": 0,
 				"dispatched": 2,
 				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797719520,
+			"source_ids": [
+				"github-sourcery-4987405654",
+				"github-sourcery-4987405656",
+				"github-sourcery-4987405660",
+				"github-sourcery-4987405664",
+				"gitlab-sourcery-4526642995",
+				"github-sourcery-4987405666",
+				"gitlab-sourcery-4526642968",
+				"github-sourcery-4987405670",
+				"gitlab-sourcery-4526642957",
+				"github-sourcery-4987405672",
+				"gitlab-sourcery-4526642974",
+				"github-sourcery-4987405674",
+				"gitlab-sourcery-4526642979",
+				"github-sourcery-4987405679",
+				"github-sourcery-4987405683",
+				"github-sourcery-4987405686",
+				"gitlab-sourcery-4526642988",
+				"gitlab-sourcery-4526643166",
+				"github-sourcery-4987405689",
+				"github-gitguardian-43578221"
+			],
+			"item_ids": [
+				"GH1",
+				"GH2",
+				"GH3",
+				"GH4",
+				"GH5",
+				"GH6",
+				"GH7",
+				"GH8",
+				"GH9",
+				"GH10",
+				"GH11",
+				"GH12",
+				"GG1"
+			],
+			"counts": {
+				"total": 13,
+				"accepted": 10,
+				"varied": 0,
+				"no_action": 3,
+				"dispatched": 10,
+				"completed": 10,
 				"pending": 0,
 				"failed": 0
 			}
