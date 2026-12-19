@@ -27,6 +27,14 @@ root-quality:
     - npm run check
     - npm test
 
+browser-tests:
+  extends: .node-environment
+  stage: verify
+  script:
+    - npm ci
+    - npx playwright install --with-deps chromium
+    - npm run test:browser
+
 secrets-cli-quality:
   extends: .node-environment
   stage: verify
@@ -60,7 +68,7 @@ provider-integration:
   stage: verify
   before_script:
     - apt-get update
-    - apt-get install --yes ca-certificates openssl procps gnupg libsqlcipher-dev pkg-config python3 python3-pip python3-venv make g++
+    - apt-get install --yes ca-certificates openssl procps gnupg libsqlcipher-dev pkg-config python3 python3-pip python3-venv make g++ tini
     - python3 -m pip install --break-system-packages uv==0.13.10
     - npm ci
     - npm ci --prefix tools/secrets-cli
@@ -78,7 +86,7 @@ provider-integration:
     - npm run smtp -- setup ui-test
     - cp backend/private/smtp/ui-test/ca.pem /usr/local/share/ca-certificates/auth-guide-ui-smtp.crt
     - update-ca-certificates
-    - npm run test:integration
+    - tini -s -- npm run test:integration
 
 production-build:
   extends: .node-environment

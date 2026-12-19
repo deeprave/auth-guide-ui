@@ -1,0 +1,145 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-initial-login-review",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "4a9d4d9e9b67082c3a2f0b2c27645df1b217743d3bb09d11b71e2b8aa3ef4d32",
+			"reviewed_at": 1797643532,
+			"outcome": "request-changes"
+		},
+		{
+			"id": "independent-initial-login-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "3cd4aed381e721754d9eff6b357647d2d6a1f359e2fab9c7db6bbf9be5b0c4dd",
+			"reviewed_at": 1797645868,
+			"outcome": "request-changes"
+		},
+		{
+			"id": "independent-initial-login-storage-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "495ae1df1abb25285b2c21336353ef5bdbf429ee197cad93b6ad0511a57102aa",
+			"reviewed_at": 1797647829,
+			"outcome": "approve"
+		}
+	],
+	"items": [
+		{
+			"id": "R1",
+			"source_ids": ["independent-initial-login-review"],
+			"severity": "P2",
+			"description": "A pending logout can clear a newer login",
+			"evidence": "src/lib/auth/session.ts:229-251",
+			"analysis": "An old logout waits for its lineage lock; a later login can establish a different session before that logout unconditionally clears the current credentials and may send invalidation through the newer channel.",
+			"recommendation": "Guard cleanup and choose the channel using the captured generation and lineage.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Protect a newer login from cleanup or invalidation by an earlier logout.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Regression covered and corrected in the selected change."
+		},
+		{
+			"id": "R2",
+			"source_ids": ["independent-initial-login-review"],
+			"severity": "P2",
+			"description": "A storage write failure can leave the coordination lock held indefinitely",
+			"evidence": "src/lib/auth/session.ts:131-144",
+			"analysis": "A BroadcastChannel response cancels its timeout before writing session storage; if the write throws, the pending promise never settles and its Web Lock remains held.",
+			"recommendation": "Reject the pending operation on storage failure and fail closed.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Release coordination locks and fail closed when persisting updated credentials fails.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Regression covered and corrected in the selected change."
+		},
+		{
+			"id": "R3",
+			"source_ids": ["independent-initial-login-rereview"],
+			"severity": "P2",
+			"description": "Failed persistence of a broadcast update leaves a tab authenticated with stale storage",
+			"evidence": "src/lib/auth/session.ts:97-104",
+			"analysis": "The update handler replaces the in-memory credentials before writing session storage. If the write fails it throws, leaving the tab authenticated with stale stored credentials and no notification.",
+			"recommendation": "Handle a failed update write by clearing the affected session and notifying subscribers; cover it with a broadcast storage-failure test.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Fail closed and notify subscribers when persisting a broadcast update fails.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Regression tested and corrected in the selected change."
+		},
+		{
+			"id": "R4",
+			"source_ids": ["independent-initial-login-rereview"],
+			"severity": "P2",
+			"description": "Blocked session storage leaves login disabled without a recovery message",
+			"evidence": "src/lib/auth/browser.ts:7 and src/routes/login/+page.svelte:21-31",
+			"analysis": "Accessing window.sessionStorage may throw before the login page establishes its promise chain, leaving initialization unfinished and the form disabled without guidance.",
+			"recommendation": "Handle storage acquisition failure and show a usable sign-in or browser-settings error.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Explain blocked browser session storage instead of leaving login initialization stuck.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Regression tested and corrected in the selected change."
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797645868,
+			"source_ids": ["independent-initial-login-review"],
+			"item_ids": ["R1", "R2"],
+			"counts": {
+				"total": 2,
+				"accepted": 2,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 2,
+				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797647829,
+			"source_ids": ["independent-initial-login-rereview"],
+			"item_ids": ["R3", "R4"],
+			"counts": {
+				"total": 2,
+				"accepted": 2,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 2,
+				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}
