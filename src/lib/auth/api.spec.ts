@@ -1,3 +1,7 @@
+import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+
 import { describe, expect, it, vi } from 'vitest';
 
 import { AuthApi, AuthError } from './api';
@@ -76,5 +80,39 @@ describe('auth-guide browser API', () => {
 		await expect(api.login('x', 'y')).rejects.toMatchObject({ kind: 'invalid-response' });
 		await expect(api.login('x', 'y')).rejects.toMatchObject({ kind: 'unauthorized' });
 		await expect(api.login('x', 'y')).rejects.toEqual(new AuthError('unavailable'));
+	});
+	it('does not forward login or refresh credentials to a redirect target', async () => {
+		let forwarded = 0;
+		const target = createServer((_request, response) => {
+			forwarded++;
+			response.end('{}');
+		});
+		target.listen(0, '127.0.0.1');
+		await once(target, 'listening');
+		const targetPort = (target.address() as { port: number }).port;
+		const origin = createServer((request, response) => {
+			response.writeHead(request.url?.endsWith('/login') ? 307 : 308, {
+				Location: `http://127.0.0.1:${targetPort}/capture`
+			});
+			response.end();
+		});
+		origin.listen(0, '127.0.0.1');
+		await once(origin, 'listening');
+		try {
+			const port = (origin.address() as { port: number }).port;
+			const api = new AuthApi((input, init) => fetch(`http://127.0.0.1:${port}${input}`, init));
+			await expect(api.login('member@example.test', randomUUID())).rejects.toMatchObject({
+				kind: 'unavailable'
+			});
+			await expect(api.refresh('refresh')).rejects.toMatchObject({ kind: 'unavailable' });
+			expect(forwarded).toBe(0);
+		} finally {
+			origin.closeAllConnections();
+			target.closeAllConnections();
+			await Promise.all([
+				new Promise<void>((r) => origin.close(() => r())),
+				new Promise<void>((r) => target.close(() => r()))
+			]);
+		}
 	});
 });

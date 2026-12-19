@@ -66,6 +66,7 @@ describe('browser session persistence', () => {
 			JSON.stringify({
 				...credentials,
 				lineage: 'id',
+				channelKey: 'key',
 				revision: 0,
 				refresh_expires_at: '2000-01-01T00:00:00Z'
 			})
@@ -73,7 +74,7 @@ describe('browser session persistence', () => {
 		expect(await manager.restore()).toBe('signed-out');
 		saved.setItem(
 			'auth-guide.session',
-			JSON.stringify({ ...credentials, lineage: 'id', revision: 0 })
+			JSON.stringify({ ...credentials, lineage: 'id', channelKey: 'key', revision: 0 })
 		);
 		expect(await manager.restore()).toBe('signed-out');
 		expect(saved.getItem('auth-guide.session')).toBeNull();
@@ -90,6 +91,7 @@ describe('browser session persistence', () => {
 			JSON.stringify({
 				...credentials,
 				lineage: 'id',
+				channelKey: 'key',
 				revision: 0,
 				access_expires_at: '2000-01-01T00:00:00Z'
 			})
@@ -182,5 +184,32 @@ describe('browser session persistence', () => {
 		await expect(refresh).rejects.toThrow();
 		expect(manager.current()).toBeNull();
 		expect(saved.getItem('auth-guide.session')).toBeNull();
+	});
+	it('preserves a valid session and reports an outage when inspection is unavailable', async () => {
+		const saved = storage();
+		saved.setItem(
+			'auth-guide.session',
+			JSON.stringify({ ...credentials, lineage: 'id', channelKey: 'key', revision: 0 })
+		);
+		const manager = new SessionManager(
+			saved,
+			new AuthApi(vi.fn().mockRejectedValue(new Error('offline')))
+		);
+		expect(await manager.restore()).toBe('unavailable');
+		expect(saved.getItem('auth-guide.session')).not.toBeNull();
+	});
+
+	it('reports a browser storage failure rather than a service outage', async () => {
+		const saved = storage();
+		saved.setItem = () => {
+			throw new Error('blocked');
+		};
+		const manager = new SessionManager(
+			saved,
+			new AuthApi(vi.fn().mockResolvedValue(Response.json(credentials)))
+		);
+		await expect(manager.login('member@example.test', 'x')).rejects.toMatchObject({
+			kind: 'storage-unavailable'
+		});
 	});
 });

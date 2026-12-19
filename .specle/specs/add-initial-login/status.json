@@ -1,18 +1,18 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "committed",
+	"status": "approved",
 	"created_at": 1797566830,
 	"activated_at": 1797591823,
 	"progress": {
-		"completed": 13,
-		"total": 13
+		"completed": 19,
+		"total": 19
 	},
 	"verification": {
 		"status": "pass"
 	},
 	"review": {
-		"status": "resolved",
+		"status": "pass",
 		"findings": 0
 	},
 	"delivery": {
@@ -28,6 +28,6 @@
 	},
 	"relationships": [],
 	"dependencies": [],
-	"updated_at": 1797650216,
-	"revision_note": "Clarify broadcast persistence and blocked session-storage initialization from accepted findings R3 and R4."
+	"updated_at": 1797678471,
+	"revision_note": "Revise login security, session recovery, logout and CI migration after accepted GitHub review findings."
 }

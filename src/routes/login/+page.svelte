@@ -14,12 +14,26 @@
 	let error = $state('');
 	let notice = $state('');
 
+	function recoveryMessage(kind: string): string {
+		if (kind === 'storage-unavailable')
+			return 'Enable browser session storage and reload this page to sign in.';
+		if (kind === 'coordination-unavailable')
+			return 'Browser session coordination is unavailable. Enable browser storage and use a supported browser, then reload.';
+		return 'The authentication service is unavailable; try again.';
+	}
+
 	function destination(): '/account' {
 		const requested = page.url.searchParams.get('returnTo');
 		return requested === '/account' ? requested : '/account';
 	}
 
 	onMount(() => {
+		const recovery = page.url.searchParams.get('recovery');
+		if (
+			recovery &&
+			['unavailable', 'storage-unavailable', 'coordination-unavailable'].includes(recovery)
+		)
+			error = recoveryMessage(recovery);
 		if (page.url.searchParams.get('logout') === 'unconfirmed')
 			notice = 'Signed out locally. Server sign-out could not be confirmed.';
 		try {
@@ -27,6 +41,7 @@
 				.restore()
 				.then((result) => {
 					if (result === 'authenticated') void goto(resolve(destination()), { replace: true });
+					else if (result !== 'signed-out') error = recoveryMessage(result);
 				})
 				.finally(() => {
 					initializing = false;
@@ -57,7 +72,9 @@
 			error =
 				cause instanceof AuthError && cause.kind === 'unauthorized'
 					? 'Unable to sign in. Check your credentials and try again.'
-					: 'Unable to sign in. The service is unavailable; try again.';
+					: cause instanceof AuthError
+						? recoveryMessage(cause.kind)
+						: recoveryMessage('unavailable');
 		} finally {
 			busy = false;
 		}

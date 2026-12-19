@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: thursday
+  - package-ecosystem: npm
+    directories: [/, /tools/secrets-cli]
+    schedule:
+      interval: weekly
+      day: thursday
+  - package-ecosystem: uv
+    directories: [/backend/keyring, /backend/smtp-receiver]
+    schedule:
+      interval: weekly
+      day: thursday
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+      day: thursday

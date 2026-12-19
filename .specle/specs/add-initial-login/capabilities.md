@@ -15,6 +15,12 @@ The UI SHALL provide accessible email/password login and a minimal authenticated
 - Given storage fails while credentials are handed between tabs, when coordination cannot finish safely, then the affected session fails closed and the lock is released.
 - Given persisting a broadcast update fails, when the update is received, then the affected tab signs out and notifies subscribers.
 - Given browser session storage cannot be accessed, when login or a protected route initializes, then the UI shows an actionable browser-storage recovery message without exposing protected content.
+- Given an authentication API redirect, when a credential-bearing request is sent, then the client rejects the redirect rather than forwarding credentials.
+- Given an unrelated same-origin page that can discover a coordination lineage, when it requests session credentials, then it cannot obtain them solely from that identifier.
+- Given a recoverable provider outage, when session restoration fails, then the UI reports the outage and preserves credentials only when safe.
+- Given an unusable refresh, when peer tabs share the session, then they are invalidated or notified where possible.
+- Given logout coordination or lock failure, when sign-out is requested, then local credentials are cleared, server revocation and peer notification are attempted independently where possible, and an unconfirmed result is reported when required.
+- Given browser storage or coordination is unavailable, when authentication is attempted or restored, then the UI offers actionable recovery guidance.
 - Given the password-change flag, when a session starts, then the UI indicates it without claiming backend enforcement.
 
 ## Updated: isolated-local-auth-guide-providers
@@ -23,5 +29,6 @@ Add a same-origin development and test browser proxy to the selected provider us
 
 - Given `ui-test` is used for browser integration, when requests traverse the proxy, then its certificate is verified and `ui-dev` state remains unchanged.
 - Given missing or invalid local provider trust material, when the proxy is used, then it reports failure without disabling verification.
+- Given a stalled provider response, when the proxy times out or a partial response fails, then the browser response terminates with an appropriate failure.
 
 Source: requirements and design for `add-initial-login`.

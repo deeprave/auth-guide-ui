@@ -4,6 +4,7 @@ const storageKey = 'auth-guide.session';
 
 export interface BrowserSession extends LoginTokens {
 	lineage: string;
+	channelKey: string;
 	revision: number;
 }
 
@@ -14,6 +15,8 @@ function validSession(value: unknown): value is BrowserSession {
 		typeof session.must_change_password === 'boolean' &&
 		typeof session.lineage === 'string' &&
 		session.lineage.length > 0 &&
+		typeof session.channelKey === 'string' &&
+		session.channelKey.length > 0 &&
 		Number.isSafeInteger(session.revision) &&
 		(session.revision as number) >= 0
 	);
@@ -64,14 +67,14 @@ export class SessionManager {
 	private openChannel(session: BrowserSession, initialise: boolean): void {
 		if (typeof window === 'undefined') return;
 		if (!navigator.locks || typeof BroadcastChannel === 'undefined')
-			throw new AuthError('unavailable');
+			throw new AuthError('coordination-unavailable');
 		if (initialise)
 			localStorage.setItem(
 				this.markerKey(session.lineage),
 				JSON.stringify({ state: 'ready', revision: session.revision })
 			);
 		this.channel?.close();
-		const channel = new BroadcastChannel(`auth-guide.session.${session.lineage}`);
+		const channel = new BroadcastChannel(`auth-guide.session.${session.channelKey}`);
 		this.channel = channel;
 		channel.onmessage = (event: MessageEvent<unknown>) => {
 			const message = event.data;
@@ -90,13 +93,15 @@ export class SessionManager {
 				data.type === 'response' &&
 				typeof data.id === 'string' &&
 				validSession(data.session) &&
-				data.session.lineage === session.lineage
+				data.session.lineage === session.lineage &&
+				data.session.channelKey === session.channelKey
 			) {
 				this.waiting.get(data.id)?.(data.session);
 			} else if (
 				data.type === 'updated' &&
 				validSession(data.session) &&
 				this.session?.lineage === data.session.lineage &&
+				data.session.channelKey === session.channelKey &&
 				data.session.revision > this.session.revision
 			) {
 				try {
@@ -149,7 +154,7 @@ export class SessionManager {
 					this.notify();
 					resolve(fresh);
 				} catch {
-					reject(new AuthError('unavailable'));
+					reject(new AuthError('storage-unavailable'));
 				}
 			});
 			this.channel?.postMessage({ type: 'request', id });
@@ -193,7 +198,24 @@ export class SessionManager {
 					await navigator.locks.request(`auth-guide.session.${current.lineage}`, rotate);
 				}
 			} catch (error) {
-				if (this.session === current || this.session?.lineage === current.lineage) this.clear();
+				if (this.session === current || this.session?.lineage === current.lineage) {
+					if (typeof window !== 'undefined') {
+						try {
+							localStorage.setItem(
+								this.markerKey(current.lineage),
+								JSON.stringify({ state: 'invalidated', revision: current.revision })
+							);
+						} catch {
+							/* Best effort. */
+						}
+						try {
+							this.channel?.postMessage({ type: 'invalidated' });
+						} catch {
+							/* Best effort. */
+						}
+					}
+					this.clear();
+				}
 				throw error;
 			}
 		})();
@@ -216,14 +238,28 @@ export class SessionManager {
 			this.clear();
 			return result.kind;
 		}
-		this.session = { ...result.credentials, lineage: crypto.randomUUID(), revision: 0 };
+		this.session = {
+			...result.credentials,
+			lineage: crypto.randomUUID(),
+			channelKey: crypto.randomUUID(),
+			revision: 0
+		};
 		try {
-			this.storage.setItem(storageKey, JSON.stringify(this.session));
-			this.openChannel(this.session, true);
+			try {
+				this.storage.setItem(storageKey, JSON.stringify(this.session));
+			} catch {
+				throw new AuthError('storage-unavailable');
+			}
+			try {
+				this.openChannel(this.session, true);
+			} catch (error) {
+				if (error instanceof AuthError) throw error;
+				throw new AuthError('coordination-unavailable');
+			}
 			this.notify();
-		} catch {
+		} catch (error) {
 			this.clear();
-			throw new AuthError('unavailable');
+			throw error instanceof AuthError ? error : new AuthError('unavailable');
 		}
 		return 'authenticated';
 	}
@@ -240,6 +276,7 @@ export class SessionManager {
 		};
 		const revoke = async () => {
 			let latest = this.session?.lineage === current.lineage ? this.session : current;
+			let coordinationConfirmed = true;
 			if (typeof window !== 'undefined') {
 				try {
 					if (this.generation === generation && this.session?.lineage === current.lineage)
@@ -252,40 +289,55 @@ export class SessionManager {
 						this.markerKey(current.lineage),
 						JSON.stringify({ state: 'invalidated', revision: latest.revision })
 					);
+				} catch {
+					coordinationConfirmed = false;
+				}
+				try {
 					const existing = this.session?.lineage === current.lineage ? this.channel : null;
-					const channel = existing ?? new BroadcastChannel(`auth-guide.session.${current.lineage}`);
+					const channel =
+						existing ?? new BroadcastChannel(`auth-guide.session.${current.channelKey}`);
 					channel.postMessage({ type: 'invalidated' });
 					if (!existing) channel.close();
 				} catch {
-					clearCurrent();
-					return false;
+					coordinationConfirmed = false;
 				}
 			}
 			clearCurrent();
 			if (Date.parse(latest.access_expires_at) <= Date.now()) return false;
 			try {
 				await this.api.logout(latest.access_token);
-				return true;
+				return coordinationConfirmed;
 			} catch {
 				return false;
 			}
 		};
 		if (typeof window === 'undefined') return revoke();
 		if (!navigator.locks) {
-			this.clear();
+			clearCurrent();
 			return false;
 		}
-		return navigator.locks.request(`auth-guide.session.${current.lineage}`, revoke);
+		try {
+			return await navigator.locks.request(`auth-guide.session.${current.lineage}`, revoke);
+		} catch {
+			clearCurrent();
+			return false;
+		}
 	}
 
-	async restore(): Promise<'authenticated' | 'signed-out'> {
+	async restore(): Promise<
+		| 'authenticated'
+		| 'signed-out'
+		| 'unavailable'
+		| 'storage-unavailable'
+		| 'coordination-unavailable'
+	> {
 		const generation = this.generation;
 		let value: unknown;
 		try {
 			value = JSON.parse(this.storage.getItem(storageKey) ?? 'null');
-		} catch {
+		} catch (error) {
 			this.clear();
-			return 'signed-out';
+			return error instanceof SyntaxError ? 'signed-out' : 'storage-unavailable';
 		}
 		if (!validSession(value) || Date.parse(value.refresh_expires_at) <= Date.now()) {
 			this.clear();
@@ -302,9 +354,12 @@ export class SessionManager {
 				if (generation !== this.generation) return 'signed-out';
 				this.session = restored;
 			}
-		} catch {
+		} catch (error) {
 			if (generation === this.generation) this.clear();
-			return 'signed-out';
+			if (error instanceof AuthError && error.kind === 'unauthorized') return 'signed-out';
+			if (error instanceof AuthError && error.kind === 'storage-unavailable')
+				return 'storage-unavailable';
+			return 'coordination-unavailable';
 		}
 		const current = this.session;
 		if (!current) return 'signed-out';
@@ -317,7 +372,17 @@ export class SessionManager {
 				return 'signed-out';
 			this.notify();
 			return 'authenticated';
-		} catch {
+		} catch (error) {
+			if (
+				error instanceof AuthError &&
+				error.kind === 'unavailable' &&
+				generation === this.generation
+			) {
+				this.session = null;
+				this.channel?.close();
+				this.channel = null;
+				return 'unavailable';
+			}
 			if (generation === this.generation) this.clear();
 			return 'signed-out';
 		}
