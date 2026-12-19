@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1797566830,
 	"activated_at": 1797591823,
 	"progress": {
@@ -15,9 +15,19 @@
 		"status": "resolved",
 		"findings": 0
 	},
-	"delivery": null,
+	"delivery": {
+		"model": "upstream-branch",
+		"branch": "feature/7-add-initial-login",
+		"target_branch": "main",
+		"remote": "origin",
+		"commit": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d",
+		"merge_request": {
+			"id": 11,
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11"
+		}
+	},
 	"relationships": [],
 	"dependencies": [],
-	"updated_at": 1797647829,
+	"updated_at": 1797650216,
 	"revision_note": "Clarify broadcast persistence and blocked session-storage initialization from accepted findings R3 and R4."
 }
