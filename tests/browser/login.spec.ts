@@ -94,3 +94,37 @@ for (const initialPath of ['/login', '/account']) {
 		await expect(page.getByText('You are signed in.')).toHaveCount(0);
 	});
 }
+
+test('reports a provider outage and retains a valid stored session', async ({ page }) => {
+	await page.addInitScript(
+		(saved) => {
+			sessionStorage.setItem('auth-guide.session', JSON.stringify(saved));
+			localStorage.setItem(
+				'auth-guide.coordination.id',
+				JSON.stringify({ state: 'ready', revision: 0 })
+			);
+		},
+		{ ...credentials, lineage: 'id', channelKey: 'key', revision: 0 }
+	);
+	await page.route('**/v1/sessions/me', (route) => route.fulfill({ status: 503 }));
+	await page.goto('/login');
+	await expect(page.getByRole('alert')).toContainText(/service.*unavailable/i);
+	expect(await page.evaluate(() => sessionStorage.getItem('auth-guide.session'))).not.toBeNull();
+});
+
+test('explains when browser storage writes are blocked during login', async ({ page }) => {
+	await page.route('**/v1/sessions/login', (route) => route.fulfill({ json: credentials }));
+	await page.addInitScript(() => {
+		const original = Storage.prototype.setItem;
+		Storage.prototype.setItem = function (key, value) {
+			if (this === sessionStorage && key === 'auth-guide.session')
+				throw new DOMException('blocked', 'SecurityError');
+			return original.call(this, key, value);
+		};
+	});
+	await page.goto('/login');
+	await page.getByLabel('Email').fill('member@example.test');
+	await page.getByLabel('Password').fill('password');
+	await page.getByRole('button', { name: 'Sign in' }).click();
+	await expect(page.getByRole('alert')).toContainText(/browser.*storage/i);
+});

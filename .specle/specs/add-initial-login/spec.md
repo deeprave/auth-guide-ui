@@ -8,7 +8,7 @@ The outcome is the user-observable behaviour described in [requirements.md](requ
 
 ## Boundaries and assumptions
 
-Verification-cookie handling, password change, recovery and signup are separately scoped; no future change is a prerequisite. The exact UI for the password-change flag and session recovery belongs in design.
+Verification-cookie handling, password change, recovery and signup are separately scoped; no future change is a prerequisite. Accepted review follow-up also covers the GitHub CI migration included in the same delivery. Historical GitLab work remains independently hosted.
 
 ## Evidence and verification
 

@@ -14,3 +14,12 @@
 - [x] 11. Add a browser regression test and settle failed cross-tab credential persistence, release its coordination lock and fail closed without clearing newer sessions (`src/lib/auth/`, browser tests).
 - [x] 12. Add a cross-tab browser regression and fail closed with subscriber notification when persisting a broadcast session update fails (`src/lib/auth/`, browser tests).
 - [x] 13. Add browser regressions and handle denied session-storage access during login and protected-route initialization with a clear recovery message (`src/routes/`, `src/lib/auth/`, browser tests).
+
+## Accepted review follow-up
+
+- [x] 14. Reject authentication API redirects and test credential-bearing 307/308 responses through public client behaviour (GH2).
+- [x] 15. Redesign duplicated-tab credential handoff to prevent access through discoverable same-origin coordination; test allowed and unrelated tab behaviour, preserving rotation safety (GH1).
+- [x] 16. Make logout independently attempt backend revocation and peer notification despite coordination failures, handle lock rejection, and report unconfirmed logout; test race and failure cases (GH5, GH9).
+- [x] 17. Distinguish unusable sessions from recoverable provider outages, coordinate peer invalidation when appropriate, and provide actionable storage and coordination guidance (GH6, GH7, GH11).
+- [x] 18. Exercise the local proxy timeout and partial-response boundaries; fix and regress any client response that fails to terminate (GH10).
+- [x] 19. Remove obsolete GitLab CI configuration from the delivered repository and replace the CI test bootstrap literal with a runtime-generated value; verify the GitHub workflow and document any remaining historical GitGuardian incident (GH12, GG1).

@@ -430,7 +430,7 @@ test('a failed cross-tab credential write rejects the restore and releases the l
 		};
 	}, old);
 	expect(outcome).toEqual({
-		result: 'signed-out',
+		result: 'storage-unavailable',
 		lockAvailable: true,
 		active: false,
 		stored: false
@@ -507,4 +507,141 @@ test('a failed broadcast update signs out the affected tab and notifies its subs
 			}))
 		)
 		.toEqual({ active: false, stored: false, notifications: 1 });
+});
+
+test('a same-origin page cannot obtain tokens using a discovered lineage', async ({
+	page,
+	context
+}) => {
+	await context.route('**/v1/sessions/login', (route) => route.fulfill({ json: initial }));
+	await page.goto('/tests/browser/fixtures/session.html');
+	await page.evaluate(async () => {
+		const { SessionManager } = await import('/src/lib/auth/session.ts');
+		const manager = new SessionManager(sessionStorage);
+		Object.assign(window, { testSession: manager });
+		await manager.login('member@example.test', 'x');
+	});
+	const other = await context.newPage();
+	await other.goto('/tests/browser/fixtures/session.html');
+	const response = await other.evaluate(async () => {
+		const key = Object.keys(localStorage).find((entry) =>
+			entry.startsWith('auth-guide.coordination.')
+		)!;
+		const lineage = key.slice('auth-guide.coordination.'.length);
+		const channel = new BroadcastChannel(`auth-guide.session.${lineage}`);
+		return await new Promise((resolve) => {
+			const timer = setTimeout(() => {
+				channel.close();
+				resolve(null);
+			}, 300);
+			channel.onmessage = (event) => {
+				clearTimeout(timer);
+				channel.close();
+				resolve(event.data);
+			};
+			channel.postMessage({ type: 'request', id: 'probe' });
+		});
+	});
+	expect(response).toBeNull();
+});
+
+test('logout still revokes the server session when the coordination marker cannot be written', async ({
+	page,
+	context
+}) => {
+	let revocations = 0;
+	await context.route('**/v1/sessions/login', (route) => route.fulfill({ json: initial }));
+	await context.route('**/v1/sessions/me', (route) => {
+		if (route.request().method() === 'DELETE') revocations++;
+		return route.fulfill({ status: 204 });
+	});
+	await page.goto('/tests/browser/fixtures/session.html');
+	const result = await page.evaluate(async () => {
+		const { SessionManager } = await import('/src/lib/auth/session.ts');
+		const manager = new SessionManager(sessionStorage);
+		await manager.login('member@example.test', 'x');
+		const original = Storage.prototype.setItem;
+		Storage.prototype.setItem = function (key, value) {
+			if (this === localStorage && key.startsWith('auth-guide.coordination.'))
+				throw new Error('storage unavailable');
+			return original.call(this, key, value);
+		};
+		try {
+			return { confirmed: await manager.logout(), active: manager.current() !== null };
+		} finally {
+			Storage.prototype.setItem = original;
+		}
+	});
+	expect(result).toEqual({ confirmed: false, active: false });
+	expect(revocations).toBe(1);
+});
+
+test('logout clears local credentials if the browser rejects the lock request', async ({
+	page,
+	context
+}) => {
+	await context.route('**/v1/sessions/login', (route) => route.fulfill({ json: initial }));
+	await page.goto('/tests/browser/fixtures/session.html');
+	const result = await page.evaluate(async () => {
+		const { SessionManager } = await import('/src/lib/auth/session.ts');
+		const manager = new SessionManager(sessionStorage);
+		await manager.login('member@example.test', 'x');
+		const original = navigator.locks.request;
+		navigator.locks.request = (() =>
+			Promise.reject(new Error('lock rejected'))) as typeof navigator.locks.request;
+		try {
+			return {
+				confirmed: await manager.logout(),
+				active: manager.current() !== null,
+				stored: sessionStorage.getItem('auth-guide.session')
+			};
+		} finally {
+			navigator.locks.request = original;
+		}
+	});
+	expect(result).toEqual({ confirmed: false, active: false, stored: null });
+});
+
+test('an invalid refresh signs out participating tabs', async ({ page, context }) => {
+	await context.route('**/v1/sessions/login', (route) => route.fulfill({ json: initial }));
+	await context.route('**/v1/sessions/me', (route) =>
+		route.fulfill({ json: { account_id: 'id', grants: [], notifications: [] } })
+	);
+	await context.route('**/v1/sessions/refresh', (route) => route.fulfill({ status: 401 }));
+	await page.goto('/tests/browser/fixtures/session.html');
+	await page.evaluate(async () => {
+		const { SessionManager } = await import('/src/lib/auth/session.ts');
+		const manager = new SessionManager(sessionStorage);
+		Object.assign(window, { testSession: manager });
+		await manager.login('member@example.test', 'x');
+	});
+	const popupPromise = page.waitForEvent('popup');
+	await page.evaluate(() => window.open('/tests/browser/fixtures/session.html', '_blank'));
+	const popup = await popupPromise;
+	await popup.waitForLoadState();
+	await popup.evaluate(async () => {
+		const { SessionManager } = await import('/src/lib/auth/session.ts');
+		const manager = new SessionManager(sessionStorage);
+		Object.assign(window, { testSession: manager });
+		await manager.restore();
+	});
+	await page.evaluate(async () => {
+		const manager = (
+			window as Window & { testSession: import('../../src/lib/auth/session').SessionManager }
+		).testSession;
+		try {
+			await manager.refresh();
+		} catch {
+			/* expected */
+		}
+	});
+	await expect
+		.poll(() =>
+			popup.evaluate(() =>
+				(
+					window as Window & { testSession: import('../../src/lib/auth/session').SessionManager }
+				).testSession.current()
+			)
+		)
+		.toBeNull();
 });

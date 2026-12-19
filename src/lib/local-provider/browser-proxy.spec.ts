@@ -38,6 +38,12 @@ describe('same-origin provider proxy', () => {
 		const upstream = createHttpsServer(
 			{ key: await readFile(key), cert: await readFile(cert) },
 			(req, res) => {
+				if (req.url === '/v1/stall') return;
+				if (req.url === '/v1/partial') {
+					res.writeHead(200, { 'content-type': 'text/plain' });
+					res.write('partial');
+					return;
+				}
 				res.writeHead(200, { 'content-type': 'application/json' });
 				res.end(JSON.stringify({ path: req.url, authorization: req.headers.authorization }));
 			}
@@ -59,6 +65,7 @@ describe('same-origin provider proxy', () => {
 			plugins: [
 				browserProviderProxy({
 					root,
+					timeoutMs: 150,
 					profile: 'ui-test',
 					targets: {
 						'ui-test': `https://localhost:${address.port}`,
@@ -79,6 +86,14 @@ describe('same-origin provider proxy', () => {
 				path: '/v1/sessions/me',
 				authorization: 'Bearer fixture'
 			});
+			const stalled = await fetch(`http://127.0.0.1:${port.port}/v1/stall`, {
+				signal: AbortSignal.timeout(2000)
+			});
+			expect(stalled.status).toBe(502);
+			const partial = await fetch(`http://127.0.0.1:${port.port}/v1/partial`, {
+				signal: AbortSignal.timeout(2000)
+			});
+			await expect(partial.text()).rejects.toThrow();
 			await writeFile(
 				path.join(testDir, 'ui-test-certificates.json'),
 				JSON.stringify({ ca: { certificate_pem: 'invalid CA' } })

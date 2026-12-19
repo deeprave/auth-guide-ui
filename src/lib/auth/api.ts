@@ -1,4 +1,9 @@
-export type AuthErrorKind = 'unauthorized' | 'unavailable' | 'invalid-response';
+export type AuthErrorKind =
+	| 'unauthorized'
+	| 'unavailable'
+	| 'invalid-response'
+	| 'storage-unavailable'
+	| 'coordination-unavailable';
 
 export class AuthError extends Error {
 	constructor(readonly kind: AuthErrorKind) {
@@ -43,7 +48,7 @@ export class AuthApi {
 	private async request(path: string, options: RequestInit): Promise<Response> {
 		let response: Response;
 		try {
-			response = await this.fetcher(path, { ...options, cache: 'no-store' });
+			response = await this.fetcher(path, { ...options, cache: 'no-store', redirect: 'error' });
 		} catch {
 			throw new AuthError('unavailable');
 		}

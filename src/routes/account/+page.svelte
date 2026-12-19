@@ -21,7 +21,9 @@
 		});
 		void manager.restore().then((result) => {
 			if (result !== 'authenticated') {
-				void goto(resolve('/login'), { replace: true });
+				void goto(resolve(result === 'signed-out' ? '/login' : `/login?recovery=${result}`), {
+					replace: true
+				});
 				return;
 			}
 			passwordChange = manager.current()?.must_change_password ?? false;

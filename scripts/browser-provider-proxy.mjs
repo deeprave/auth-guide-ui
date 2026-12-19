@@ -7,7 +7,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const defaultTargets = { 'ui-dev': 'https://localhost:9443', 'ui-test': 'https://localhost:9444' };
 
 /**
- * @param {{root?: string, profile?: string, targets?: Record<string, string>}} [options]
+ * @param {{root?: string, profile?: string, targets?: Record<string, string>, timeoutMs?: number}} [options]
  * @returns {import('vite').Plugin}
  */
 export function browserProviderProxy(options = {}) {
@@ -36,19 +36,27 @@ export function browserProviderProxy(options = {}) {
 							path: req.url,
 							headers: { ...req.headers, host: target.host },
 							ca,
-							timeout: 10_000
+							timeout: options.timeoutMs ?? 10_000
 						},
 						(reply) => {
 							res.writeHead(reply.statusCode ?? 502, reply.headers);
+							reply.on('error', () => res.destroy());
+							reply.on('aborted', () => res.destroy());
 							reply.pipe(res);
 						}
 					);
 					const fail = () => {
-						if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain' });
-						if (!res.writableEnded)
-							res.end('Local provider unavailable or certificate not trusted.');
+						if (res.headersSent) {
+							if (!res.writableEnded) res.destroy();
+							return;
+						}
+						res.writeHead(502, { 'content-type': 'text/plain' });
+						res.end('Local provider unavailable or certificate not trusted.');
 					};
-					upstream.on('timeout', () => upstream.destroy());
+					upstream.on('timeout', () => {
+						fail();
+						upstream.destroy();
+					});
 					upstream.on('error', fail);
 					req.on('aborted', () => upstream.destroy());
 					req.pipe(upstream);
