@@ -1,0 +1,611 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-initial-login-review",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "4a9d4d9e9b67082c3a2f0b2c27645df1b217743d3bb09d11b71e2b8aa3ef4d32",
+			"reviewed_at": 1797643532,
+			"outcome": "request-changes"
+		},
+		{
+			"id": "independent-initial-login-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "3cd4aed381e721754d9eff6b357647d2d6a1f359e2fab9c7db6bbf9be5b0c4dd",
+			"reviewed_at": 1797645868,
+			"outcome": "request-changes"
+		},
+		{
+			"id": "independent-initial-login-storage-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "495ae1df1abb25285b2c21336353ef5bdbf429ee197cad93b6ad0511a57102aa",
+			"reviewed_at": 1797647829,
+			"outcome": "approve"
+		},
+		{
+			"id": "github-sourcery-4987405654",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405654",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "github-sourcery-4987405656",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405656",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "github-sourcery-4987405660",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405660",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "github-sourcery-4987405664",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405664",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "gitlab-sourcery-4526642995",
+			"system": "gitlab",
+			"kind": "review-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11#note_4526642995",
+			"revision": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d"
+		},
+		{
+			"id": "github-sourcery-4987405666",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405666",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "gitlab-sourcery-4526642968",
+			"system": "gitlab",
+			"kind": "review-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11#note_4526642968",
+			"revision": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d"
+		},
+		{
+			"id": "github-sourcery-4987405670",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405670",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "gitlab-sourcery-4526642957",
+			"system": "gitlab",
+			"kind": "review-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11#note_4526642957",
+			"revision": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d"
+		},
+		{
+			"id": "github-sourcery-4987405672",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405672",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "gitlab-sourcery-4526642974",
+			"system": "gitlab",
+			"kind": "review-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11#note_4526642974",
+			"revision": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d"
+		},
+		{
+			"id": "github-sourcery-4987405674",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405674",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "gitlab-sourcery-4526642979",
+			"system": "gitlab",
+			"kind": "review-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11#note_4526642979",
+			"revision": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d"
+		},
+		{
+			"id": "github-sourcery-4987405679",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405679",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "github-sourcery-4987405683",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405683",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "github-sourcery-4987405686",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405686",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "gitlab-sourcery-4526642988",
+			"system": "gitlab",
+			"kind": "review-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11#note_4526642988",
+			"revision": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d"
+		},
+		{
+			"id": "github-sourcery-4987405689",
+			"system": "github",
+			"kind": "review-comment",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#discussion_r4987405689",
+			"revision": "4104b938b81c8d6badaa4099a3d5e01708c076907a5158c539c42df1877a424d",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "github-gitguardian-43578221",
+			"system": "github",
+			"kind": "security-alert",
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/3#issuecomment-7865413891",
+			"revision": "8001c251946c068bc1a8f500cc54f0e61285e72beba8054aaa989179ec554d65",
+			"reviewed_at": 1797676713
+		},
+		{
+			"id": "gitlab-sourcery-4526643166",
+			"system": "gitlab",
+			"kind": "review-comment",
+			"url": "https://gitlab.com/Uniquode/auth-guide-ui/-/merge_requests/11#note_4526643166",
+			"revision": "df4f1a9890baf4185231fbc22b81e8f33115e674265c09fa3223f5b00c71078d"
+		},
+		{
+			"id": "independent-github-review-followup",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "working-tree-sha256:a9c3bbb40cd95c9271ab469ccd538c78babd8db288eb87c6b5fe2ab9514775c5",
+			"reviewed_at": 1797678471,
+			"outcome": "approve"
+		},
+		{
+			"id": "independent-github-followup-fixture-rereview",
+			"system": "local",
+			"kind": "independent-review",
+			"revision": "4d2a7e646bff9f382076976a0bc7e949d9ff2fd7aafb96500be4f3bb1fdc4319",
+			"reviewed_at": 1797719520,
+			"outcome": "approve"
+		}
+	],
+	"items": [
+		{
+			"id": "R1",
+			"source_ids": ["independent-initial-login-review"],
+			"severity": "P2",
+			"description": "A pending logout can clear a newer login",
+			"evidence": "src/lib/auth/session.ts:229-251",
+			"analysis": "An old logout waits for its lineage lock; a later login can establish a different session before that logout unconditionally clears the current credentials and may send invalidation through the newer channel.",
+			"recommendation": "Guard cleanup and choose the channel using the captured generation and lineage.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Protect a newer login from cleanup or invalidation by an earlier logout.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Regression covered and corrected in the selected change."
+		},
+		{
+			"id": "R2",
+			"source_ids": ["independent-initial-login-review"],
+			"severity": "P2",
+			"description": "A storage write failure can leave the coordination lock held indefinitely",
+			"evidence": "src/lib/auth/session.ts:131-144",
+			"analysis": "A BroadcastChannel response cancels its timeout before writing session storage; if the write throws, the pending promise never settles and its Web Lock remains held.",
+			"recommendation": "Reject the pending operation on storage failure and fail closed.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Release coordination locks and fail closed when persisting updated credentials fails.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Regression covered and corrected in the selected change."
+		},
+		{
+			"id": "R3",
+			"source_ids": ["independent-initial-login-rereview"],
+			"severity": "P2",
+			"description": "Failed persistence of a broadcast update leaves a tab authenticated with stale storage",
+			"evidence": "src/lib/auth/session.ts:97-104",
+			"analysis": "The update handler replaces the in-memory credentials before writing session storage. If the write fails it throws, leaving the tab authenticated with stale stored credentials and no notification.",
+			"recommendation": "Handle a failed update write by clearing the affected session and notifying subscribers; cover it with a broadcast storage-failure test.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Fail closed and notify subscribers when persisting a broadcast update fails.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Regression tested and corrected in the selected change."
+		},
+		{
+			"id": "R4",
+			"source_ids": ["independent-initial-login-rereview"],
+			"severity": "P2",
+			"description": "Blocked session storage leaves login disabled without a recovery message",
+			"evidence": "src/lib/auth/browser.ts:7 and src/routes/login/+page.svelte:21-31",
+			"analysis": "Accessing window.sessionStorage may throw before the login page establishes its promise chain, leaving initialization unfinished and the form disabled without guidance.",
+			"recommendation": "Handle storage acquisition failure and show a usable sign-in or browser-settings error.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Explain blocked browser session storage instead of leaving login initialization stuck.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Regression tested and corrected in the selected change."
+		},
+		{
+			"id": "GH1",
+			"source_ids": ["github-sourcery-4987405654"],
+			"severity": "P2",
+			"description": "Cross-tab refresh exposes bearer tokens",
+			"evidence": "src/lib/auth/session.ts:88",
+			"analysis": "A same-origin page can discover a lineage in localStorage and request bearer credentials through its BroadcastChannel without access to the authenticated tab sessionStorage.",
+			"recommendation": "Revisit cross-tab coordination to restrict credential sharing.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Prevent unrelated same-origin pages from obtaining session credentials via coordination.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GH2",
+			"source_ids": ["github-sourcery-4987405656"],
+			"severity": "P2",
+			"description": "Redirects can expose credentials",
+			"evidence": "src/lib/auth/api.ts:46",
+			"analysis": "Login and refresh submit credential-bearing POST bodies through fetch with default redirect handling, so a 307 or 308 may forward a body to another origin.",
+			"recommendation": "Reject redirects for authentication API requests and cover the behaviour.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Prevent credentials being forwarded by redirects.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GH3",
+			"source_ids": ["github-sourcery-4987405660"],
+			"severity": "P3",
+			"description": "Superseded login remains active",
+			"evidence": "src/lib/auth/session.ts:214",
+			"analysis": "A successful stale login response is discarded without revoking the issued server session.",
+			"recommendation": "Best-effort revoke the discarded session without affecting the newer session.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "The session expires quickly and the residual effect is small.",
+			"outcome": "Declined during triage."
+		},
+		{
+			"id": "GH4",
+			"source_ids": ["github-sourcery-4987405664", "gitlab-sourcery-4526642995"],
+			"severity": "P3",
+			"description": "Failed login leaves a server session",
+			"evidence": "src/lib/auth/session.ts:226",
+			"analysis": "Failed storage or coordination setup after successful login clears local credentials without revoking the issued session.",
+			"recommendation": "Decline because the unused session expires and has limited residual effect.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "The unused server session expires and has limited residual effect, consistent with GH3.",
+			"outcome": "Declined during triage."
+		},
+		{
+			"id": "GH5",
+			"source_ids": ["github-sourcery-4987405666", "gitlab-sourcery-4526642968"],
+			"severity": "P3",
+			"description": "Logout leaves sessions active",
+			"evidence": "src/lib/auth/session.ts:261",
+			"analysis": "A failed invalidation marker or broadcast setup causes logout to return before backend revocation, potentially leaving peer tabs and the server session active.",
+			"recommendation": "Attempt revocation and notification independently, reporting an unconfirmed logout when needed.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Attempt backend revocation and peer notification despite coordination failures.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GH6",
+			"source_ids": ["github-sourcery-4987405670", "gitlab-sourcery-4526642957"],
+			"severity": "P3",
+			"description": "Failed refresh leaves peer tabs signed in",
+			"evidence": "src/lib/auth/session.ts:196",
+			"analysis": "Refresh failure clears the current tab without notifying peers sharing its lineage.",
+			"recommendation": "Coordinate peer invalidation when refresh failure makes the session unusable, distinguishing transient failures if recovery supports them.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Prevent peer tabs remaining authenticated after their shared session becomes unusable.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GH7",
+			"source_ids": ["github-sourcery-4987405672", "gitlab-sourcery-4526642974"],
+			"severity": "P3",
+			"description": "Temporary outages erase valid sessions",
+			"evidence": "src/lib/auth/session.ts:321",
+			"analysis": "Restoration clears stored credentials on inspection or refresh errors including temporary provider or network outages.",
+			"recommendation": "Distinguish unavailable services from invalid sessions, preserve credentials where safe, and display an outage state.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Avoid unnecessary sign-in after temporary outages while preserving safe session behaviour.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GH8",
+			"source_ids": ["github-sourcery-4987405674", "gitlab-sourcery-4526642979"],
+			"severity": "P3",
+			"description": "New session refresh joins stale request",
+			"evidence": "src/lib/auth/session.ts:160",
+			"analysis": "The manager-wide refresh promise can be reused by a new session while an older session refresh remains pending.",
+			"recommendation": "Associate in-flight refresh with its session lineage and generation.",
+			"state": "decided",
+			"decision": "decline",
+			"route": null,
+			"rationale": "User declined the proposed change.",
+			"outcome": "Declined during triage."
+		},
+		{
+			"id": "GH9",
+			"source_ids": ["github-sourcery-4987405679"],
+			"severity": "P3",
+			"description": "Logout can remain stuck",
+			"evidence": "src/routes/account/+page.svelte:36",
+			"analysis": "A rejected Web Locks request propagates out of logout; the account page leaves its busy state set and remains authenticated.",
+			"recommendation": "Handle lock rejection, clear local credentials, and navigate with an unconfirmed logout result.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Avoid a stuck logout and clear local credentials on lock failure.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GH10",
+			"source_ids": ["github-sourcery-4987405683"],
+			"severity": "P3",
+			"description": "Timed-out requests hang",
+			"evidence": "scripts/browser-provider-proxy.mjs:51",
+			"analysis": "The timeout handler destroys the upstream request; a local no-response Node experiment emitted ECONNRESET, which invokes the registered error handler. Partial-response behaviour remains unverified.",
+			"recommendation": "Investigate timeout and response termination, and ensure the client does not hang.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "User accepted the finding despite the no-response experiment; investigate and address timeout behaviour.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GH11",
+			"source_ids": [
+				"github-sourcery-4987405686",
+				"gitlab-sourcery-4526642988",
+				"gitlab-sourcery-4526643166"
+			],
+			"severity": "P3",
+			"description": "Storage failures give no recovery guidance",
+			"evidence": "src/lib/auth/session.ts:226",
+			"analysis": "Storage operation and missing coordination failures can be reported as service outages or ordinary sign-out, without actionable browser guidance.",
+			"recommendation": "Distinguish storage and coordination failures and show appropriate guidance.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Give users accurate recovery guidance for browser storage and coordination failures.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GH12",
+			"source_ids": ["github-sourcery-4987405689"],
+			"severity": "P3",
+			"description": "GitLab validation remains active",
+			"evidence": ".gitlab/ci/node-quality.yml:30",
+			"analysis": "GitLab CI configuration remains in the migrated repository. Removing it from GitHub does not disable the independently hosted GitLab project.",
+			"recommendation": "Remove GitLab CI configuration that is no longer needed.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "User confirmed that the GitLab CI configuration is no longer needed and should be removed.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		},
+		{
+			"id": "GG1",
+			"source_ids": ["github-gitguardian-43578221"],
+			"severity": "P5",
+			"description": "GitGuardian reports a generic password in CI test bootstrap",
+			"evidence": ".github/workflows/test.yml:89-91",
+			"analysis": "The reported literal is a synthetic value written into the temporary CI keyring to initialise an isolated test environment; it is not a production credential.",
+			"recommendation": "Generate a fresh disposable bootstrap value at runtime; assess the historical incident separately.",
+			"state": "decided",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Avoid hard-coded password-like test values and future scanner alerts; the existing historical alert may require separate disposition.",
+			"dispatch": {
+				"workflow": "revise",
+				"execution": "in-place",
+				"state": "completed",
+				"target": "add-initial-login"
+			},
+			"outcome": "Implemented and verified in the approved follow-up; delivery is on PR #3."
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797645868,
+			"source_ids": ["independent-initial-login-review"],
+			"item_ids": ["R1", "R2"],
+			"counts": {
+				"total": 2,
+				"accepted": 2,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 2,
+				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797647829,
+			"source_ids": ["independent-initial-login-rereview"],
+			"item_ids": ["R3", "R4"],
+			"counts": {
+				"total": 2,
+				"accepted": 2,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 2,
+				"completed": 2,
+				"pending": 0,
+				"failed": 0
+			}
+		},
+		{
+			"outcome": "follow-up-complete",
+			"resolved_at": 1797719520,
+			"source_ids": [
+				"github-sourcery-4987405654",
+				"github-sourcery-4987405656",
+				"github-sourcery-4987405660",
+				"github-sourcery-4987405664",
+				"gitlab-sourcery-4526642995",
+				"github-sourcery-4987405666",
+				"gitlab-sourcery-4526642968",
+				"github-sourcery-4987405670",
+				"gitlab-sourcery-4526642957",
+				"github-sourcery-4987405672",
+				"gitlab-sourcery-4526642974",
+				"github-sourcery-4987405674",
+				"gitlab-sourcery-4526642979",
+				"github-sourcery-4987405679",
+				"github-sourcery-4987405683",
+				"github-sourcery-4987405686",
+				"gitlab-sourcery-4526642988",
+				"gitlab-sourcery-4526643166",
+				"github-sourcery-4987405689",
+				"github-gitguardian-43578221"
+			],
+			"item_ids": [
+				"GH1",
+				"GH2",
+				"GH3",
+				"GH4",
+				"GH5",
+				"GH6",
+				"GH7",
+				"GH8",
+				"GH9",
+				"GH10",
+				"GH11",
+				"GH12",
+				"GG1"
+			],
+			"counts": {
+				"total": 13,
+				"accepted": 10,
+				"varied": 0,
+				"no_action": 3,
+				"dispatched": 10,
+				"completed": 10,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

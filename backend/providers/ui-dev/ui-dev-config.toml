@@ -2,6 +2,7 @@
 listen = "https://localhost:9443"
 address = "https://localhost:9443"
 log_cli = true
+email_template_dir = "../../email-templates"
 recovery_public_url = "https://localhost:9443/v1/password-recovery/confirm"
 reset_url = "https://localhost:3000/reset"
 

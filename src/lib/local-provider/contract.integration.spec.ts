@@ -5,6 +5,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+import { createServer } from 'vite';
+
+import { AuthApi } from '../auth/api';
+import { browserProviderProxy } from '../../../scripts/browser-provider-proxy.mjs';
 
 import { providerRequest } from '../../../scripts/local-provider.mjs';
 
@@ -91,6 +95,62 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 		await provider('teardown', 'ui-test');
 		await expect(access(journal)).rejects.toMatchObject({ code: 'ENOENT' });
 	}, 30_000);
+
+	it('exercises browser login through the isolated provider proxy', async () => {
+		const unavailableRecipient = `login-${randomBytes(12).toString('hex')}@example.com`;
+		const fixturePassword = randomBytes(24).toString('base64url');
+		await provider('teardown', 'ui-test');
+		try {
+			await provider('start', 'ui-test');
+			const token = await secret('operator-token');
+			const initialPassword = await secret('initial-password');
+			const metadata = JSON.parse(
+				await readFile('backend/providers/ui-test/ui-test-certificates.json', 'utf8')
+			);
+			const request = async (pathname: string, bearer?: string, options = {}) =>
+				(await providerRequest(
+					'https://localhost:9444',
+					metadata.ca.certificate_pem,
+					pathname,
+					bearer,
+					options
+				)) as { status: number; body: string };
+			const proxy = await createServer({
+				configFile: false,
+				plugins: [browserProviderProxy({ profile: 'ui-test' })],
+				server: { host: '127.0.0.1', port: 0 }
+			});
+			try {
+				await proxy.listen();
+				const bound = proxy.httpServer?.address();
+				if (!bound || typeof bound === 'string') throw new Error('Proxy did not listen');
+				const base = `http://127.0.0.1:${bound.port}`;
+				const api = new AuthApi((input, init) => fetch(new URL(String(input), base), init));
+				const login = await api.login('ui-test-admin@example.com', initialPassword);
+				expect(login.kind).toBe('authenticated');
+				if (login.kind !== 'authenticated') throw new Error('Admin login failed');
+				await api.inspect(login.credentials.access_token);
+				const refreshed = await api.refresh(login.credentials.refresh_token);
+				await api.inspect(refreshed.access_token);
+				await api.logout(refreshed.access_token);
+				await expect(api.inspect(refreshed.access_token)).rejects.toMatchObject({
+					kind: 'unauthorized'
+				});
+				const pending = await request('/v1/accounts', token, {
+					method: 'POST',
+					body: { email: unavailableRecipient, grants: [], password: fixturePassword }
+				});
+				expect(pending.status).toBe(201);
+				expect((await api.login(unavailableRecipient, fixturePassword)).kind).toBe(
+					'verification-requested'
+				);
+			} finally {
+				await proxy.close();
+			}
+		} finally {
+			await provider('teardown', 'ui-test');
+		}
+	}, 120_000);
 
 	it('sets up an isolated provider and exercises authenticated access', async () => {
 		const marker = `integration-${randomBytes(12).toString('hex')}`;
