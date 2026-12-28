@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "approved",
+	"status": "committed",
 	"created_at": 1797566830,
 	"activated_at": 1797591823,
 	"progress": {
@@ -20,7 +20,7 @@
 		"branch": "feature/consolidate-login-github",
 		"target_branch": "main",
 		"remote": "origin",
-		"commit": "06025d8829276a1d1fd728a39110369d3296165200d1393e21bb35668ea392c1",
+		"commit": "422ca9e0ed7ac15a39d0821fc44c8ff9774299b8a1f74104b39340d479dce633",
 		"pull_request": {
 			"id": 5,
 			"url": "https://github.com/deeprave/auth-guide-ui/pull/5"
@@ -33,8 +33,8 @@
 	},
 	"relationships": [],
 	"dependencies": [],
-	"updated_at": 1798436050,
-	"revision_note": "CSRF follow-up verified and review decisions resolved; revised work awaits commit.",
+	"updated_at": 1798436342,
+	"revision_note": "Cookie-session follow-up delivered on the existing PR branch.",
 	"previous_deliveries": [
 		{
 			"model": "upstream-branch",
