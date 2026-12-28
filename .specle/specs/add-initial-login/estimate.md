@@ -2,16 +2,12 @@
 
 ## Size: L
 
-Approximately 6–10 new files for the login route, authenticated destination, session and API client, and behavioural tests; approximately 4–7 existing files for application layout, local integration, configuration and documentation. Expect 7–10 tasks.
+The revision replaces the browser token coordinator, adapts the login and account routes, updates the local HTTPS proxy and provider setup, and replaces browser and provider integration tests. The work spans the existing eight planned tasks and retains unrelated CI, styling and delivery changes.
 
 ## Confidence and risks
 
-Medium. This is the first browser authentication flow and introduces a typed API boundary, three credentials with different purposes, browser-only persistence, access expiry, refresh-token rotation and logout. The backend returns a neutral verification-requested response for unverified accounts and does not enforce the password-change flag. Browser-to-provider transport and TLS need an explicit design because the local services use different ports and the backend does not currently configure CORS. Session races and secret-safe error reporting need observable tests.
+Medium. The backend owns sessions and provider credentials; browser work covers Secure cookies, CSRF, session inspection and error handling. Main risks are same-origin HTTPS and trusted upstream TLS, safe handling of stale UI responses, preserving existing local provider state, and verifying the current backend contract through isolated real-browser tests. The broader provider suite additionally requires the test SMTP CA to be trusted by the system.
 
 ## Recommendation
 
-Design the browser/API transport, session state and rotation coordination together before task planning. Keep verification-cookie handling, signup, password reset and password change separate, as defined. No future spec is a prerequisite.
-
-## Similar past work
-
-Archived `add-local-provider`, `use-shared-test-store` and `add-local-smtp-receiver` establish isolated development and test providers and real-provider tests. The existing mobile-first styling foundation supplies responsive layout and focus conventions.
+Build in focused behavioral slices, preserving unrelated changes. Verify against the committed backend, then run the full project and isolated provider gates before independent review. Signup, verification-cookie handling, password recovery and password change remain separate work.

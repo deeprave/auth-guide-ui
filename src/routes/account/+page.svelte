@@ -7,6 +7,7 @@
 	let ready = $state(false);
 	let passwordChange = $state(false);
 	let busy = $state(false);
+	let logoutError = $state('');
 
 	onMount(() => {
 		let manager;
@@ -35,8 +36,13 @@
 	async function signOut() {
 		if (busy) return;
 		busy = true;
+		logoutError = '';
 		const confirmed = await browserSession().logout();
-		await goto(resolve(confirmed ? '/login' : '/login?logout=unconfirmed'), { replace: true });
+		if (confirmed) await goto(resolve('/login'), { replace: true });
+		else {
+			logoutError = 'Sign-out could not be confirmed. Please try again.';
+			busy = false;
+		}
 	}
 </script>
 
@@ -47,6 +53,7 @@
 			<h1 id="account-title">Account</h1>
 			<p>You are signed in.</p>
 			{#if passwordChange}<p role="status">Please change your password when you can.</p>{/if}
+			{#if logoutError}<p role="alert">{logoutError}</p>{/if}
 			<button type="button" onclick={signOut} disabled={busy}
 				>{busy ? 'Signing out…' : 'Sign out'}</button
 			>

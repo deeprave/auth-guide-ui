@@ -400,7 +400,21 @@ async function setupProvider(name) {
 	const database = path.join(identity.absoluteConfigDirectory, `${name}.sqlite3`);
 	const databaseExists = await exists(database);
 	const keyExists = await hasDatabaseKey(name);
-	if (databaseExists && keyExists) return;
+	if (databaseExists && keyExists) {
+		if (!(await hasSecret(name, 'csrf-signing-key'))) {
+			const create = await runAuthGuideCommand(name, [
+				...pythonRunnerArguments(projectRoot),
+				'-c',
+				'import asyncio,secrets,sys\nfrom auth_guide.secrets import PlatformSecretProvider,CSRF_SECRET_REFERENCE\nasync def create():\n async with PlatformSecretProvider(sys.argv[1]) as provider:\n  await provider.create(CSRF_SECRET_REFERENCE,secrets.token_urlsafe(32))\nasyncio.run(create())',
+				name
+			]);
+			if (create.code !== 0 && !(await hasSecret(name, 'csrf-signing-key')))
+				throw new Error(
+					'Unable to create the provider CSRF signing key. Existing data was retained.'
+				);
+		}
+		return;
+	}
 	if (databaseExists && !keyExists)
 		throw new Error('The account database key is unavailable. The database cannot be opened.');
 	if (databaseExists !== keyExists)
@@ -479,6 +493,11 @@ async function teardownProvider(name) {
 		const reference = databaseKeyReference(name, identity.absoluteConfigDirectory);
 		const result = await runSecretsCli(['delete', name, reference]);
 		if (result.code !== 0) throw new Error('Database removed, but its key could not be removed.');
+	}
+	if (await hasSecret(name, 'csrf-signing-key')) {
+		const result = await runSecretsCli(['delete', name, 'csrf-signing-key']);
+		if (result.code !== 0)
+			throw new Error('Database removed, but its CSRF key could not be removed.');
 	}
 }
 

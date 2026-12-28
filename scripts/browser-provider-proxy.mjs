@@ -24,17 +24,20 @@ export function browserProviderProxy(options = {}) {
 		name: 'auth-guide-browser-provider',
 		configureServer(server) {
 			server.middlewares.use(async (req, res, next) => {
-				if (!req.url || !(req.url === '/v1' || req.url.startsWith('/v1/'))) return next();
+				if (!req.url || !(req.url === '/rest/v1' || req.url.startsWith('/rest/v1/'))) return next();
 				try {
 					const value = JSON.parse(await readFile(metadata, 'utf8'));
 					const ca = value?.ca?.certificate_pem;
 					if (typeof ca !== 'string' || !ca) throw new Error('Missing provider CA');
+					const headers = Object.fromEntries(
+						Object.entries(req.headers).filter(([name]) => !name.startsWith(':'))
+					);
 					const upstream = https.request(
 						target,
 						{
 							method: req.method,
 							path: req.url,
-							headers: { ...req.headers, host: target.host },
+							headers: { ...headers, host: target.host },
 							ca,
 							timeout: options.timeoutMs ?? 10_000
 						},

@@ -2,13 +2,15 @@
 
 ## Acceptance criteria
 
-- Provide an accessible login form and minimal authenticated destination, with validation, loading and generic authentication failure states.
-- Submit credentials to the backend and handle a successful login and its verification-requested response without claiming delivery or creating a session for a 202 response.
-- Store session credentials only in sessionStorage, use the session access token for session operations and the account token for management requests, and keep credentials and passwords out of URLs and logs.
-- On reload restore and validate or refresh the session as appropriate; coordinate refresh so concurrent requests cannot reuse a rotated refresh token, and handle expired, revoked or failed sessions by returning to login.
-- Support logout through the backend and clear local credentials; attempt server revocation and peer notification independently when coordination fails, and report an unconfirmed logout when appropriate. Retain a requested permitted destination when safe.
-- Reject redirects on authentication API requests; prevent unrelated same-origin pages from obtaining session credentials through discoverable cross-tab coordination.
-- Distinguish temporary provider outages and browser storage or coordination failures from invalid sessions, preserving credentials when continuation is safe and providing actionable recovery guidance.
-- Use GitHub CI for the migrated repository, remove obsolete GitLab CI configuration, and generate disposable CI bootstrap values at runtime.
-- Recognise must_change_password and provide a clear indication to the user without claiming that the backend enforces it.
-- Verify successful and rejected login, verification-requested, reload, refresh including concurrency, logout and unauthorised recovery through observable behaviour.
+- Provide an accessible login form and minimal authenticated destination with validation, loading and generic authentication failure states, safe local return navigation and a non-enforcing indication of `must_change_password`, including after session restoration using current account data.
+- Immediately before login, use the existing `GET /rest/v1/session` contract to obtain the temporary pre-login binding and readable CSRF cookie when unauthenticated, and send the CSRF value as `X-CSRF-Token` with `POST /rest/v1/session/login`. Handle successful login and the neutral 202 verification-requested response without claiming delivery or creating a session for 202. Handle expired CSRF without clearing the form and provide appropriate recovery.
+- Use the backend-managed secure session cookie for browser authentication. Do not store provider access, refresh or account credentials in browser storage, URLs or logs. Keep passwords and CSRF values out of URLs and logs.
+- Inspect the session before showing protected content and on reload. Do not treat an authenticated session as locally usable when its readable CSRF cookie is missing; show the login form rather than redirecting away. Use the session CSRF token issued by the backend; the backend validates it on state-changing requests, and the UI handles rejection without inventing a separate validation call. Treat a protected request's 401 as requiring login; distinguish service failures from invalid sessions without exposing protected content on an unverified session.
+- Use `/rest/v1/` for browser management calls and attach the current session CSRF token to state-changing requests. The separate `/api/v1/` namespace is for direct bearer-token clients. Do not automatically replay arbitrary management mutations after authentication failure.
+- Respect the backend cookie contract: host-only, Secure and SameSite=Lax cookies, with an HttpOnly session cookie and a JavaScript-readable CSRF cookie. Keep the browser session and forwarded responses out of application caches; validate required API response fields without logging secrets.
+- Let backend inactivity expiry and renewal govern the session; do not invent client-side refresh or expiry authority. Preserve an active cookie on a recoverable service failure.
+- Support backend logout with the session CSRF header; any 2xx response confirms the request succeeded. If the CSRF cookie is missing when logout is requested, end the local authenticated state and go to login without an additional session-status request. For other unconfirmed logout failures, provide retry guidance without claiming server revocation.
+- Reject redirects for credential-bearing authentication requests and bound request and response-body waits; preserve safe, secret-free error handling.
+- Use a same-origin browser/provider boundary with HTTPS and verified upstream trust. Preserve isolated local development and test provider state.
+- Retain the GitHub CI migration, removal of obsolete GitLab CI configuration, and disposable CI bootstrap values.
+- Verify observable login, CSRF, 202, session inspection, reload, logout, 401, 403 and outage behaviour using isolated provider and browser tests, along with applicable quality gates.

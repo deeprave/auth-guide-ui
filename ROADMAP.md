@@ -23,12 +23,14 @@ The UI is client-first. During development, Vite serves it locally. Production d
 
 ## Milestone 3 — Login and session management
 
-Deliver an authenticated route and login fallback as an early end-to-end slice. auth-guide now supports email/password login and issues separate session access, refresh and account tokens; its contract is authoritative.
+Deliver an authenticated route and login fallback using auth-guide's server-managed browser session contract.
 
-- [ ] Build a login screen with validation, generic authentication errors and a minimal authenticated destination. Handle the backend's verification-requested response without claiming email delivery.
-- [ ] Store session credentials in `sessionStorage` for the browser session; use the appropriate credential for each API and coordinate rotating refresh tokens. Validate or refresh on reload, support logout and recover safely from expired or revoked sessions.
-- [ ] Handle the backend's `must_change_password` flag in the UI. Keep passwords and tokens out of URLs and logs.
-- [ ] Cover valid and invalid credentials, reload, refresh, logout and unauthorised responses through observable behaviour.
+- [ ] Build a login screen with validation, generic authentication errors and a minimal authenticated destination. Handle verification-requested responses without claiming email delivery.
+- [ ] Use the Secure session cookie and CSRF-protected `/rest/v1/` API; inspect sessions on reload, support logout and recover safely from expiry, revocation and outages.
+- [ ] Handle the backend's `must_change_password` flag. Keep passwords, CSRF values and credentials out of URLs and logs.
+- [ ] Cover valid and invalid credentials, CSRF, reload, logout and unauthorised responses through observable behavior.
+
+The revised cookie-session implementation is in progress on PR #5.
 
 ## Milestone 4 — Signup and account security
 

@@ -10,15 +10,10 @@
 	let password = $state('');
 	let busy = $state(false);
 	let initializing = $state(true);
-	let storageUnavailable = $state(false);
 	let error = $state('');
 	let notice = $state('');
 
-	function recoveryMessage(kind: string): string {
-		if (kind === 'storage-unavailable')
-			return 'Enable browser session storage and reload this page to sign in.';
-		if (kind === 'coordination-unavailable')
-			return 'Browser session coordination is unavailable. Enable browser storage and use a supported browser, then reload.';
+	function recoveryMessage(): string {
 		return 'The authentication service is unavailable; try again.';
 	}
 
@@ -28,29 +23,15 @@
 	}
 
 	onMount(() => {
-		const recovery = page.url.searchParams.get('recovery');
-		if (
-			recovery &&
-			['unavailable', 'storage-unavailable', 'coordination-unavailable'].includes(recovery)
-		)
-			error = recoveryMessage(recovery);
-		if (page.url.searchParams.get('logout') === 'unconfirmed')
-			notice = 'Signed out locally. Server sign-out could not be confirmed.';
-		try {
-			void browserSession()
-				.restore()
-				.then((result) => {
-					if (result === 'authenticated') void goto(resolve(destination()), { replace: true });
-					else if (result !== 'signed-out') error = recoveryMessage(result);
-				})
-				.finally(() => {
-					initializing = false;
-				});
-		} catch {
-			storageUnavailable = true;
-			initializing = false;
-			error = 'Enable browser session storage and reload this page to sign in.';
-		}
+		void browserSession()
+			.restore()
+			.then((result) => {
+				if (result === 'authenticated') void goto(resolve(destination()), { replace: true });
+				else if (result === 'unavailable') error = recoveryMessage();
+			})
+			.finally(() => {
+				initializing = false;
+			});
 	});
 
 	async function submit(event: SubmitEvent) {
@@ -68,13 +49,21 @@
 				await goto(resolve(destination()), { replace: true });
 			}
 		} catch (cause) {
-			password = '';
+			if (!(
+				cause instanceof AuthError &&
+				(cause.kind === 'csrf-expired' || cause.kind === 'csrf-missing')
+			))
+				password = '';
 			error =
 				cause instanceof AuthError && cause.kind === 'unauthorized'
 					? 'Unable to sign in. Check your credentials and try again.'
-					: cause instanceof AuthError
-						? recoveryMessage(cause.kind)
-						: recoveryMessage('unavailable');
+					: cause instanceof AuthError && cause.kind === 'csrf-expired'
+						? 'Your sign-in form expired. Please try again.'
+						: cause instanceof AuthError && cause.kind === 'csrf-missing'
+							? 'Sign-in cannot be prepared while the previous session remains active.'
+							: cause instanceof AuthError && cause.kind === 'csrf'
+								? 'The security check failed. Reload the page and try again.'
+								: recoveryMessage();
 		} finally {
 			busy = false;
 		}
@@ -93,7 +82,7 @@
 				type="email"
 				autocomplete="username"
 				bind:value={email}
-				disabled={initializing || storageUnavailable}
+				disabled={initializing}
 				required
 			/>
 			<label for="password">Password</label>
@@ -102,10 +91,10 @@
 				type="password"
 				autocomplete="current-password"
 				bind:value={password}
-				disabled={initializing || storageUnavailable}
+				disabled={initializing}
 				required
 			/>
-			<button type="submit" disabled={busy || initializing || storageUnavailable}
+			<button type="submit" disabled={busy || initializing}
 				>{busy ? 'Signing in…' : 'Sign in'}</button
 			>
 		</form>

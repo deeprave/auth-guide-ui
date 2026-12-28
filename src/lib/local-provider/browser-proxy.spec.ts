@@ -38,8 +38,8 @@ describe('same-origin provider proxy', () => {
 		const upstream = createHttpsServer(
 			{ key: await readFile(key), cert: await readFile(cert) },
 			(req, res) => {
-				if (req.url === '/v1/stall') return;
-				if (req.url === '/v1/partial') {
+				if (req.url === '/rest/v1/stall') return;
+				if (req.url === '/rest/v1/partial') {
 					res.writeHead(200, { 'content-type': 'text/plain' });
 					res.write('partial');
 					return;
@@ -79,18 +79,18 @@ describe('same-origin provider proxy', () => {
 			await server.listen();
 			const port = server.httpServer?.address();
 			if (!port || typeof port === 'string') throw new Error('No proxy port');
-			const url = `http://127.0.0.1:${port.port}/v1/sessions/me`;
+			const url = `http://127.0.0.1:${port.port}/rest/v1/sessions/me`;
 			const response = await fetch(url, { headers: { Authorization: 'Bearer fixture' } });
 			expect(response.status).toBe(200);
 			expect(await response.json()).toEqual({
-				path: '/v1/sessions/me',
+				path: '/rest/v1/sessions/me',
 				authorization: 'Bearer fixture'
 			});
-			const stalled = await fetch(`http://127.0.0.1:${port.port}/v1/stall`, {
+			const stalled = await fetch(`http://127.0.0.1:${port.port}/rest/v1/stall`, {
 				signal: AbortSignal.timeout(2000)
 			});
 			expect(stalled.status).toBe(502);
-			const partial = await fetch(`http://127.0.0.1:${port.port}/v1/partial`, {
+			const partial = await fetch(`http://127.0.0.1:${port.port}/rest/v1/partial`, {
 				signal: AbortSignal.timeout(2000)
 			});
 			await expect(partial.text()).rejects.toThrow();

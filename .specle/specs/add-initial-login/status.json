@@ -1,12 +1,12 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "committed",
+	"status": "approved",
 	"created_at": 1797566830,
 	"activated_at": 1797591823,
 	"progress": {
-		"completed": 19,
-		"total": 19
+		"completed": 8,
+		"total": 8
 	},
 	"verification": {
 		"status": "pass"
@@ -33,8 +33,8 @@
 	},
 	"relationships": [],
 	"dependencies": [],
-	"updated_at": 1797721588,
-	"revision_note": "Revise login security, session recovery, logout and CI migration after accepted GitHub review findings.",
+	"updated_at": 1798436050,
+	"revision_note": "CSRF follow-up verified and review decisions resolved; revised work awaits commit.",
 	"previous_deliveries": [
 		{
 			"model": "upstream-branch",

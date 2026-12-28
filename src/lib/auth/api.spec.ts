@@ -1,118 +1,113 @@
-import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { once } from 'node:events';
-
 import { describe, expect, it, vi } from 'vitest';
+import { AuthApi } from './api';
 
-import { AuthApi, AuthError } from './api';
-
-const credentials = {
-	access_token: 'access',
-	refresh_token: 'refresh',
-	account_token: 'account',
-	access_expires_at: '2030-01-01T00:00:00Z',
-	refresh_expires_at: '2030-01-02T00:00:00Z',
-	must_change_password: false
-};
-
-describe('auth-guide browser API', () => {
-	it('sends login and recognises verification without inventing a session', async () => {
+describe('browser cookie API', () => {
+	it('prepares CSRF immediately before login and sends no bearer', async () => {
 		const fetcher = vi
 			.fn()
-			.mockResolvedValueOnce(Response.json(credentials))
-			.mockResolvedValueOnce(Response.json({ status: 'verification_requested' }, { status: 202 }));
-		const api = new AuthApi(fetcher);
-		expect(await api.login('person@example.test', 'x')).toEqual({
+			.mockResolvedValueOnce(Response.json({ authenticated: false }))
+			.mockResolvedValueOnce(Response.json({ must_change_password: true }));
+		const api = new AuthApi(fetcher, 1000, () => '__Host-csrf=token');
+		expect(await api.login('member@example.test', randomUUID())).toEqual({
 			kind: 'authenticated',
-			credentials
+			mustChangePassword: true
 		});
-		expect(fetcher.mock.calls[0][0]).toBe('/v1/sessions/login');
-		expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({
-			email: 'person@example.test',
-			password: 'x'
-		});
-		expect(await api.login('person@example.test', 'x')).toEqual({
-			kind: 'verification-requested'
+		expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+			'/rest/v1/session',
+			'/rest/v1/session/login'
+		]);
+		expect(fetcher.mock.calls[1][1].headers).toEqual({
+			'Content-Type': 'application/json',
+			'X-CSRF-Token': 'token'
 		});
 	});
-
-	it('uses the correct credentials for session and account requests', async () => {
+	it('does not submit login when session is already authenticated', async () => {
+		const fetcher = vi.fn().mockResolvedValueOnce(
+			Response.json({
+				authenticated: true,
+				account_id: '1',
+				grants: [],
+				notifications: [],
+				access_expires_at: '2030-01-01T00:00:00Z'
+			})
+		);
+		const api = new AuthApi(fetcher, 1000, () => '__Host-csrf=token');
+		expect(await api.login('a', 'b')).toEqual({ kind: 'already-authenticated' });
+		expect(fetcher).toHaveBeenCalledTimes(1);
+	});
+	it('reports verification without treating it as a session', async () => {
 		const fetcher = vi
 			.fn()
-			.mockResolvedValueOnce(
-				Response.json({
-					account_id: 'id',
-					grants: [],
-					notifications: [],
-					access_expires_at: credentials.access_expires_at,
-					refresh_expires_at: credentials.refresh_expires_at
-				})
-			)
-			.mockResolvedValueOnce(
-				Response.json({
-					access_token: 'new-access',
-					refresh_token: 'new-refresh',
-					account_token: 'new-account',
-					access_expires_at: credentials.access_expires_at,
-					refresh_expires_at: credentials.refresh_expires_at
-				})
-			)
+			.mockResolvedValueOnce(Response.json({ authenticated: false }))
+			.mockResolvedValueOnce(Response.json({ status: 'verification_requested' }, { status: 202 }));
+		const api = new AuthApi(fetcher, 1000, () => '__Host-csrf=token');
+		expect(await api.login('a', 'b')).toEqual({ kind: 'verification-requested' });
+	});
+	it('uses the current CSRF value for logout and distinguishes invalid CSRF', async () => {
+		const fetcher = vi
+			.fn()
 			.mockResolvedValueOnce(new Response(null, { status: 204 }))
-			.mockResolvedValueOnce(Response.json({ id: 'id' }));
-		const api = new AuthApi(fetcher);
-		await api.inspect('access');
-		await api.refresh('refresh');
-		await api.logout('access');
-		await api.account('account');
-		expect(fetcher.mock.calls[0][1].headers.Authorization).toBe('Bearer access');
-		expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ refresh_token: 'refresh' });
-		expect(fetcher.mock.calls[2][1].headers.Authorization).toBe('Bearer access');
-		expect(fetcher.mock.calls[3][1].headers.Authorization).toBe('Bearer account');
+			.mockResolvedValueOnce(new Response(null, { status: 403 }));
+		const api = new AuthApi(fetcher, 1000, () => '__Host-csrf=token');
+		await api.logout();
+		expect(fetcher.mock.calls[0][0]).toBe('/rest/v1/session/logout');
+		expect(fetcher.mock.calls[0][1].headers['X-CSRF-Token']).toBe('token');
+		await expect(api.logout()).rejects.toMatchObject({ kind: 'csrf' });
 	});
+});
 
-	it('rejects invalid responses and returns safe errors without backend details', async () => {
-		const fetcher = vi
-			.fn()
-			.mockResolvedValueOnce(Response.json({ access_token: 'sensitive' }))
-			.mockResolvedValueOnce(new Response('private diagnostic', { status: 401 }))
-			.mockRejectedValueOnce(new Error('private network detail'));
-		const api = new AuthApi(fetcher);
-		await expect(api.login('x', 'y')).rejects.toMatchObject({ kind: 'invalid-response' });
-		await expect(api.login('x', 'y')).rejects.toMatchObject({ kind: 'unauthorized' });
-		await expect(api.login('x', 'y')).rejects.toEqual(new AuthError('unavailable'));
+it('distinguishes expired login CSRF and leaves retry to the caller', async () => {
+	const fetcher = vi
+		.fn()
+		.mockResolvedValueOnce(Response.json({ authenticated: false }))
+		.mockResolvedValueOnce(Response.json({ detail: 'CSRF token expired' }, { status: 403 }));
+	const api = new AuthApi(fetcher, 1000, () => '__Host-csrf=fixture');
+	await expect(api.login('member@example.test', randomUUID())).rejects.toMatchObject({
+		kind: 'csrf-expired'
 	});
-	it('does not forward login or refresh credentials to a redirect target', async () => {
-		let forwarded = 0;
-		const target = createServer((_request, response) => {
-			forwarded++;
-			response.end('{}');
-		});
-		target.listen(0, '127.0.0.1');
-		await once(target, 'listening');
-		const targetPort = (target.address() as { port: number }).port;
-		const origin = createServer((request, response) => {
-			response.writeHead(request.url?.endsWith('/login') ? 307 : 308, {
-				Location: `http://127.0.0.1:${targetPort}/capture`
-			});
-			response.end();
-		});
-		origin.listen(0, '127.0.0.1');
-		await once(origin, 'listening');
-		try {
-			const port = (origin.address() as { port: number }).port;
-			const api = new AuthApi((input, init) => fetch(`http://127.0.0.1:${port}${input}`, init));
-			await expect(api.login('member@example.test', randomUUID())).rejects.toMatchObject({
-				kind: 'unavailable'
-			});
-			await expect(api.refresh('refresh')).rejects.toMatchObject({ kind: 'unavailable' });
-			expect(forwarded).toBe(0);
-		} finally {
-			origin.closeAllConnections();
-			target.closeAllConnections();
-			await Promise.all([
-				new Promise<void>((r) => origin.close(() => r())),
-				new Promise<void>((r) => target.close(() => r()))
-			]);
+	expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it('bounds a stalled response body', async () => {
+	const stream = new ReadableStream<Uint8Array>({
+		start(controller) {
+			controller.enqueue(new TextEncoder().encode('{'));
 		}
 	});
+	const api = new AuthApi(async () => new Response(stream), 20);
+	await expect(api.inspect()).rejects.toMatchObject({ kind: 'unavailable' });
+});
+
+it('rejects credential-bearing redirects', async () => {
+	const fetcher = vi
+		.fn()
+		.mockResolvedValueOnce(Response.json({ authenticated: false }))
+		.mockImplementationOnce(async (_url, init) => {
+			expect(init.redirect).toBe('error');
+			throw new TypeError('redirect rejected');
+		});
+	const api = new AuthApi(fetcher, 1000, () => '__Host-csrf=fixture');
+	await expect(api.login('member@example.test', randomUUID())).rejects.toMatchObject({
+		kind: 'unavailable'
+	});
+});
+
+it('distinguishes invalid credentials and provider unavailability', async () => {
+	const fetcher = vi
+		.fn()
+		.mockResolvedValueOnce(Response.json({ authenticated: false }))
+		.mockResolvedValueOnce(new Response(null, { status: 401 }))
+		.mockResolvedValueOnce(new Response(null, { status: 503 }));
+	const api = new AuthApi(fetcher, 1000, () => '__Host-csrf=fixture');
+	await expect(api.login('member@example.test', randomUUID())).rejects.toMatchObject({
+		kind: 'unauthorized'
+	});
+	await expect(api.inspect()).rejects.toMatchObject({ kind: 'unavailable' });
+});
+
+it.each([200, 202, 204])('accepts a %s logout response', async (status) => {
+	const fetcher = vi.fn().mockResolvedValueOnce(new Response(null, { status }));
+	const api = new AuthApi(fetcher, 1000, () => '__Host-csrf=fixture');
+	await expect(api.logout()).resolves.toBeUndefined();
 });

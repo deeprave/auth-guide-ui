@@ -1,9 +1,5 @@
 export type AuthErrorKind =
-	| 'unauthorized'
-	| 'unavailable'
-	| 'invalid-response'
-	| 'storage-unavailable'
-	| 'coordination-unavailable';
+	'unauthorized' | 'unavailable' | 'invalid-response' | 'csrf' | 'csrf-missing' | 'csrf-expired';
 
 export class AuthError extends Error {
 	constructor(readonly kind: AuthErrorKind) {
@@ -14,117 +10,157 @@ export class AuthError extends Error {
 	}
 }
 
-export interface SessionTokens {
-	access_token: string;
-	refresh_token: string;
-	account_token: string;
-	access_expires_at: string;
-	refresh_expires_at: string;
-}
-
-export interface LoginTokens extends SessionTokens {
-	must_change_password: boolean;
-}
-
+export type BrowserSession =
+	| { authenticated: false }
+	| {
+			authenticated: true;
+			account_id: string;
+			grants: string[];
+			notifications: unknown[];
+			access_expires_at: string;
+	  };
 export type LoginResult =
-	{ kind: 'authenticated'; credentials: LoginTokens } | { kind: 'verification-requested' };
+	| { kind: 'authenticated'; mustChangePassword: boolean }
+	| { kind: 'already-authenticated' }
+	| { kind: 'verification-requested' };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function validTokens(value: unknown): value is SessionTokens {
-	if (!isRecord(value)) return false;
-	for (const name of ['access_token', 'refresh_token', 'account_token'])
-		if (typeof value[name] !== 'string' || value[name].length === 0) return false;
-	for (const name of ['access_expires_at', 'refresh_expires_at'])
-		if (typeof value[name] !== 'string' || !Number.isFinite(Date.parse(value[name]))) return false;
-	return true;
-}
-
 export class AuthApi {
-	constructor(private readonly fetcher: typeof fetch = (...args) => globalThis.fetch(...args)) {}
+	constructor(
+		private readonly fetcher: typeof fetch = (...args) => globalThis.fetch(...args),
+		private readonly timeoutMs = 10_000,
+		private readonly cookies: () => string = () => document.cookie
+	) {}
 
-	private async request(path: string, options: RequestInit): Promise<Response> {
-		let response: Response;
-		try {
-			response = await this.fetcher(path, { ...options, cache: 'no-store', redirect: 'error' });
-		} catch {
-			throw new AuthError('unavailable');
-		}
-		if (response.status === 401) throw new AuthError('unauthorized');
-		if (!response.ok) throw new AuthError('unavailable');
-		return response;
+	hasCsrf(): boolean {
+		return this.cookies()
+			.split(';')
+			.map((part) => part.trim())
+			.some((part) => part.startsWith('__Host-csrf=') && part.length > '__Host-csrf='.length);
 	}
 
-	private async json(response: Response): Promise<unknown> {
+	private csrf(): string {
+		const pair = this.cookies()
+			.split(';')
+			.map((part) => part.trim())
+			.find((part) => part.startsWith('__Host-csrf='));
+		const token = pair?.slice('__Host-csrf='.length);
+		if (!token) throw new AuthError('csrf-missing');
+		return token;
+	}
+
+	private async request(
+		path: string,
+		options: RequestInit,
+		parseJson = false
+	): Promise<{ response: Response; value: unknown }> {
+		const controller = new AbortController();
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const deadline = new Promise<never>((_resolve, reject) => {
+			timer = setTimeout(() => {
+				controller.abort();
+				reject(new AuthError('unavailable'));
+			}, this.timeoutMs);
+		});
+		const operation = async () => {
+			let response: Response;
+			try {
+				response = await this.fetcher(path, {
+					...options,
+					credentials: 'same-origin',
+					cache: 'no-store',
+					redirect: 'error',
+					signal: controller.signal
+				});
+			} catch {
+				throw new AuthError('unavailable');
+			}
+			if (response.status === 401) throw new AuthError('unauthorized');
+			if (response.status === 403) {
+				let detail: unknown;
+				try {
+					detail = await response.json();
+				} catch {
+					/* invalid error response */
+				}
+				throw new AuthError(
+					isRecord(detail) && detail.detail === 'CSRF token expired' ? 'csrf-expired' : 'csrf'
+				);
+			}
+			if (!response.ok) throw new AuthError('unavailable');
+			let value: unknown;
+			if (parseJson) {
+				try {
+					value = await response.json();
+				} catch {
+					throw new AuthError(controller.signal.aborted ? 'unavailable' : 'invalid-response');
+				}
+			}
+			return { response, value };
+		};
 		try {
-			return await response.json();
-		} catch {
-			throw new AuthError('invalid-response');
+			return await Promise.race([operation(), deadline]);
+		} finally {
+			clearTimeout(timer);
 		}
+	}
+
+	async inspect(): Promise<BrowserSession> {
+		const { value } = await this.request('/rest/v1/session', { method: 'GET' }, true);
+		if (!isRecord(value) || typeof value.authenticated !== 'boolean')
+			throw new AuthError('invalid-response');
+		if (!value.authenticated) return { authenticated: false };
+		if (
+			typeof value.account_id !== 'string' ||
+			!Array.isArray(value.grants) ||
+			!value.grants.every((g) => typeof g === 'string') ||
+			!Array.isArray(value.notifications) ||
+			typeof value.access_expires_at !== 'string'
+		)
+			throw new AuthError('invalid-response');
+		return value as BrowserSession;
 	}
 
 	async login(email: string, password: string): Promise<LoginResult> {
-		const response = await this.request('/v1/sessions/login', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ email, password })
-		});
-		const value = await this.json(response);
+		const hadCsrf = this.hasCsrf();
+		if ((await this.inspect()).authenticated) {
+			if (!hadCsrf) throw new AuthError('csrf-missing');
+			return { kind: 'already-authenticated' };
+		}
+		const { response, value } = await this.request(
+			'/rest/v1/session/login',
+			{
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.csrf() },
+				body: JSON.stringify({ email, password })
+			},
+			true
+		);
 		if (response.status === 202 && isRecord(value) && value.status === 'verification_requested')
 			return { kind: 'verification-requested' };
 		if (
 			response.status !== 200 ||
-			!validTokens(value) ||
 			!isRecord(value) ||
 			typeof value.must_change_password !== 'boolean'
 		)
 			throw new AuthError('invalid-response');
-		return { kind: 'authenticated', credentials: value as unknown as LoginTokens };
+		return { kind: 'authenticated', mustChangePassword: value.must_change_password };
 	}
 
-	async inspect(access: string): Promise<unknown> {
-		const value = await this.json(
-			await this.request('/v1/sessions/me', {
-				method: 'GET',
-				headers: { Authorization: `Bearer ${access}` }
-			})
-		);
-		if (
-			!isRecord(value) ||
-			typeof value.account_id !== 'string' ||
-			!Array.isArray(value.grants) ||
-			!Array.isArray(value.notifications)
-		)
-			throw new AuthError('invalid-response');
-		return value;
-	}
-
-	async refresh(refresh: string): Promise<SessionTokens> {
-		const response = await this.request('/v1/sessions/refresh', {
+	async logout(): Promise<void> {
+		await this.request('/rest/v1/session/logout', {
 			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ refresh_token: refresh })
-		});
-		const value = await this.json(response);
-		if (!validTokens(value)) throw new AuthError('invalid-response');
-		return value;
-	}
-
-	async logout(access: string): Promise<void> {
-		await this.request('/v1/sessions/me', {
-			method: 'DELETE',
-			headers: { Authorization: `Bearer ${access}` }
+			headers: { 'X-CSRF-Token': this.csrf() }
 		});
 	}
 
-	async account(account: string): Promise<unknown> {
-		return this.json(
-			await this.request('/v1/accounts/me', {
-				method: 'GET',
-				headers: { Authorization: `Bearer ${account}` }
-			})
-		);
+	async account(): Promise<{ must_change_password: boolean }> {
+		const { value } = await this.request('/rest/v1/accounts/me', { method: 'GET' }, true);
+		if (!isRecord(value) || typeof value.must_change_password !== 'boolean')
+			throw new AuthError('invalid-response');
+		return { must_change_password: value.must_change_password };
 	}
 }

@@ -2,33 +2,28 @@
 
 ## Added: Browser login and session management
 
-The UI SHALL provide accessible email/password login and a minimal authenticated destination using the auth-guide session contract. It SHALL keep credentials in browser session storage, use each credential only for its intended API, coordinate refresh across concurrent requests and tabs sharing a session, and clear or reject unsafe sessions without exposing credentials in URLs or logs.
+The UI SHALL provide accessible email/password login and a minimal authenticated destination through the same-origin auth-guide browser API. The backend owns provider credentials and session validity; the browser uses its Secure, HttpOnly session cookie and a separate readable CSRF cookie. The UI SHALL not treat a session as locally usable when its readable CSRF cookie is missing; the backend validates session-bound CSRF on mutations. Passwords, CSRF values and credentials SHALL NOT enter URLs or logs.
 
-- Given valid verified credentials, when a user logs in, then an authenticated session and destination are available.
-- Given invalid credentials, when login fails, then the UI presents a generic failure without revealing account existence.
-- Given a verification-requested response, when login is submitted, then no session is created and the UI does not claim email delivery.
-- Given an existing safe session, when a tab reloads, then the UI validates or refreshes it before exposing authenticated content.
-- Given concurrent requests or tabs sharing a session, when refresh is needed, then rotation is coordinated and stale refresh credentials are not replayed.
-- Given an ambiguous refresh, unavailable coordination or a stale tab that cannot obtain current credentials, when the session cannot be safely continued, then affected credentials are cleared and sign-in is required.
-- Given logout or a newer login, when an earlier asynchronous response arrives, then it cannot restore the old session.
-- Given a newer login while an earlier logout waits, when that logout resumes, then it cannot clear or invalidate the newer session.
-- Given storage fails while credentials are handed between tabs, when coordination cannot finish safely, then the affected session fails closed and the lock is released.
-- Given persisting a broadcast update fails, when the update is received, then the affected tab signs out and notifies subscribers.
-- Given browser session storage cannot be accessed, when login or a protected route initializes, then the UI shows an actionable browser-storage recovery message without exposing protected content.
-- Given an authentication API redirect, when a credential-bearing request is sent, then the client rejects the redirect rather than forwarding credentials.
-- Given an unrelated same-origin page that can discover a coordination lineage, when it requests session credentials, then it cannot obtain them solely from that identifier.
-- Given a recoverable provider outage, when session restoration fails, then the UI reports the outage and preserves credentials only when safe.
-- Given an unusable refresh, when peer tabs share the session, then they are invalidated or notified where possible.
-- Given logout coordination or lock failure, when sign-out is requested, then local credentials are cleared, server revocation and peer notification are attempted independently where possible, and an unconfirmed result is reported when required.
-- Given browser storage or coordination is unavailable, when authentication is attempted or restored, then the UI offers actionable recovery guidance.
-- Given the password-change flag, when a session starts, then the UI indicates it without claiming backend enforcement.
+- Given a missing readable CSRF cookie, the UI shows login rather than redirecting to the authenticated destination. The UI does not claim to validate a signed session token or invent backend preparation of a login binding while an authenticated session remains. The backend validates its issued CSRF token on state-changing requests; no separate validation request is required.
+- Given login is submitted while unauthenticated, the UI obtains a fresh pre-login binding immediately before submitting the readable CSRF token in the required header.
+- Given verified credentials, the user reaches the authenticated destination; invalid credentials receive a generic error and a 202 response does not claim email delivery or establish a session.
+- Given expired pre-login CSRF, the user can prepare a fresh token and retry without losing entered form values.
+- Given a reload, protected content is withheld until backend session inspection succeeds; a protected 401 leads to login and a provider outage is reported distinctly.
+- Given a state-changing browser request, the UI supplies the current session CSRF header and does not automatically replay arbitrary failed mutations.
+- Given a logout response with any 2xx status, the UI reflects sign-out. Given a missing CSRF cookie, logout ends local authentication and shows login without another session-status request; login preparation follows the existing backend session response. For other unconfirmed failures, the UI explains the situation and permits retry.
+- Given stalled or redirecting authentication requests, the client bounds waiting and rejects credential-bearing redirects.
+- Given the password-change flag on login or restored account data, the UI indicates it without claiming backend enforcement.
 
 ## Updated: isolated-local-auth-guide-providers
 
-Add a same-origin development and test browser proxy to the selected provider using that provider's CA. Preserve all current provider, SMTP, namespace, secrets-store and fixture requirements and scenarios.
+Add a same-origin `/rest/v1` development and test browser proxy using the selected provider's CA and a browser origin that supports Secure cookies. Preserve existing profile, SMTP, namespace, secret-store, fixture and isolation requirements and scenarios. For an existing account database and key, create a missing CSRF signing secret without replacing existing credentials. When tearing down a selected provider, remove its CSRF signing secret along with its account database key after the provider has stopped, retaining its TLS material.
 
-- Given `ui-test` is used for browser integration, when requests traverse the proxy, then its certificate is verified and `ui-dev` state remains unchanged.
-- Given missing or invalid local provider trust material, when the proxy is used, then it reports failure without disabling verification.
-- Given a stalled provider response, when the proxy times out or a partial response fails, then the browser response terminates with an appropriate failure.
+- Given `ui-test` is used for browser integration, when requests traverse the proxy, its certificate is verified and `ui-dev` state remains unchanged.
+- Given missing or invalid provider trust material, when the proxy is used, it reports failure without disabling verification.
+- Given a stalled or interrupted provider response, when the proxy cannot complete it, the browser response terminates with an appropriate failure.
+- Given a browser login through the isolated provider, when the session and CSRF cookies are issued, the actual browser can use them on the configured same-origin endpoint.
 
-Source: requirements and design for `add-initial-login`.
+- Given an existing provider without a CSRF signing key, when setup runs, the key is created and its database and existing credentials are preserved.
+- Given a stopped provider after teardown, when the same profile is initialized again, then its CSRF signing secret can be created without affecting another profile.
+
+Source: `requirements.md` and `design.md` for `add-initial-login`. The backend session-status endpoint does not validate session CSRF or provide pre-login state for an already authenticated session.

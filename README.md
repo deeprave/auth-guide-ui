@@ -4,13 +4,13 @@ SvelteKit management UI for the local auth-guide API.
 
 ## Login and local routing
 
-Start `ui-dev` as described below, then run `npm run dev` and open the displayed URL. The initial administrator is `ui-dev-admin@example.com`; retrieve its password from the secrets store. Browser requests use the same-origin `/v1` path. Vite forwards those requests to the local HTTPS provider and verifies its profile-specific CA from the generated certificate metadata. A missing or untrusted CA makes requests fail; there is no TLS verification bypass. The browser never needs the operator token.
+Start `ui-dev` as described below, then run `npm run dev` and open the displayed URL. The initial administrator is `ui-dev-admin@example.com`; retrieve its password from the secrets store. Browser requests use the same-origin `/rest/v1` path. Vite forwards those requests to the local HTTPS provider and verifies its profile-specific CA from the generated certificate metadata. A missing or untrusted CA makes requests fail; there is no TLS verification bypass. The browser never needs the operator token.
 
-For development against the isolated test profile, start `ui-test` and set `AUTH_GUIDE_UI_BROWSER_PROVIDER=ui-test` when starting Vite. This profile is owned and reset by integration tests; do not use it for persistent data. Production deployments must route `/v1` on the UI origin to the provider with authenticated, certificate-verified TLS. Vite's development proxy is not a production reverse proxy.
+For development against the isolated test profile, start `ui-test` and set `AUTH_GUIDE_UI_BROWSER_PROVIDER=ui-test` when starting Vite. This profile is owned and reset by integration tests; do not use it for persistent data. Production deployments must route `/rest/v1` on the UI origin to the provider with authenticated, certificate-verified TLS. Vite's development proxy is not a production reverse proxy.
 
-Session credentials are kept in the tab's session storage. Duplicated tabs coordinate rotation and sign-out using Web Locks and BroadcastChannel; shared storage contains only non-secret coordination markers. If those browser features or storage are unavailable, or an interrupted rotation leaves the latest credential uncertain, the UI signs out rather than replaying an old refresh token. Sign-out clears local credentials even if the server cannot confirm revocation.
+The backend keeps provider credentials server-side and issues a Secure, HttpOnly browser session cookie and a separate readable CSRF cookie. The UI inspects the session and sends the CSRF value with login and other state-changing requests. When logout cannot be confirmed, the UI offers a retry. Production must use a same-origin HTTPS endpoint. For a local HTTPS Vite origin, set both `AUTH_GUIDE_UI_HTTPS_KEY` and `AUTH_GUIDE_UI_HTTPS_CERT` to PEM files trusted by your browser before starting Vite; provider TLS verification remains independent.
 
-Install Playwright's Chromium once with `npx playwright install chromium`, then run `npm run test:browser`. On Linux, `npx playwright install --with-deps chromium` also installs browser system dependencies. The browser tests use a loopback development server and mocked API responses; `npm run test:integration` separately exercises the isolated provider.
+Install Playwright's Chromium once with `npx playwright install chromium`, then run `npm run test:browser`. On Linux, `npx playwright install --with-deps chromium` also installs browser system dependencies. The browser tests use a temporary self-signed HTTPS loopback server and mocked API responses; `npm run test:integration` separately exercises the isolated provider.
 
 ## Local auth-guide providers
 
@@ -36,7 +36,7 @@ npm --prefix tools/secrets-cli run start -- get ui-dev initial-password
 npm --prefix tools/secrets-cli run start -- get ui-dev operator-token
 ```
 
-The provider commands are `setup`, `start`, `status`, `stop` and `teardown`, followed by `ui-dev` or `ui-test`. Setup is also performed on first start. Teardown stops the selected provider and removes its account database and database key, retaining TLS and the shared secrets store. Use `AG_LISTEN` to change the development server's listening address. The test provider remains on its fixed loopback endpoint.
+The provider commands are `setup`, `start`, `status`, `stop` and `teardown`, followed by `ui-dev` or `ui-test`. Setup is also performed on first start. For an existing account database, setup creates a missing CSRF signing key without replacing existing credentials. Teardown stops the selected provider and removes its account database, database key and CSRF signing key, retaining TLS and the shared secrets store. Use `AG_LISTEN` to change the development server's listening address. The test provider remains on its fixed loopback endpoint.
 
 The development CLI is pinned to `ui-dev` and uses its stored operator token:
 
@@ -52,7 +52,7 @@ The integration suite owns `ui-test` setup, fixtures and teardown: it can reset 
 npm run test:integration
 ```
 
-The SMTP receiver and its system-trusted local CA must be set up before running the integration suite. See the [local SMTP receiver guide](backend/smtp-receiver/README.md) for setup and removal. CI installs auth-guide 0.8.0 from PyPI with the local keyring backend and provisions a runner-local GPG identity, secrets store and disposable SMTP CA. CI does not use development credentials.
+The SMTP receiver and its system-trusted local CA must be set up before running the integration suite. See the [local SMTP receiver guide](backend/smtp-receiver/README.md) for setup and removal. CI installs a pinned auth-guide source revision with the local keyring backend and provisions a runner-local GPG identity, secrets store and disposable SMTP CA. CI does not use development credentials.
 
 Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 

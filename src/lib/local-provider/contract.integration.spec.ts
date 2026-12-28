@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { access, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -6,6 +6,8 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 import { createServer } from 'vite';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { chromium } from '@playwright/test';
 
 import { AuthApi } from '../auth/api';
 import { browserProviderProxy } from '../../../scripts/browser-provider-proxy.mjs';
@@ -96,6 +98,27 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 		await expect(access(journal)).rejects.toMatchObject({ code: 'ENOENT' });
 	}, 30_000);
 
+	it('adds a missing CSRF signing key without replacing an existing provider', async () => {
+		await provider('teardown', 'ui-test');
+		try {
+			await provider('setup', 'ui-test');
+			const token = await secret('operator-token');
+			const removed = await command('tools/secrets-cli/node_modules/.bin/tsx', [
+				'tools/secrets-cli/src/bin.ts',
+				'delete',
+				'ui-test',
+				'csrf-signing-key'
+			]);
+			expect(removed.code).toBe(0);
+			await provider('setup', 'ui-test');
+			const key = await secret('csrf-signing-key');
+			expect(Boolean(key)).toBe(true);
+			expect((await secret('operator-token')) === token).toBe(true);
+		} finally {
+			await provider('teardown', 'ui-test');
+		}
+	}, 120_000);
+
 	it('exercises browser login through the isolated provider proxy', async () => {
 		const unavailableRecipient = `login-${randomBytes(12).toString('hex')}@example.com`;
 		const fixturePassword = randomBytes(24).toString('base64url');
@@ -125,18 +148,33 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 				const bound = proxy.httpServer?.address();
 				if (!bound || typeof bound === 'string') throw new Error('Proxy did not listen');
 				const base = `http://127.0.0.1:${bound.port}`;
-				const api = new AuthApi((input, init) => fetch(new URL(String(input), base), init));
+				const cookies = new Map<string, string>();
+				const cookieHeader = () =>
+					[...cookies].map(([name, value]) => `${name}=${value}`).join('; ');
+				const api = new AuthApi(
+					async (input, init) => {
+						const headers = new Headers(init?.headers);
+						headers.set('Cookie', cookieHeader());
+						const response = await fetch(new URL(String(input), base), { ...init, headers });
+						for (const value of response.headers.getSetCookie()) {
+							const [pair] = value.split(';');
+							const equals = pair.indexOf('=');
+							const name = pair.slice(0, equals);
+							const content = pair.slice(equals + 1);
+							if (content) cookies.set(name, content);
+							else cookies.delete(name);
+						}
+						return response;
+					},
+					10_000,
+					cookieHeader
+				);
 				const login = await api.login('ui-test-admin@example.com', initialPassword);
 				expect(login.kind).toBe('authenticated');
-				if (login.kind !== 'authenticated') throw new Error('Admin login failed');
-				await api.inspect(login.credentials.access_token);
-				const refreshed = await api.refresh(login.credentials.refresh_token);
-				await api.inspect(refreshed.access_token);
-				await api.logout(refreshed.access_token);
-				await expect(api.inspect(refreshed.access_token)).rejects.toMatchObject({
-					kind: 'unauthorized'
-				});
-				const pending = await request('/v1/accounts', token, {
+				expect((await api.inspect()).authenticated).toBe(true);
+				await api.logout();
+				expect((await api.inspect()).authenticated).toBe(false);
+				const pending = await request('/api/v1/accounts', token, {
 					method: 'POST',
 					body: { email: unavailableRecipient, grants: [], password: fixturePassword }
 				});
@@ -151,6 +189,128 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 			await provider('teardown', 'ui-test');
 		}
 	}, 120_000);
+
+	it.skipIf(process.env.LOCAL_PROVIDER_BROWSER !== '1')(
+		'uses real browser cookies with the isolated provider',
+		async () => {
+			const directory = await mkdtemp(path.join(tmpdir(), 'auth-guide-ui-e2e-'));
+			const key = path.join(directory, 'key.pem');
+			const cert = path.join(directory, 'cert.pem');
+			await provider('teardown', 'ui-test');
+			try {
+				await provider('start', 'ui-test');
+				const password = await secret('initial-password');
+				execFileSync(
+					'openssl',
+					[
+						'req',
+						'-x509',
+						'-newkey',
+						'rsa:2048',
+						'-nodes',
+						'-keyout',
+						key,
+						'-out',
+						cert,
+						'-days',
+						'1',
+						'-subj',
+						'/CN=localhost',
+						'-addext',
+						'subjectAltName=DNS:localhost,IP:127.0.0.1'
+					],
+					{ stdio: 'ignore' }
+				);
+				const server = await createServer({
+					configFile: false,
+					plugins: [browserProviderProxy({ profile: 'ui-test' }), sveltekit()],
+					server: {
+						host: '127.0.0.1',
+						port: 0,
+						https: { key: await readFile(key), cert: await readFile(cert) }
+					}
+				});
+				try {
+					await server.listen();
+					const bound = server.httpServer?.address();
+					if (!bound || typeof bound === 'string') throw new Error('Browser server did not listen');
+					const browser = await chromium.launch({
+						executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined
+					});
+					try {
+						const context = await browser.newContext({
+							baseURL: `https://127.0.0.1:${bound.port}`,
+							ignoreHTTPSErrors: true
+						});
+						const page = await context.newPage();
+						const responses: string[] = [];
+						const cacheHeaders: string[] = [];
+						page.on('response', (response) => {
+							const route = new URL(response.url()).pathname;
+							if (route.startsWith('/rest/v1/')) {
+								responses.push(`${route}: ${response.status()}`);
+								cacheHeaders.push(response.headers()['cache-control'] ?? '');
+							}
+						});
+						await page.goto('/login');
+						await page.getByLabel('Email').fill('ui-test-admin@example.com');
+						await page.getByLabel('Password').fill(password);
+						await page.getByRole('button', { name: 'Sign in' }).click();
+						try {
+							await page.getByRole('heading', { name: 'Account' }).waitFor({ timeout: 5000 });
+						} catch {
+							throw new Error(
+								`Login did not reach account; API responses: ${responses.join(', ') || 'none'}; alert shown: ${(await page.getByRole('alert').count()) > 0}`
+							);
+						}
+						const session = (await context.cookies()).find(
+							(cookie) => cookie.name === '__Host-session'
+						);
+						expect(session?.secure).toBe(true);
+						expect(session?.httpOnly).toBe(true);
+						expect(session?.sameSite).toBe('Lax');
+						await context.clearCookies({ name: '__Host-csrf' });
+						const beforeLogout = responses.length;
+						await page.getByRole('button', { name: 'Sign out' }).click();
+						await page.getByRole('heading', { name: 'Sign in' }).waitFor();
+						expect(responses.length).toBe(beforeLogout);
+						expect(
+							(await context.cookies()).some((cookie) => cookie.name === '__Host-session')
+						).toBe(true);
+						await page.getByLabel('Email').fill('ui-test-admin@example.com');
+						await page.getByLabel('Password').fill(password);
+						await page.getByRole('button', { name: 'Sign in' }).click();
+						await page.getByRole('alert').waitFor();
+						expect(await page.getByRole('alert').textContent()).toContain(
+							'previous session remains active'
+						);
+						expect((await page.getByLabel('Password').inputValue()) === password).toBe(true);
+						await context.clearCookies({ name: '__Host-session' });
+						await page.getByRole('button', { name: 'Sign in' }).click();
+						await page.getByRole('heading', { name: 'Account' }).waitFor();
+						await page.reload();
+						await page.getByRole('heading', { name: 'Account' }).waitFor();
+						await page.getByRole('button', { name: 'Sign out' }).click();
+						await page.getByRole('heading', { name: 'Sign in' }).waitFor();
+						expect(
+							(await context.cookies()).some((cookie) => cookie.name === '__Host-session')
+						).toBe(false);
+						expect(cacheHeaders.length).toBeGreaterThan(0);
+						expect(cacheHeaders.every((header) => header.includes('no-store'))).toBe(true);
+						await context.close();
+					} finally {
+						await browser.close();
+					}
+				} finally {
+					await server.close();
+				}
+			} finally {
+				await provider('teardown', 'ui-test');
+				await rm(directory, { recursive: true, force: true });
+			}
+		},
+		120_000
+	);
 
 	it('sets up an isolated provider and exercises authenticated access', async () => {
 		const marker = `integration-${randomBytes(12).toString('hex')}`;
@@ -192,10 +352,10 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 					status: number;
 					body: string;
 				};
-			expect((await request('/openapi.json')).status).toBe(200);
-			expect((await request('/v1/authenticate', token, { method: 'POST' })).status).toBe(200);
-			expect((await request('/v1/accounts', token)).status).toBe(200);
-			const created = await request('/v1/accounts', token, {
+			expect((await request('/api/openapi.json')).status).toBe(200);
+			expect((await request('/api/v1/authenticate', token, { method: 'POST' })).status).toBe(200);
+			expect((await request('/api/v1/accounts', token)).status).toBe(200);
+			const created = await request('/api/v1/accounts', token, {
 				method: 'POST',
 				body: {
 					email: 'ui-test-member@example.com',
@@ -204,19 +364,19 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 				}
 			});
 			expect(created.status).toBe(201);
-			const issued = await request('/v1/tokens', token, {
+			const issued = await request('/api/v1/tokens', token, {
 				method: 'POST',
 				body: { label: 'ui-test-member', scopes: [], account_id: JSON.parse(created.body).id }
 			});
 			expect(issued.status).toBe(201);
-			expect((await request('/v1/accounts', JSON.parse(issued.body).token)).status).toBe(403);
+			expect((await request('/api/v1/accounts', JSON.parse(issued.body).token)).status).toBe(403);
 			for (const email of [acceptedRecipient, rejectedRecipient]) {
-				const account = await request('/v1/accounts', token, {
+				const account = await request('/api/v1/accounts', token, {
 					method: 'POST',
 					body: { email, grants: [], password: randomBytes(24).toString('base64url') }
 				});
 				expect(account.status).toBe(201);
-				const recovery = await request('/v1/password-recovery', undefined, {
+				const recovery = await request('/api/v1/password-recovery', undefined, {
 					method: 'POST',
 					body: { email }
 				});
@@ -231,7 +391,7 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 			expect(acceptedMessage.includes(acceptedRecipient)).toBe(true);
 			expect(rejectedMessage.includes(rejectedRecipient)).toBe(true);
 			const firstFailure = await waitForFailure(logFile);
-			const unavailableAccount = await request('/v1/accounts', token, {
+			const unavailableAccount = await request('/api/v1/accounts', token, {
 				method: 'POST',
 				body: { email: unavailableRecipient, grants: [], password: fixturePassword }
 			});
@@ -240,7 +400,7 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 			receiverStarted = false;
 			expect(
 				(
-					await request('/v1/password-recovery', undefined, {
+					await request('/api/v1/password-recovery', undefined, {
 						method: 'POST',
 						body: { email: unavailableRecipient }
 					})
@@ -277,7 +437,7 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 				await rename(savedDatabase, database);
 			}
 			await provider('start', 'ui-test');
-			expect((await request('/v1/accounts', token)).status).toBe(200);
+			expect((await request('/api/v1/accounts', token)).status).toBe(200);
 		} finally {
 			try {
 				if (receiverStarted) await smtp('stop', 'ui-test');
