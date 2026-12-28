@@ -1,7 +1,7 @@
 {
 	"$schema": "specle://schemas/change-status/1.0",
 	"kind": "change",
-	"status": "committed",
+	"status": "complete",
 	"created_at": 1797566830,
 	"activated_at": 1797591823,
 	"progress": {
@@ -63,5 +63,6 @@
 				"target_branch": "main"
 			}
 		}
-	]
+	],
+	"archived_at": 1798495279
 }
