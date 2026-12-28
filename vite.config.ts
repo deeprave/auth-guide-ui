@@ -1,9 +1,21 @@
 import { defineConfig } from 'vitest/config';
+import { readFileSync } from 'node:fs';
 import adapter from '@sveltejs/adapter-auto';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { browserProviderProxy } from './scripts/browser-provider-proxy.mjs';
+
+const key = process.env.AUTH_GUIDE_UI_HTTPS_KEY;
+const certificate = process.env.AUTH_GUIDE_UI_HTTPS_CERT;
+if (Boolean(key) !== Boolean(certificate))
+	throw new Error('Both HTTPS key and certificate are required.');
 
 export default defineConfig({
+	server:
+		key && certificate
+			? { https: { key: readFileSync(key), cert: readFileSync(certificate) } }
+			: undefined,
 	plugins: [
+		browserProviderProxy(),
 		sveltekit({
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.

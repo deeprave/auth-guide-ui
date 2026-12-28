@@ -6,4 +6,4 @@ Use focused TDD for behaviour changes. Unit tests use Vitest and are colocated i
 
 Local hooks run formatting, linting, and Svelte/TypeScript checks before commit. Run code tests before commit while they remain fast; otherwise run them before push. Build before push. Betterleaks runs locally before push and is not a CI requirement.
 
-CI should run code tests (unit and, when established, integration tests) and the production build. No CI configuration is currently established.
+GitHub Actions runs the Node, browser, keyring, SMTP receiver and isolated provider checks, the production build, CodeQL and Actions-lock verification. The `Verify` job requires every applicable check to pass.
