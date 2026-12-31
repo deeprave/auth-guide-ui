@@ -35,7 +35,7 @@
 		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@types/node": "^26",
-		"prettier": "^3.8.3",
+		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.1.0",
 		"svelte": "^5.57.2",
 		"svelte-check": "^4.8.2",
