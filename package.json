@@ -37,7 +37,7 @@
 		"@types/node": "^26",
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
-		"svelte": "^5.57.2",
+		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
 		"typescript": "^7.1.2",
 		"vite": "^8.4.6",
