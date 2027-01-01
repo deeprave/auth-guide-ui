@@ -34,12 +34,12 @@
 	"relationships": [
 		{
 			"type": "bugfix",
-			"name": "fix-smtp-startup-cleanup",
+			"change": "fix-smtp-startup-cleanup",
 			"delivery": "with-related-change"
 		},
 		{
 			"type": "bugfix",
-			"name": "fix-smtp-certificate-cleanup",
+			"change": "fix-smtp-certificate-cleanup",
 			"delivery": "with-related-change"
 		}
 	],
