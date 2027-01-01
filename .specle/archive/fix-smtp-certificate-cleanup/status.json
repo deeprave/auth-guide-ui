@@ -33,7 +33,7 @@
 	"relationships": [
 		{
 			"type": "origin",
-			"name": "add-local-smtp-receiver",
+			"change": "add-local-smtp-receiver",
 			"delivery": "with-related-change"
 		}
 	],

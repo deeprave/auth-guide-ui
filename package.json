@@ -12,15 +12,15 @@
 		"smtp": "uv run --locked --project backend/smtp-receiver local-smtp-profile",
 		"test:integration": "node scripts/run-provider-integration.mjs",
 		"test:browser": "playwright test",
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
+		"dev": "vp dev",
+		"build": "vp build",
+		"preview": "vp preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"lint": "npm run palette:check && prettier --check .",
-		"format": "prettier --write .",
-		"test:unit": "vitest",
+		"lint": "npm run palette:check && vp check --deny-warnings",
+		"format": "vp fmt .",
+		"test:unit": "vp test",
 		"test": "npm run test:unit -- --run",
 		"palette": "node scripts/generate-palette.mjs",
 		"palette:check": "node scripts/generate-palette.mjs --check",
@@ -35,18 +35,19 @@
 		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@types/node": "^26",
-		"prettier": "^3.8.3",
-		"prettier-plugin-svelte": "^4.1.0",
 		"svelte": "^5.57.2",
 		"svelte-check": "^4.8.2",
 		"typescript": "^7.1.2",
-		"vite": "^8.4.6",
-		"vitest": "^4.1.8"
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+		"vite-plus": "1.12.0"
 	},
 	"dependencies": {
 		"@homebridge/node-pty-prebuilt-multiarch": "^0.15.0"
 	},
 	"allowScripts": {
 		"@homebridge/node-pty-prebuilt-multiarch@0.15.0": true
+	},
+	"overrides": {
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000"
 	}
 }

@@ -1,0 +1,35 @@
+{
+	"$schema": "specle://schemas/change-status/1.0",
+	"kind": "change",
+	"status": "committed",
+	"created_at": 1798499976,
+	"activated_at": 1798501374,
+	"progress": {
+		"completed": 9,
+		"total": 9
+	},
+	"verification": {
+		"status": "pass"
+	},
+	"review": {
+		"status": "pass",
+		"findings": 0
+	},
+	"delivery": {
+		"model": "upstream-branch",
+		"reference": "https://github.com/deeprave/auth-guide-ui/pull/25",
+		"head_branch": "feature/18-upgrade-to-vp",
+		"target_branch": "main",
+		"branch": "feature/18-upgrade-to-vp",
+		"remote": "origin",
+		"commit": "1dc54a26022110e56b55d7888e5c0cab61c9f1ad1880568b5f5c821f6b271717",
+		"pull_request": {
+			"id": 25,
+			"url": "https://github.com/deeprave/auth-guide-ui/pull/25"
+		}
+	},
+	"relationships": [],
+	"dependencies": [],
+	"updated_at": 1798783945,
+	"revision_note": "Update integration and CI for the merged backend missing-CSRF contract."
+}

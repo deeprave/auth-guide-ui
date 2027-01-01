@@ -1,0 +1,72 @@
+{
+	"$schema": "specle://schemas/review-findings/1.0",
+	"sources": [
+		{
+			"id": "independent-vp-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1798505245,
+			"review_phase": "implementation",
+			"revision": "sha256:7bb0618adf723b235326642ea398d3413b80273dc808a0a54d36c989607d04b4"
+		},
+		{
+			"id": "independent-vp-followup-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1798509366,
+			"review_phase": "follow-up",
+			"revision": "sha256:728895b943f759b8e4d42c81139de767a828e22d8a7ac29da7d45c2057f63c9f",
+			"outcome": "approve"
+		},
+		{
+			"id": "backend-contract-followup-review",
+			"system": "local",
+			"kind": "independent-review",
+			"reviewed_at": 1798579774,
+			"review_phase": "implementation",
+			"revision": "sha256:7014536db4f9a77fcc899ea9f74846ec51f3638c8d35d4297a1c6c59922455a8",
+			"outcome": "approve"
+		}
+	],
+	"items": [
+		{
+			"id": "verification-report-formatting",
+			"source_id": "independent-vp-review",
+			"source_ids": ["independent-vp-review"],
+			"severity": "P2",
+			"description": "The verification report was added after the formatting check and causes the current lint gate to fail.",
+			"evidence": ".specle/specs/upgrade-to-vp/verification.md; package.json:21",
+			"analysis": "The final verification report is included in Oxfmt input and is not formatted; npm run lint exits 1. The recorded verification pass predates the final report.",
+			"recommendation": "Format the verification report and rerun the required checks against the final tree.",
+			"state": "resolved",
+			"decision": "accept",
+			"route": "revise",
+			"rationale": "Accepted: format the report and rerun verification against the final tree; reopen the invalidated verification task.",
+			"dispatch": {
+				"workflow": "revise",
+				"state": "complete",
+				"spec": "upgrade-to-vp",
+				"outcome": "Formatted the final review artifacts and confirmed the lint gate passes."
+			},
+			"outcome": "Final tracking artifacts are formatted and npm run lint passes."
+		}
+	],
+	"resolutions": [
+		{
+			"outcome": "resolved",
+			"resolved_at": 1798509366,
+			"source_ids": ["independent-vp-review", "independent-vp-followup-review"],
+			"item_ids": ["verification-report-formatting"],
+			"counts": {
+				"total": 1,
+				"accepted": 1,
+				"varied": 0,
+				"no_action": 0,
+				"dispatched": 1,
+				"completed": 1,
+				"pending": 0,
+				"failed": 0
+			}
+		}
+	]
+}

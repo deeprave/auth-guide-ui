@@ -17,7 +17,8 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - run: apt-get update && apt-get install --yes libsecret-1-dev pkg-config python3 make g++
       - run: npm ci
-      - run: npm run lint
+      - name: Check formatting and lint
+        run: npm run lint
       - run: npm run check
       - name: Trust the checked-out workspace in this job container
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -81,7 +82,7 @@ jobs:
           set -euo pipefail
           export UV_TOOL_DIR="$GITHUB_WORKSPACE/.ci-tools"
           export UV_TOOL_BIN_DIR="$GITHUB_WORKSPACE/.ci-bin"
-          uv tool install 'auth-guide @ git+https://github.com/deeprave/auth-guide.git@f4c82771751841b4341c64b9f89cc14a95a96a5c' --with 'css-inline==0.28.0' --with-editable "$GITHUB_WORKSPACE/backend/keyring"
+          uv tool install 'auth-guide @ git+https://github.com/deeprave/auth-guide.git@705ada671d2968376f4e160866c47246dfd1ded3' --with 'css-inline==0.28.0' --with-editable "$GITHUB_WORKSPACE/backend/keyring"
           export AUTH_GUIDE_UI_TOOL_PYTHON="$UV_TOOL_DIR/auth-guide/bin/python"
           GNUPGHOME="$(mktemp -d)"
           export GNUPGHOME

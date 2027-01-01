@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, lazyPlugins } from 'vite-plus';
 import { readFileSync } from 'node:fs';
 import adapter from '@sveltejs/adapter-auto';
 import { sveltekit } from '@sveltejs/kit/vite';
@@ -10,11 +10,46 @@ if (Boolean(key) !== Boolean(certificate))
 	throw new Error('Both HTTPS key and certificate are required.');
 
 export default defineConfig({
+	lint: {
+		rules: {
+			'unicorn/no-empty-file': 'off',
+			'vite-plus/prefer-vite-plus-imports': 'error',
+			'vite-plus/vitest-matcher-types': 'error'
+		},
+		jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+		options: { typeAware: false, typeCheck: false }
+	},
+	fmt: {
+		useTabs: true,
+		singleQuote: true,
+		trailingComma: 'none',
+		printWidth: 100,
+		sortPackageJson: false,
+		svelte: {},
+		associations: [
+			{
+				files: ['*.svelte'],
+				language: 'svelte'
+			}
+		],
+		ignorePatterns: [
+			'package-lock.json',
+			'pnpm-lock.yaml',
+			'yarn.lock',
+			'bun.lock',
+			'bun.lockb',
+			'**/*.toml',
+			'/static/',
+			'.agents/',
+			'/src/lib/styles/palette.css',
+			'/backend/email-templates/email.css'
+		]
+	},
 	server:
 		key && certificate
 			? { https: { key: readFileSync(key), cert: readFileSync(certificate) } }
 			: undefined,
-	plugins: [
+	plugins: lazyPlugins(() => [
 		browserProviderProxy(),
 		sveltekit({
 			compilerOptions: {
@@ -28,8 +63,18 @@ export default defineConfig({
 			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
 			adapter: adapter()
 		})
-	],
+	]),
 	test: {
+		// Vitest v4 compatibility: preserve mock call history.
+		// Remove after tests no longer rely on calls from setup or earlier tests.
+		// https://viteplus.dev/guide/vitest-v5#remove-unneeded-compatibility-settings
+		// https://vitest.dev/guide/migration/#clearmocks-is-enabled-by-default
+		clearMocks: false,
+		// Vitest v4 compatibility: keep separate Vite servers for inline projects.
+		// Remove when plugins and config hooks can run once for shared projects.
+		// https://viteplus.dev/guide/vitest-v5#remove-unneeded-compatibility-settings
+		// https://vitest.dev/guide/migration/#inline-projects-share-the-vite-server-by-default
+		sharedViteServer: false,
 		expect: { requireAssertions: true },
 		projects: [
 			{

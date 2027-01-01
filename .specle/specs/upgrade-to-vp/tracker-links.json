@@ -1,0 +1,10 @@
+{
+	"$schema": "specle://schemas/tracker-links/1.0",
+	"sources": [],
+	"destination": {
+		"system": "github",
+		"kind": "issue",
+		"id": "18",
+		"url": "https://github.com/deeprave/auth-guide-ui/issues/18"
+	}
+}
