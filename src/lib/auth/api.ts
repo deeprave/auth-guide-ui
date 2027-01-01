@@ -1,5 +1,10 @@
 export type AuthErrorKind =
-	'unauthorized' | 'unavailable' | 'invalid-response' | 'csrf' | 'csrf-missing' | 'csrf-expired';
+	| 'unauthorized'
+	| 'unavailable'
+	| 'invalid-response'
+	| 'csrf'
+	| 'csrf-missing'
+	| 'csrf-expired';
 
 export class AuthError extends Error {
 	constructor(readonly kind: AuthErrorKind) {

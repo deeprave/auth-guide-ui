@@ -46,7 +46,9 @@
 	}
 </script>
 
-<svelte:head><title>Account · auth-guide</title></svelte:head>
+<svelte:head>
+	<title>Account · auth-guide</title>
+</svelte:head>
 <main class="page">
 	{#if ready}
 		<section class="panel" aria-labelledby="account-title">
@@ -54,9 +56,9 @@
 			<p>You are signed in.</p>
 			{#if passwordChange}<p role="status">Please change your password when you can.</p>{/if}
 			{#if logoutError}<p role="alert">{logoutError}</p>{/if}
-			<button type="button" onclick={signOut} disabled={busy}
-				>{busy ? 'Signing out…' : 'Sign out'}</button
-			>
+			<button type="button" onclick={signOut} disabled={busy}>
+				{busy ? 'Signing out…' : 'Sign out'}
+			</button>
 		</section>
 	{:else}
 		<p>Checking your session…</p>

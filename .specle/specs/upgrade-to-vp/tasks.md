@@ -1,0 +1,31 @@
+# Tasks: Upgrade to Vite+
+
+- [x] 1. Establish the current public workflow and quality baseline.
+  - [x] 1.1 Record commands, versions, file coverage and results for root checks, builds, unit and browser tests, provider integration and the nested CLI; identify existing behavioural tests before changing tooling. Inspect `package.json`, `vite.config.ts`, `tsconfig.json`, `tools/secrets-cli/`, `.pre-commit-config.yaml` and `.github/workflows/`.
+  - [x] 1.2 Assess Vite+ migration guidance, dependency and peer compatibility, local/global CLI choices, and nested project boundaries; document discoveries and any material decisions in `design.md`.
+- [x] 2. Migrate the root development and build workflows.
+  - [x] 2.1 Identify or add a necessary public-interface regression check for any changed development, HTTPS proxy, palette or production-build behaviour before altering it.
+  - [x] 2.2 Integrate project-local Vite+ and migrate Vite/SvelteKit development and build configuration, scripts and lockfile while preserving adapter, runes, HTTPS, proxy and palette behaviour. Touch root package/config files and relevant scripts.
+- [x] 3. Migrate unit and browser test integration.
+  - [x] 3.1 Establish existing Vitest and Playwright test discovery and results before changing their entry points.
+  - [x] 3.2 Integrate the Vite+ Vitest workflow and preserve the existing test selection and browser-provider setup. Update configuration, imports and scripts only as compatibility requires.
+- [x] 4. Adopt Oxlint and Oxfmt.
+  - [x] 4.1 Compare actual lint/format file sets, Svelte handling, ignore rules and diagnostics with the baseline; identify any material coverage loss and obtain its disposition before removing a current check.
+  - [x] 4.2 Configure and integrate Oxlint and Oxfmt, resolve agreed diagnostics and formatting changes, and remove superseded formatter dependencies and configuration. Update root tooling, hooks and relevant files.
+- [x] 5. Preserve TypeScript and Svelte diagnostics.
+  - [x] 5.1 Verify observable TypeScript 7 and Svelte component diagnostics, including existing compiler options, against Vite+ checking before changing the check workflow.
+  - [x] 5.2 Configure the compatible checks and retain `svelte-check` or equivalent where needed; ensure errors fail locally and in CI. Touch TypeScript, Svelte and Vite+ configuration as required.
+- [x] 6. Assess and integrate the nested secrets CLI.
+  - [x] 6.1 Establish existing CLI build, checks, tests and executable behaviour through its public interface before changing its tooling.
+  - [x] 6.2 Apply the compatible Vite+ tooling arrangement and verify SQLCipher and provider interoperability, preserving independent project boundaries unless evidence supports a change. Touch `tools/secrets-cli/` and related scripts only as needed.
+- [x] 7. Update automation and developer guidance.
+  - [x] 7.1 Verify the current hooks and CI gate commands and failure behaviour before replacing their integrations.
+  - [x] 7.2 Update `.pre-commit-config.yaml`, `.github/workflows/`, scripts, documentation and `.agents/project/` guidance to match the adopted toolchain, preserving required Python, browser, provider and security checks.
+- [x] 8. Verify the completed migration.
+  - [x] 8.1 Perform a clean install, run the configured static checks, tests, production build, isolated provider integration and nested CLI checks; verify hooks and CI commands and record any limitations.
+  - [x] 8.2 Compare results and coverage against the baseline and document the adopted CLI/runtime setup, material formatting changes and any accepted gaps.
+  - [x] 8.3 Format the final verification report and confirm all final tracking artifacts pass the Vite+ formatting gate.
+
+- [x] 9. Align the browser integration test and CI backend pin with the merged missing-CSRF session contract.
+  - [x] 9.1 Update the real-provider assertion to expect a fresh login and successful authentication, and pin CI to the backend revision that implements it.
+  - [x] 9.2 Run the full real-browser provider integration against the merged backend and rerun affected quality gates.

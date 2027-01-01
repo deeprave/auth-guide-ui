@@ -8,5 +8,7 @@
 	});
 </script>
 
-<svelte:head><title>auth-guide UI</title></svelte:head>
+<svelte:head>
+	<title>auth-guide UI</title>
+</svelte:head>
 <main><p>Loading…</p></main>

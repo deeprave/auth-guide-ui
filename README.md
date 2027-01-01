@@ -54,23 +54,13 @@ npm run test:integration
 
 The SMTP receiver and its system-trusted local CA must be set up before running the integration suite. See the [local SMTP receiver guide](backend/smtp-receiver/README.md) for setup and removal. CI installs a pinned auth-guide source revision with the local keyring backend and provisions a runner-local GPG identity, secrets store and disposable SMTP CA. CI does not use development credentials.
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+## Development toolchain
 
-## Creating a project
+The project-local Vite+ toolchain provides the development server, build, Vitest, Oxlint and Oxfmt. Install it with `npm ci`; no global `vp` installation is needed. The npm scripts run the local CLI, and `npm exec -- vp` exposes other Vite+ commands. The root uses npm and its lockfile; Vite+ does not change the machine's global Node or package-manager settings.
 
-If you're seeing this, you've probably already done this step. Congrats!
+Run `npm run lint` for palette, formatting and lint checks, `npm run check` for TypeScript and Svelte diagnostics, `npm test` for unit tests, and `npm run build` for the production build. Oxlint runs without type-aware mode because the current Svelte content mapper requires external-code execution; the separate Svelte check and secrets CLI TypeScript check remain required. Oxfmt uses the settings in `vite.config.ts` and excludes generated files, managed agent files and TOML files.
 
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@1.3.0 create --template minimal --types ts --add prettier eslint vitest="usages:unit" --install npm .
-```
+The secrets CLI remains a separate npm project with its own lockfile and commands. With the root dependencies installed, its existing tasks can also run through Vite+ from `tools/secrets-cli`, for example `../../node_modules/.bin/vp run --no-cache check`. Its standalone npm workflow remains supported.
 
 ## Adding features
 

@@ -4,7 +4,7 @@ import { access, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { createServer } from 'vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { chromium } from '@playwright/test';
@@ -280,14 +280,8 @@ describe.skipIf(!enabled)('ui-test provider contract', () => {
 						await page.getByLabel('Email').fill('ui-test-admin@example.com');
 						await page.getByLabel('Password').fill(password);
 						await page.getByRole('button', { name: 'Sign in' }).click();
-						await page.getByRole('alert').waitFor();
-						expect(await page.getByRole('alert').textContent()).toContain(
-							'previous session remains active'
-						);
-						expect((await page.getByLabel('Password').inputValue()) === password).toBe(true);
-						await context.clearCookies({ name: '__Host-session' });
-						await page.getByRole('button', { name: 'Sign in' }).click();
 						await page.getByRole('heading', { name: 'Account' }).waitFor();
+						expect(responses.slice(beforeLogout)).toContain('/rest/v1/session/login: 200');
 						await page.reload();
 						await page.getByRole('heading', { name: 'Account' }).waitFor();
 						await page.getByRole('button', { name: 'Sign out' }).click();

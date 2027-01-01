@@ -26,9 +26,9 @@ repos:
         language: system
         files: '^backend/keyring/.*\.py$'
         stages: [pre-commit]
-      - id: prettier
+      - id: oxfmt
         name: Format staged web files
-        entry: npm exec -- prettier --write
+        entry: npm exec -- vp fmt --write --no-error-on-unmatched-pattern
         language: system
         files: '\.(?:[cm]?[jt]s|svelte|css|json|ya?ml|md)$'
       - id: svelte-check

@@ -70,7 +70,9 @@
 	}
 </script>
 
-<svelte:head><title>Sign in · auth-guide</title></svelte:head>
+<svelte:head>
+	<title>Sign in · auth-guide</title>
+</svelte:head>
 <main class="page">
 	<section class="panel" aria-labelledby="login-title">
 		<p class="eyebrow">auth-guide</p>
@@ -94,9 +96,9 @@
 				disabled={initializing}
 				required
 			/>
-			<button type="submit" disabled={busy || initializing}
-				>{busy ? 'Signing in…' : 'Sign in'}</button
-			>
+			<button type="submit" disabled={busy || initializing}>
+				{busy ? 'Signing in…' : 'Sign in'}
+			</button>
 		</form>
 		{#if error}<p role="alert">{error}</p>{/if}
 		{#if notice}<p role="status">{notice}</p>{/if}

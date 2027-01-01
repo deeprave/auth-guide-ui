@@ -57,3 +57,4 @@ test-results/
 /backend/providers/*/*.lifecycle.lock
 /backend/providers/*/*-certificates.json
 /backend/providers/*/.local-provider.json
+.vitest/

@@ -31,8 +31,8 @@ try {
 		throw new Error('Store unavailable.');
 	const result = /** @type {{code: number | null}} */ (
 		await run(
-			path.join(root, 'node_modules/.bin/vitest'),
-			['--run', 'src/lib/local-provider/contract.integration.spec.ts'],
+			path.join(root, 'node_modules/.bin/vp'),
+			['test', '--run', 'src/lib/local-provider/contract.integration.spec.ts'],
 			{
 				cwd: root,
 				env: { ...process.env, LOCAL_PROVIDER_INTEGRATION: '1' },
